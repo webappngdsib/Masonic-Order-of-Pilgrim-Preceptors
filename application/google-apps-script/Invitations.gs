@@ -71,7 +71,7 @@ function onOpen() {
     .addItem('① Δοκιμαστικό email σε εμένα', 'sendTestToMe')
     .addItem('② Αποστολή προσκλήσεων', 'sendInvitations')
     .addItem('③ Έλεγχος απαντήσεων τώρα', 'checkReplies')
-    .addItem('④ Σελίδα αποδοχών', 'showAcceptancePageLink')
+    .addItem('④ Σελίδα ιδρυτικών μελών (site)', 'showAcceptancePageLink')
     .addItem('⑤ Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
     .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 5 λεπτά)', 'startAutoCheck')
     .addSeparator()
@@ -561,10 +561,10 @@ function removeHourlyCheck() {
   SpreadsheetApp.getUi().alert('Ο αυτόματος έλεγχος απαντήσεων σταμάτησε.');
 }
 
-/* ---------- εφαρμογή ιστού: φόρμα αποδοχής (doPost) + σελίδα αποδοχών (doGet) ----------
+/* ---------- εφαρμογή ιστού: φόρμα αποδοχής (doPost) ----------
  * Ανάπτυξη → Νέα ανάπτυξη → Εφαρμογή ιστού · Εκτέλεση ως: Εγώ · Πρόσβαση: Οποιοσδήποτε.
- * Η πρόσβαση «Οποιοσδήποτε» χρειάζεται για να δέχεται τη φόρμα του site. Η σελίδα αποδοχών (doGet)
- * παραμένει ιδιωτική: ανοίγει μόνο με το μυστικό κλειδί που δίνει το μενού ④.
+ * Η πρόσβαση «Οποιοσδήποτε» χρειάζεται για να δέχεται τη φόρμα του site. Η σελίδα ιδρυτικών μελών
+ * είναι στο site (#founding-members)· το doGet απλώς οδηγεί εκεί.
  * Μετά από κάθε αλλαγή του κώδικα: Ανάπτυξη → Διαχείριση αναπτύξεων → ✎ → Έκδοση: Νέα έκδοση → Ανάπτυξη.
  */
 function secret_() {
@@ -720,73 +720,16 @@ function notify_(r, f, status) {
     '\n\nΚατάσταση: ' + status + '\n' + SpreadsheetApp.getActive().getUrl(), { name: CONFIG.SENDER_NAME });
 }
 
-/* ④ ιδιωτική σελίδα αποδοχών: ανοίγει μόνο με το κλειδί του μενού */
-function doGet(e) {
-  const k = e && e.parameter && e.parameter.k;
-  if (k !== token_('acceptance-page'))
-    return HtmlService.createHtmlOutput('<p style="font-family:Arial;padding:20px;color:#5e5265">Region Hellas</p>').setTitle('Region Hellas');
-  return HtmlService.createHtmlOutput(renderAcceptances_(rows_().list, new Date()))
-    .setTitle('Region Hellas · Ιδρυτικά μέλη')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+/* ④ σελίδα ιδρυτικών μελών: βρίσκεται στο site (γρήγορη, χωρίς το Apps Script), με κωδικό 1966 */
+const MEMBERS_PAGE = CONFIG.SITE + '#founding-members';
+/** Η εφαρμογή ιστού δεν φτιάχνει πια σελίδα: όποιος ανοίξει το /exec πηγαίνει αμέσως στη σελίδα του site. */
+function doGet() {
+  return HtmlService.createHtmlOutput('<p style="font-family:Arial;padding:20px">Region Hellas · <a href="' + MEMBERS_PAGE + '" target="_top">Ιδρυτικά μέλη</a></p>' +
+    '<script>window.top.location.href=' + JSON.stringify(MEMBERS_PAGE) + ';</script>').setTitle('Region Hellas');
 }
 function showAcceptancePageLink() {
-  const ui = SpreadsheetApp.getUi();
-  const base = webAppUrl_();
-  if (!base) {
-    ui.alert('Η εφαρμογή ιστού δεν έχει αναπτυχθεί ακόμη',
-      'Επεκτάσεις → Apps Script → Ανάπτυξη (Deploy) → Νέα ανάπτυξη → Εφαρμογή ιστού (Web app)\nΕκτέλεση ως: Εγώ · Πρόσβαση: Οποιοσδήποτε → Ανάπτυξη.\n\nΜετά πατήστε ξανά αυτό το μενού.', ui.ButtonSet.OK);
-    return;
-  }
-  const url = base + '?k=' + token_('acceptance-page');
-  ui.showModalDialog(HtmlService.createHtmlOutput(
-    '<div style="font-family:Arial;padding:4px"><p style="font-size:14px">Η ιδιωτική σελίδα αποδοχών (μην κοινοποιείτε τον σύνδεσμο):</p>' +
-    '<p><a href="' + url + '" target="_blank" style="display:inline-block;background:#48145f;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Άνοιγμα σελίδας ↗</a></p>' +
-    '<p style="font-size:11px;color:#666;word-break:break-all">Διεύθυνση εφαρμογής ιστού (για τη φόρμα του site): ' + base + '</p></div>').setWidth(480).setHeight(210), 'Region Hellas · Ιδρυτικά μέλη');
-}
-
-function renderAcceptances_(list, now) {
-  const order = ['dionysius', 'haven', 'jason', 'via'];
-  const two = n => ('0' + n).slice(-2);
-  const fmt = d => { if (!d) return ''; const x = new Date(d); return isNaN(x) ? '' : two(x.getDate()) + '/' + two(x.getMonth() + 1) + '/' + x.getFullYear(); };
-  const invited = r => !!r.sent_at || [S.SENT, S.ACC, S.DEC, S.CHECK].indexOf(r.status) >= 0;
-  const all = { total: list.length, invited: 0, acc: 0, dec: 0, fu: 0 };
-  list.forEach(r => { if (invited(r)) all.invited++; if (r.status === S.ACC) all.acc++; else if (r.status === S.DEC) all.dec++; else if (r.status === S.CHECK) all.fu++; });
-  all.wait = Math.max(0, all.invited - all.acc - all.dec - all.fu);
-  const keys = order.concat([...new Set(list.map(r => conclaveKey_(r.conclave)))].filter(k => order.indexOf(k) < 0));
-  const cards = keys.map(k => {
-    const rows = list.filter(r => conclaveKey_(r.conclave) === k);
-    if (!rows.length) return '';
-    const c = CONCLAVES[k] || [k, ''];
-    const acc = rows.filter(r => r.status === S.ACC).sort((a, b) => String(a.name).localeCompare(String(b.name), 'el'));
-    const pct = Math.round(100 * acc.length / rows.length);
-    return '<section class="card"><div class="head"><div><div class="city">' + esc_(c[1]) + '</div><h2>' + esc_(c[0]) + '</h2></div>' +
-      '<div class="count"><b>' + acc.length + '</b>/' + rows.length + '</div></div><div class="bar"><span style="width:' + pct + '%"></span></div>' +
-      (acc.length ? '<ol>' + acc.map(r => '<li><span>' + esc_(r.name) + '</span><time>' + fmt(r.reply_at) + '</time></li>').join('') + '</ol>'
-                  : '<p class="none">Καμία αποδοχή ακόμη.</p>') + '</section>';
-  }).join('');
-  const stat = (n, l, cls) => '<div class="stat ' + (cls || '') + '"><b>' + n + '</b><span>' + l + '</span></div>';
-  return '<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="300">' +
-'<title>Region Hellas · Ιδρυτικά μέλη</title><style>' +
-':root{--p:#48145f;--g:#c9a34a;--ink:#292333;--mut:#6e6375;--line:#e9e2ee;--ok:#1f7a3a}*{box-sizing:border-box}' +
-'body{margin:0;background:#f3f0f5;color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}' +
-'header{background:#470a6f;color:#fff;text-align:center;padding:26px 16px 22px;border-bottom:5px solid var(--g)}' +
-'header img{display:block;margin:0 auto 10px;width:104px;height:auto}' +
-'header small{letter-spacing:.16em;color:#e5d6ec;font-size:11px}header h1{font:bold 28px Georgia,serif;margin:6px 0 4px}header p{margin:0;color:#f0d98f;font-size:13px}' +
-'main{max-width:1040px;margin:0 auto;padding:22px 16px 40px}' +
-'.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}' +
-'.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.stat b{display:block;font-size:28px;color:var(--p)}.stat span{color:var(--mut);font-size:13px}' +
-'.stat.ok{border-top:4px solid var(--ok)}.stat.ok b{color:var(--ok)}' +
-'.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}' +
-'.card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--g);border-radius:10px;padding:18px}' +
-'.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.city{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}' +
-'.card h2{margin:2px 0 0;font:bold 18px Georgia,serif;color:var(--p)}.count{font-size:14px;color:var(--mut);white-space:nowrap}.count b{font-size:24px;color:var(--ok)}' +
-'.bar{height:8px;background:#eee8f0;border-radius:99px;margin:12px 0 10px;overflow:hidden}.bar span{display:block;height:100%;background:var(--ok)}' +
-'ol{margin:0;padding:0;list-style:none;counter-reset:n}li{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid #f1ecf3;counter-increment:n}li:last-child{border:0}' +
-'li::before{content:counter(n) ".";min-width:24px;text-align:right;color:var(--mut);font-size:13px}li span{flex:1;font-weight:bold}li time{white-space:nowrap;color:var(--mut);font-size:12px}.none{color:var(--mut);margin:6px 0 0}' +
-'footer{text-align:center;color:var(--mut);font-size:12px;padding:0 16px 24px}' +
-'</style></head><body><header><img src="' + CONFIG.EMBLEM + '" alt=""><small>THE MASONIC ORDER OF PILGRIM PRECEPTORS</small><h1>REGION HELLAS</h1><p>Ιδρυτικά μέλη · αποδοχές πρόσκλησης</p></header><main>' +
-'<div class="stats">' + stat(all.acc, 'Αποδέχτηκαν', 'ok') + stat(all.invited, 'Προσκλήθηκαν') + stat(all.wait, 'Αναμένεται απάντηση') +
-  stat(all.dec, 'Αρνήθηκαν') + stat(all.fu, 'Για έλεγχο') + stat(all.total, 'Σύνολο μητρώου') + '</div>' +
-'<div class="grid">' + cards + '</div></main>' +
-'<footer>Ενημερώθηκε ' + fmt(now) + ' ' + two(now.getHours()) + ':' + two(now.getMinutes()) + ' · ανανεώνεται αυτόματα κάθε 5 λεπτά</footer></body></html>';
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(
+    '<div style="font-family:Arial;padding:4px"><p style="font-size:14px">Η σελίδα ιδρυτικών μελών είναι στο site, με κωδικό <b>1966</b>.<br>Διαβάζει την καρτέλα «Δημόσια» κάθε φορά που ανοίγει.</p>' +
+    '<p><a href="' + MEMBERS_PAGE + '" target="_blank" style="display:inline-block;background:#48145f;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Άνοιγμα σελίδας ↗</a></p>' +
+    '<p style="font-size:11px;color:#666;word-break:break-all">Διεύθυνση εφαρμογής ιστού (μόνο για τη φόρμα αποδοχής): ' + (webAppUrl_() || '—') + '</p></div>').setWidth(480).setHeight(220), 'Region Hellas · Ιδρυτικά μέλη');
 }
