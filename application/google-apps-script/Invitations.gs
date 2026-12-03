@@ -26,8 +26,8 @@ const CONFIG = {
 
 // Τα δύο στοιχεία που συμπληρώνει το μέλος στην απάντησή του.
 const FIELDS = {
-  lodge:   { label: 'Ήμουν Σεβάσμιος στη Στοά', hint: 'όνομα και αριθμός Στοάς, έτος που διετέλεσες Σεβάσμιος', color: '#1d4ed8', bg: '#eff4ff', col: 'Στοά (Σεβάσμιος)' },
-  chapter: { label: 'Διετέλεσα Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διετέλεσες Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
+  lodge:   { label: 'Ήμουν Σεβάσμιος στη Στοά', hint: 'όνομα και αριθμός Στοάς, έτος που διατελέσατε Σεβάσμιος', color: '#1d4ed8', bg: '#eff4ff', col: 'Στοά (Σεβάσμιος)' },
+  chapter: { label: 'Διετέλεσα Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διατελέσατε Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
 };
 
 const S = {
@@ -128,7 +128,7 @@ function buildEmail_(r) {
 '</td></tr><tr><td style="padding:28px 34px 8px;">' +
 '<p style="margin:0 0 14px;font-size:16px;">Αγαπητέ Αδελφέ <strong>' + esc_(name) + '</strong>,</p>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Ο Αδελφός <strong>Ιωάννης Μπενετάτος</strong>, Past Grand Registrar του The Masonic Order of Pilgrim Preceptors και Provincial Grand Master της Province of Greece του Masonic Order of Athelstan, μαζί με τον Αδελφό <strong>Αριστείδη Σάμιο</strong>, Past Grand Registrar και Designated Regional Governor, έχουν την τιμή να σας απευθύνουν <strong>προσωπική πρόσκληση</strong> για να γίνετε <strong>Ιδρυτικό Μέλος</strong> ενός από τα τέσσερα νέα Conclaves που πρόκειται να εγκαθιδρυθούν στην Ελλάδα.</p>' +
-'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Η πρόσκληση είναι προσωπική. Η επιλογή σας εκφράζει την εκτίμηση για την αδελφική σας προσφορά και τη συμβολή σας στην Ελευθεροτεκτονική.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Η πρόσκληση είναι προσωπική. Η επιλογή προς το πρόσωπό σας εκφράζει την εκτίμηση για την αδελφική σας προσφορά και τη συμβολή σας στην Ελευθεροτεκτονική.</p>' +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;background:#f7f3f8;border-left:4px solid #c9a34a;"><tr><td style="padding:14px 18px;">' +
 '<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin-bottom:6px;">Προϋπόθεση εισδοχής</div>' +
 '<div style="font-size:14px;line-height:1.6;">Ο υποψήφιος πρέπει να είναι εγκατεστημένος Σεβάσμιος Διδάσκαλος σε Στοά υπό την Εθνική Μεγάλη Στοά της Ελλάδος και Α΄ Άρχων σε Περιστύλιο Βασιλικής Αψίδος υπό το Ύπατο Μέγα Περιστύλιο της Ελλάδος, διατηρώντας ενεργή ιδιότητα μέλους στα αντίστοιχα σώματα.</div>' +
@@ -142,17 +142,17 @@ day_('Σάββατο', '27', 'Φεβρουαρίου 2027', 'Επαρχιακή 
 '</td></tr></table>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας <strong>εντός τριών (3) ημερών</strong> από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.</p>' +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;background:#f7f3f8;border-left:4px solid #c9a34a;"><tr><td style="padding:14px 18px;">' +
-'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin-bottom:6px;">Τα στοιχεία σου</div>' +
+'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin-bottom:6px;">Τα στοιχεία σας</div>' +
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0">' + row('Όνομα', name) + row('Conclave', conclave) + row('Email', r.email) + row('Τηλέφωνο', r.phone) + '</table>' +
-'<div style="font-size:12px;color:#5e5265;margin-top:6px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, γράψε το στην απάντησή σου.</div>' +
+'<div style="font-size:12px;color:#5e5265;margin-top:6px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, γράψτε το στην απάντησή σας.</div>' +
 '</td></tr></table>' +
-'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Συμπλήρωσε στην απάντησή σου</div>' +
-'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία υπάρχουν ήδη στην έτοιμη απάντηση του πράσινου κουμπιού. Γράψε δίπλα σε καθένα το όνομα, τον αριθμό και το έτος.</p>' +
+'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Συμπληρώστε στην απάντησή σας</div>' +
+'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία υπάρχουν ήδη στην έτοιμη απάντηση του πράσινου κουμπιού. Γράψτε δίπλα σε καθένα το όνομα, τον αριθμό και το έτος.</p>' +
 field(FIELDS.lodge) + field(FIELDS.chapter) +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center">' +
 '<a href="' + esc_(mailto) + '" style="display:inline-block;background:#1f7a3a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.4;padding:15px 22px;border-radius:6px;">✔ ΝΑΙ, ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΙΔΡΥΤΙΚΟ ΜΕΛΟΣ</a>' +
-'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πάτησε το κουμπί: ανοίγει έτοιμη απάντηση με την επιβεβαίωση, και απλώς πατάς «Αποστολή».<br>Εναλλακτικά, απάντησε σε αυτό το email γράφοντας <strong>ΝΑΙ</strong>.</td></tr></table>' +
-'<p style="margin:22px 0 4px;font-size:15px;line-height:1.65;">Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρεις στον ειδικό ενημερωτικό ιστότοπο του Region Hellas:</p>' +
+'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πατήστε το κουμπί: ανοίγει έτοιμη απάντηση με την επιβεβαίωση, και απλώς πατάτε «Αποστολή».<br>Εναλλακτικά, απαντήστε σε αυτό το email γράφοντας <strong>ΝΑΙ</strong>.</td></tr></table>' +
+'<p style="margin:22px 0 4px;font-size:15px;line-height:1.65;">Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas:</p>' +
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:16px auto 22px;"><tr>' +
 '<td align="center" bgcolor="#470a6f" style="background:#470a6f;border:2px solid #d4af37;border-radius:10px;">' +
 '<a href="' + CONFIG.SITE + '" target="_blank" style="display:inline-block;padding:18px 56px;font-family:Georgia,\'Times New Roman\',serif;font-size:22px;font-weight:bold;letter-spacing:2px;color:#f2c94c;text-decoration:none;">ΠΛΗΡΟΦΟΡΙΕΣ</a>' +
@@ -165,7 +165,7 @@ field(FIELDS.lodge) + field(FIELDS.chapter) +
   const text =
 'Αγαπητέ Αδελφέ ' + name + ',\n\n' +
 'Ο Αδελφός Ιωάννης Μπενετάτος, Past Grand Registrar του The Masonic Order of Pilgrim Preceptors και Provincial Grand Master της Province of Greece του Masonic Order of Athelstan, μαζί με τον Αδελφό Αριστείδη Σάμιο, Past Grand Registrar και Designated Regional Governor, έχουν την τιμή να σας απευθύνουν προσωπική πρόσκληση για να γίνετε Ιδρυτικό Μέλος ενός από τα τέσσερα νέα Conclaves που πρόκειται να εγκαθιδρυθούν στην Ελλάδα.\n\n' +
-'Η πρόσκληση είναι προσωπική. Η επιλογή σας εκφράζει την εκτίμηση για την αδελφική σας προσφορά και τη συμβολή σας στην Ελευθεροτεκτονική.\n\n' +
+'Η πρόσκληση είναι προσωπική. Η επιλογή προς το πρόσωπό σας εκφράζει την εκτίμηση για την αδελφική σας προσφορά και τη συμβολή σας στην Ελευθεροτεκτονική.\n\n' +
 'ΠΡΟΫΠΟΘΕΣΗ ΕΙΣΔΟΧΗΣ\nΟ υποψήφιος πρέπει να είναι εγκατεστημένος Σεβάσμιος Διδάσκαλος σε Στοά υπό την Εθνική Μεγάλη Στοά της Ελλάδος και Α΄ Άρχων σε Περιστύλιο Βασιλικής Αψίδος υπό το Ύπατο Μέγα Περιστύλιο της Ελλάδος, διατηρώντας ενεργή ιδιότητα μέλους στα αντίστοιχα σώματα.\n\n' +
 'ΕΟΡΤΑΣΤΙΚΟ ΔΙΗΜΕΡΟ · ΑΘΗΝΑ\n' +
 'Παρασκευή 26 Φεβρουαρίου 2027: Εγκαθίδρυση των τεσσάρων νέων Conclaves και επίσημο Constitution του Region Hellas. Ο Αδελφός Αριστείδης Σάμιος αναλαμβάνει καθήκοντα Regional Governor.\n' +
@@ -173,12 +173,12 @@ field(FIELDS.lodge) + field(FIELDS.chapter) +
 'Φιλοξενία: Δωρεάν διαμονή για αδελφούς εκτός της διοργανώτριας περιοχής, τις νύχτες 25 και 26 Φεβρουαρίου, καθώς και γεύμα το Σάββατο 27 Φεβρουαρίου.\n' +
 'Ετήσια συνδρομή και διάσημα: €100 συνολικά, συμπεριλαμβανομένων regalia και των απαιτούμενων τυπικών.\n\n' +
 'Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας εντός τριών (3) ημερών από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
-'Τα στοιχεία σου:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
-'Για αποδοχή, απάντησε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
-'και συμπλήρωσε στην απάντησή σου:\n' +
+'Τα στοιχεία σας:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
+'Για αποδοχή, απαντήστε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
+'και συμπληρώστε στην απάντησή σας:\n' +
 FIELDS.lodge.label + ' (' + FIELDS.lodge.hint + '): ______\n' +
 FIELDS.chapter.label + ' (' + FIELDS.chapter.hint + '): ______\n\n' +
-'Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρεις στον ειδικό ενημερωτικό ιστότοπο του Region Hellas.\n' +
+'Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas.\n' +
 'ΠΛΗΡΟΦΟΡΙΕΣ: ' + CONFIG.SITE + '\n\n' +
 'Με αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
   return { html, text };
