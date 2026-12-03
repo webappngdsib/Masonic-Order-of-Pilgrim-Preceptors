@@ -812,7 +812,9 @@ document.querySelectorAll('.ics').forEach(a=>a.addEventListener('click',()=>{
 }));
 // Founding members (Secretariat) — reads the published «Δημόσια» tab of the Secretariat sheet as CSV.
 // No Apps Script page: the sheet keeps the tab up to date (Invitations.gs), the site reads it on every visit.
-const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «Δημόσια» tab here
+// Reads only the «Δημόσια» tab (name, Conclave, date) of the Secretariat sheet, which is shared as "anyone with the link".
+// If the sheet's sharing is later set to Restricted, replace this with the «Publish to web» CSV link of the «Δημόσια» tab.
+const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdpJQWb2YVu5VCAHRQgDH-5zF73yMUg/gviz/tq?tqx=out:csv&headers=1&range=A1:F1000&sheet=' + encodeURIComponent('Δημόσια');
 (() => {
   const $ = id => document.getElementById(id);
   const gate = $('members-gate'), panel = $('members-panel');
@@ -885,7 +887,7 @@ const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «
       render();
     } catch (e) {
       $('members-count').textContent = '';
-      $('members-error').textContent = t('Δεν ήταν δυνατή η ανάγνωση του φύλλου. Ελέγξτε ότι η καρτέλα «Δημόσια» είναι δημοσιευμένη ως CSV.', 'Could not read the sheet. Check that the «Δημόσια» tab is published as CSV.');
+      $('members-error').textContent = t('Δεν ήταν δυνατή η ανάγνωση του φύλλου. Ελέγξτε ότι το φύλλο είναι κοινοποιημένο «Οποιοσδήποτε έχει τον σύνδεσμο» ή ότι η καρτέλα «Δημόσια» είναι δημοσιευμένη ως CSV.', 'Could not read the sheet. Check that the «Δημόσια» tab is published as CSV.');
     }
   }
   function render() {
