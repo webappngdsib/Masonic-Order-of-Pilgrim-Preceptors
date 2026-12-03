@@ -58,6 +58,7 @@ function onOpen() {
     .addItem('③ Έλεγχος απαντήσεων τώρα', 'checkReplies')
     .addItem('④ Σελίδα αποδοχών', 'showAcceptancePageLink')
     .addItem('⑤ Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
+    .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 5 λεπτά)', 'startAutoCheck')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addToUi();
@@ -241,10 +242,11 @@ function needWebApp_() {
 }
 function sendTestToMe() {
   if (needWebApp_()) return;
+  ensureHourlyCheck_();
   const r = Object.assign({}, rows_().list.find(x => x.email), { _test: true });
   send_(me_(), r, letter_());
   SpreadsheetApp.getUi().alert('Δοκιμαστικό email',
-    'Στάλθηκε στο ' + me_() + ' με τα στοιχεία του ' + r.name + '.\n\nΑνοίξτε το στο Gmail και πατήστε το πράσινο κουμπί για να δείτε τη φόρμα αποδοχής.\nΕίναι δοκιμή: η φόρμα δεν καταχωρεί τίποτα στο φύλλο και η επιβεβαίωση έρχεται σε εσάς.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.',
+    'Στάλθηκε στο ' + me_() + ' με τα στοιχεία του ' + r.name + '.\n\nΑνοίξτε το στο Gmail και πατήστε το πράσινο κουμπί για να δείτε τη φόρμα αποδοχής.\nΕίναι δοκιμή: η απάντηση γράφεται στην καρτέλα «Δοκιμές» (όχι στη γραμμή του μέλους) και η επιβεβαίωση έρχεται σε εσάς.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.',
     SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
@@ -284,7 +286,7 @@ function sendInvitations() {
   ui.alert('Ολοκληρώθηκε',
     'Στάλθηκαν ' + sent + ' προσκλήσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
     (left ? '\n\nΑπομένουν ' + left + '. Πατήστε ξανά «② Αποστολή προσκλήσεων» αύριο.' : '') +
-    '\n\nΟι απαντήσεις καταγράφονται αυτόματα κάθε ώρα.', ui.ButtonSet.OK);
+    '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 5 λεπτά).', ui.ButtonSet.OK);
 }
 
 /* ③ replies */
@@ -356,11 +358,33 @@ function checkReplies() {
     set_(sh, col, r, 'reply_at', when);
     (answer === S.ACC ? accepted : check).addToThread(thread);
     changed++;
+    if (answer === S.ACC) {   // όπως και στη φόρμα: επιβεβαίωση στο μέλος και ειδοποίηση στη Γραμματεία
+      const pair = k => String(r[k] || '').split(' · ');
+      const ff = { lodge: pair('lodge'), chapter: pair('chapter') };
+      try { confirm_(r, ff); } catch (e) {}
+      try { notify_(r, ff, S.ACC); } catch (e) {}
+    }
   };
-  GmailApp.search('subject:"' + CONFIG.ACCEPT_TAG + '" -in:sent newer_than:120d', 0, 200).forEach(th => {
+  const seenTests = testIds_();
+  // Απαντήσεις από τη φόρμα/το κουμπί: θέμα «ΑΠΟΔΟΧΗ ΙΔΡΥΤΙΚΟΥ ΜΕΛΟΥΣ · … · [κωδικός]».
+  // Μετράνε και όταν έρχονται από τον δικό σας λογαριασμό (π.χ. όταν απαντά κάποιος από τον υπολογιστή της Γραμματείας).
+  // Οι δοκιμές («ΔΟΚΙΜΗ» στο θέμα) δεν καταχωρούνται.
+  GmailApp.search('subject:"' + CONFIG.ACCEPT_TAG + '" newer_than:120d', 0, 200).forEach(th => {
     th.getMessages().forEach(m => {
-      if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
-      const id = (m.getSubject().match(/\[([a-z]+-\d+)\]/) || [])[1];
+      const subj = m.getSubject();
+      if (norm_(subj).indexOf(norm_(CONFIG.ACCEPT_TAG)) < 0) return;
+      if (norm_(subj).indexOf('ΔΟΚΙΜΗ') >= 0) {   // δοκιμή: μόνο στην καρτέλα «Δοκιμές», μία φορά
+        const key = m.getId();
+        if (!seenTests[key]) {
+          const b = freshText_(m.getPlainBody()), f = fields_(b);
+          const nm = (b.match(/Όνομα:\s*(.+)/) || [])[1] || '', cc = (b.match(/Conclave:\s*(.+)/) || [])[1] || '';
+          logTest_('Email', nm.trim(), cc.trim(), f.lodge || '', f.chapter || '', key);
+          changed++;
+        }
+        return;
+      }
+      if (norm_(m.getFrom()).indexOf(mine) >= 0 && norm_(m.getPlainBody()).indexOf(norm_(CONFIG.YES)) < 0) return;
+      const id = (subj.match(/\[([a-z]+-\d+)\]/) || [])[1];
       const body = freshText_(m.getPlainBody());
       if (id && byId[id]) record(byId[id], classify_(m.getSubject() + '\n' + body), m.getDate(), th, body);
     });
@@ -409,9 +433,15 @@ function updatePublicSheet_(list) {
   return rows.length;
 }
 
+/** Αυτόματος έλεγχος απαντήσεων κάθε 5 λεπτά: όποια απάντηση έρθει με email περνά μόνη της στο φύλλο. */
 function ensureHourlyCheck_() {
-  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'checkReplies'))
-    ScriptApp.newTrigger('checkReplies').timeBased().everyHours(1).create();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkReplies').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('checkReplies').timeBased().everyMinutes(5).create();
+}
+function startAutoCheck() {
+  ensureHourlyCheck_();
+  checkReplies();
+  SpreadsheetApp.getUi().alert('Αυτόματη καταχώριση', 'Οι απαντήσεις που έρχονται με email ελέγχονται πλέον κάθε 5 λεπτά και τα στοιχεία τους (Στοά, Περιστύλιο, κατάσταση) περνούν αυτόματα στο φύλλο.', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function removeHourlyCheck() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkReplies').forEach(t => ScriptApp.deleteTrigger(t));
@@ -460,7 +490,8 @@ function doPost(e) {
     if (id) {
       r = list.find(x => String(x.id).trim() === id);
       if (!r || clean(d.t) !== token_(id)) return json_({ ok: false, error: 'link' });
-      if (d.x) {   // δοκιμαστικό email: τίποτα στο φύλλο, η επιβεβαίωση πάει στη Γραμματεία
+      if (d.x) {   // δοκιμαστικό email: γράφεται στην καρτέλα «Δοκιμές», όχι στη γραμμή του μέλους
+        logTest_('Φόρμα', r.name, conclaveLabel_(r.conclave), f.lodge.join(' · '), f.chapter.join(' · '));
         confirm_(Object.assign({}, r, { email: me_() }), f);
         return json_({ ok: true, test: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) });
       }
@@ -486,6 +517,25 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'server', detail: String(err && err.message || err) });
   } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+/** Καρτέλα «Δοκιμές»: εδώ γράφονται οι απαντήσεις από το δοκιμαστικό email, για να βλέπετε ότι όλα δουλεύουν. */
+function testSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Δοκιμές');
+  if (!sh) {
+    sh = ss.insertSheet('Δοκιμές');
+    sh.appendRow(['Ώρα', 'Μέσω', 'Ονοματεπώνυμο', 'Conclave', FIELDS.lodge.col, FIELDS.chapter.col, 'Email id']);
+    sh.getRange(1, 1, 1, 7).setFontWeight('bold');
+  }
+  return sh;
+}
+function logTest_(via, name, conclave, lodge, chapter, msgId) {
+  testSheet_().appendRow([new Date(), via, name, conclave, lodge, chapter, msgId || '']);
+}
+function testIds_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('Δοκιμές'), seen = {};
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 7, sh.getLastRow() - 1, 1).getValues().forEach(v => { if (v[0]) seen[v[0]] = 1; });
+  return seen;
 }
 /** Προσθέτει στο φύλλο τις στήλες Στοά / Περιστύλιο αν δεν υπάρχουν. */
 function ensureFieldCols_(sh, col) {

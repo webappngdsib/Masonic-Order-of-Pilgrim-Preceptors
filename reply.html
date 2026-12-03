@@ -212,7 +212,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
 
   // Εναλλακτικός δρόμος: έτοιμη απάντηση email (όταν δεν υπάρχει ή δεν απαντά το script).
   function sendByEmail(n, c) {
-    var subject = TAG + ' · ' + n + (id ? ' · [' + id + ']' : '');
+    var subject = (q.get('x') ? 'ΔΟΚΙΜΗ · ' : '') + TAG + ' · ' + n + (id ? ' · [' + id + ']' : '');
     var body = YES + '\n\nΌνομα: ' + n + '\nConclave: ' + c + (id ? '\nΚωδικός: ' + id : '') + '\n\n' +
       LODGE + ':\nΌνομα και αριθμός: ' + val('#lodge-name') + '\nΈτος: ' + val('#lodge-year') + '\n\n' +
       CHAPTER + ':\nΌνομα και αριθμός: ' + val('#chapter-name') + '\nΈτος: ' + val('#chapter-year') + '\n';
@@ -258,7 +258,12 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
           popup('Λείπουν στοιχεία', 'Ελέγξτε ότι συμπληρώσατε όλα τα πεδία και ότι τα έτη έχουν 4 ψηφία.', '', 'Please check all fields.');
         else {
           // Το script δεν απάντησε: η αποδοχή δεν χάνεται, φεύγει με email όπως παλιά.
+          // 1) Ξαναστέλνει τα δεδομένα στο script χωρίς να περιμένει απάντηση (περνά και όταν ο browser
+          //    δεν μπορεί να διαβάσει την απάντηση της Google), ώστε να καταχωρηθούν αυτόματα στο φύλλο.
+          // 2) Ανοίγει και την έτοιμη απάντηση email, που το script διαβάζει επίσης αυτόματα (κάθε 5 λεπτά).
           if (window.console) console.warn('Acceptance form: web app did not answer', err);
+          var payload = JSON.stringify(data);
+          try { fetch(api, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload }); } catch (e) {}
           btn.textContent = '✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ';
           sendByEmail(n, c);
         }
