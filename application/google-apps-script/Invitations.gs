@@ -95,9 +95,7 @@ function buildEmail_(r) {
   const conclave = conclaveLabel_(r.conclave);
   const name = String(r.name).trim();
   const replySubject = CONFIG.ACCEPT_TAG + ' · ' + name + ' · [' + r.id + ']';
-  const replyBody = CONFIG.YES + '\n\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nΚωδικός: ' + r.id + '\n\n' +
-    FIELDS.lodge.label + ' (' + FIELDS.lodge.hint + '): \n\n' +
-    FIELDS.chapter.label + ' (' + FIELDS.chapter.hint + '): \n';
+  const replyBody = CONFIG.YES + '\n\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nΚωδικός: ' + r.id + '\n\n' + replyFields_();
   const day_ = (weekday, num, month, what) => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 10px;"><tr>' +
     '<td width="112" align="center" valign="top" bgcolor="#470a6f" style="background:#470a6f;border-radius:8px;padding:10px 6px;color:#f2c94c;font-family:Georgia,serif;">' +
     '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#e5d6ec;">' + weekday + '</div>' +
@@ -157,7 +155,28 @@ field(FIELDS.lodge) + field(FIELDS.chapter) +
 '<td align="center" bgcolor="#470a6f" style="background:#470a6f;border:2px solid #d4af37;border-radius:10px;">' +
 '<a href="' + CONFIG.SITE + '" target="_blank" style="display:inline-block;padding:18px 56px;font-family:Georgia,\'Times New Roman\',serif;font-size:22px;font-weight:bold;letter-spacing:2px;color:#f2c94c;text-decoration:none;">ΠΛΗΡΟΦΟΡΙΕΣ</a>' +
 '</td></tr></table>' +
-'<p style="margin:20px 0 4px;font-size:14px;">Με αδελφικούς χαιρετισμούς,</p>' +
+'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:26px 0 18px;"><tr><td style="border-top:2px solid #c9a34a;font-size:0;line-height:0;">&nbsp;</td></tr></table>' +
+'<div lang="en">' +
+'<div style="font-size:12px;letter-spacing:2px;color:#897e8d;text-align:center;margin:0 0 14px;">ENGLISH</div>' +
+'<p style="margin:0 0 14px;font-size:16px;">Dear Brother,</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Bro. <strong>Ioannis Benetatos</strong>, Past Grand Registrar of The Masonic Order of Pilgrim Preceptors and Provincial Grand Master of the Province of Greece of the Masonic Order of Athelstan, together with Bro. <strong>Aristidis Samios</strong>, Past Grand Registrar and Designated Regional Governor, have the honour to extend to you a <strong>personal invitation</strong> to become a <strong>Founding Member</strong> of one of the four new Conclaves to be established in Greece.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">This invitation is personal. The choice of you in particular reflects our esteem for your fraternal service and your contribution to Freemasonry.</p>' +
+'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;background:#f7f3f8;border-left:4px solid #c9a34a;"><tr><td style="padding:14px 18px;">' +
+'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin-bottom:6px;">Requirement for admission</div>' +
+'<div style="font-size:14px;line-height:1.6;">Candidates must be an installed Worshipful Master of a Lodge under the National Grand Lodge of Greece and a First Principal of a Royal Arch Chapter under the Supreme Grand Royal Arch Chapter of Greece, maintaining active membership of both.</div>' +
+'</td></tr></table>' +
+'<div style="font-family:Georgia,serif;font-size:18px;color:#48145f;font-weight:bold;margin:24px 0 10px;text-align:center;">Festive weekend · Athens</div>' +
+day_('Friday', '26', 'February 2027', 'Consecration of the four new Conclaves and official Constitution of Region Hellas. Bro. Aristidis Samios assumes office as Regional Governor.') +
+day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province of Greece of the Masonic Order of Athelstan, with the Dedication of the new Provincial Banner and the Consecration of the eighth Court of the Province.') +
+'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 14px;"><tr><td style="padding:12px 16px;border:1px solid #e6dfeb;border-radius:8px;font-size:14px;line-height:1.6;">' +
+'<p style="margin:0 0 8px;"><strong style="color:#48145f;">Hospitality:</strong> Free accommodation for Brethren from outside the host area on the nights of 25 and 26 February, and a meal on Saturday 27 February.</p>' +
+'<p style="margin:0;"><strong style="color:#48145f;">Annual subscription and regalia:</strong> €100 in total, including regalia and the required rituals.</p>' +
+'</td></tr></table>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Kindly confirm your participation <strong>within three (3) days</strong> of receiving this invitation. The detailed programme and further information will be announced in due course. The official letter is attached as a PDF.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">In your reply, please state the name, number and year of the <strong style="color:#1d4ed8;">Lodge of which you were Worshipful Master</strong> (blue box) and of the <strong style="color:#c62828;">Chapter of which you served as First Principal</strong> (red box). The green button above opens a ready reply with both lines; or simply reply <strong>YES</strong> to this email.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">More about the Order, Region Hellas and the programme of events on the Region Hellas website: press <strong>ΠΛΗΡΟΦΟΡΙΕΣ</strong> above, or visit <a href="' + CONFIG.SITE + '" style="color:#48145f;font-weight:bold;">' + CONFIG.SITE + '</a></p>' +
+'</div>' +
+'<p style="margin:20px 0 4px;font-size:14px;">Με αδελφικούς χαιρετισμούς · With warm fraternal regards,</p>' +
 '<p style="margin:0 0 3px;font-size:15px;font-weight:bold;">' + esc_(CONFIG.SIGNATURE_NAME) + '</p>' +
 '<p style="margin:0 0 18px;font-size:13px;color:#5e5265;">' + esc_(CONFIG.SIGNATURE_ROLE) + '</p>' +
 '</td></tr><tr><td style="padding:18px 34px 22px;text-align:center;border-top:1px solid #eee8f0;color:#897e8d;font-size:11px;">THE MASONIC ORDER OF PILGRIM PRECEPTORS · REGION HELLAS</td></tr>' +
@@ -175,12 +194,23 @@ field(FIELDS.lodge) + field(FIELDS.chapter) +
 'Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας εντός τριών (3) ημερών από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
 'Τα στοιχεία σας:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
 'Για αποδοχή, απαντήστε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
-'και συμπληρώστε στην απάντησή σας:\n' +
-FIELDS.lodge.label + ' (' + FIELDS.lodge.hint + '): ______\n' +
-FIELDS.chapter.label + ' (' + FIELDS.chapter.hint + '): ______\n\n' +
+replyFields_() + '\n' +
 'Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas.\n' +
 'ΠΛΗΡΟΦΟΡΙΕΣ: ' + CONFIG.SITE + '\n\n' +
-'Με αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
+'———— ENGLISH ————\n\n' +
+'Dear Brother,\n\n' +
+'Bro. Ioannis Benetatos, Past Grand Registrar of The Masonic Order of Pilgrim Preceptors and Provincial Grand Master of the Province of Greece of the Masonic Order of Athelstan, together with Bro. Aristidis Samios, Past Grand Registrar and Designated Regional Governor, have the honour to extend to you a personal invitation to become a Founding Member of one of the four new Conclaves to be established in Greece.\n\n' +
+'This invitation is personal. The choice of you in particular reflects our esteem for your fraternal service and your contribution to Freemasonry.\n\n' +
+'REQUIREMENT FOR ADMISSION\nCandidates must be an installed Worshipful Master of a Lodge under the National Grand Lodge of Greece and a First Principal of a Royal Arch Chapter under the Supreme Grand Royal Arch Chapter of Greece, maintaining active membership of both.\n\n' +
+'FESTIVE WEEKEND · ATHENS\n' +
+'Friday 26 February 2027: Consecration of the four new Conclaves and official Constitution of Region Hellas. Bro. Aristidis Samios assumes office as Regional Governor.\n' +
+'Saturday 27 February 2027: Provincial Grand Court of the Province of Greece of the Masonic Order of Athelstan, with the Dedication of the new Provincial Banner and the Consecration of the eighth Court of the Province.\n\n' +
+'Hospitality: Free accommodation for Brethren from outside the host area on the nights of 25 and 26 February, and a meal on Saturday 27 February.\n' +
+'Annual subscription and regalia: €100 in total, including regalia and the required rituals.\n\n' +
+'Kindly confirm your participation within three (3) days of receiving this invitation. The detailed programme and further information will be announced in due course. The official letter is attached as a PDF.\n\n' +
+'In your reply, please state the name, number and year of the Lodge of which you were Worshipful Master and of the Chapter of which you served as First Principal.\n\n' +
+'More information: ' + CONFIG.SITE + '\n\n' +
+'Με αδελφικούς χαιρετισμούς · With warm fraternal regards,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
   return { html, text };
 }
 function letter_() { return DriveApp.getFileById(CONFIG.LETTER_PDF_ID).getBlob(); }
@@ -250,12 +280,20 @@ function freshText_(body) {
 function classify_(text) {
   // Οι γραμμές των δύο πεδίων δεν μετράνε (π.χ. «Lodge No 12» δεν σημαίνει «όχι»).
   const labels = Object.keys(FIELDS).map(k => norm_(FIELDS[k].label));
-  const t = norm_(text).split('\n').filter(l => !labels.some(x => l.indexOf(x) >= 0)).join('\n');
+  const subs = [norm_(SUB.name), norm_(SUB.year)];
+  const t = norm_(text).split('\n').filter(l => !labels.some(x => l.indexOf(x) >= 0) && !subs.some(x => l.trim().indexOf(x) === 0)).join('\n');
   if (/(^|[^A-ZΑ-Ω])(ΟΧΙ|OXI|NO)([^A-ZΑ-Ω]|$)|ΔΕΝ ΑΠΟΔΕΧ|ΔΕΝ ΘΕΛΩ|ΑΡΝΟΥΜΑΙ|ΔΕΝ ΜΠΟΡΩ/.test(t)) return S.DEC;
   if (/(^|[^A-ZΑ-Ω])(ΝΑΙ|NAI|YES)([^A-ZΑ-Ω]|$)|ΑΠΟΔΕΧ|ΘΕΛΩ ΝΑ ΕΙΜΑΙ/.test(t)) return S.ACC;
   return S.CHECK;
 }
 /** Βρίσκει ό,τι έγραψε το μέλος δίπλα σε κάθε πεδίο (στην ίδια ή στην επόμενη γραμμή). */
+/** Τα δύο πεδία στην έτοιμη απάντηση: κάθε πεδίο με «Όνομα και αριθμός:» και «Έτος:» από κάτω. */
+function replyFields_() {
+  return 'Συμπληρώστε στην απάντησή σας το όνομα, τον αριθμό και το έτος:\n\n' +
+    Object.keys(FIELDS).map(k => FIELDS[k].label + ':\n' + SUB.name + ': \n' + SUB.year + ': \n').join('\n');
+}
+const SUB = { name: 'Όνομα και αριθμός', year: 'Έτος' };
+
 function fields_(text) {
   const lines = String(text || '').split(/\r?\n/);
   const out = {};
@@ -263,6 +301,16 @@ function fields_(text) {
     const key = norm_(FIELDS[k].label);
     for (let i = 0; i < lines.length; i++) {
       if (norm_(lines[i]).indexOf(key) < 0) continue;
+      const isLabel = l => Object.keys(FIELDS).some(o => norm_(l).indexOf(norm_(FIELDS[o].label)) >= 0);
+      const sub = {};
+      for (let j = i + 1; j < lines.length && j <= i + 4 && !isLabel(lines[j]); j++) {
+        const m = lines[j].match(/^\s*([^:]+):\s*(.*)$/);
+        if (!m) continue;
+        const name = norm_(m[1]).trim();
+        if (name === norm_(SUB.name)) sub.name = m[2].replace(/_+/g, '').trim();
+        else if (name === norm_(SUB.year)) sub.year = m[2].replace(/_+/g, '').trim();
+      }
+      if (sub.name || sub.year) { out[k] = [sub.name, sub.year].filter(Boolean).join(' · '); break; }
       let v = lines[i].slice(lines[i].indexOf(':') + 1).replace(/_+/g, '').trim();
       if (lines[i].indexOf(':') < 0) v = '';
       if (!v && lines[i + 1] && !Object.keys(FIELDS).some(o => norm_(lines[i + 1]).indexOf(norm_(FIELDS[o].label)) >= 0)) v = lines[i + 1].replace(/_+/g, '').trim();
