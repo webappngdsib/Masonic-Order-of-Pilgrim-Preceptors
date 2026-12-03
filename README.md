@@ -17,15 +17,25 @@
 | [Αρχική](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#home) | Σύντομη εισαγωγή στη διδασκαλία του Τάγματος και στις αξίες του. |
 | [Λάβαρα](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#banners) | Επίσημα λάβαρα του Region Hellas και των Conclaves Αθήνας, Πειραιά, Κέρκυρας και Θεσσαλονίκης, με προβολή σε μεγέθυνση. |
 | [Ημερολόγιο](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#calendar) | Επιβεβαιωμένες ημερομηνίες για το 2027 και προσωρινές για το 2028, με προσθήκη εκδηλώσεων στο ημερολόγιο μέσω αρχείων `.ics`. |
-| [Γραμματεία](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#secretariat) | Είσοδος στο ιδιωτικό portal για εξουσιοδοτημένους λογαριασμούς ChatGPT. |
+| [Γραμματεία](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#secretariat) | Είσοδος στους Κανονισμούς 2026 και στην Αίτηση Μέλους. |
 | [Επίσημος ιστότοπος του Τάγματος](https://pilgrimpreceptors.com/) | Εξωτερικός σύνδεσμος προς τον διεθνή ιστότοπο. |
 
-## Ιδιωτική Γραμματεία
+## Γραμματεία
 
-Το [portal της Γραμματείας](https://pilgrim-preceptors-hellas-secretariat.dskiad.chatgpt.site/) φιλοξενείται στο ChatGPT Sites και απαιτεί σύνδεση με εξουσιοδοτημένο λογαριασμό ChatGPT. Η πρόσβαση ορίζεται ανά λογαριασμό από τον ιδιοκτήτη. Η επίσημη πρόσκληση για ιδρυτικά μέλη είναι διαθέσιμη στη Γραμματεία, στις ενότητες **Προσκλήσεις και απαντήσεις** και **Έγγραφα**.
+Η Γραμματεία φιλοξενείται πλέον σε αυτό το αποθετήριο και απαιτεί κωδικό πρόσβασης. Με μία είσοδο ανοίγουν και οι δύο σελίδες για την ίδια καρτέλα του browser.
 
-Το μενού του portal περιλαμβάνει **Επισκόπηση**, **Μέλη**, **Conclaves**, **Προσκλήσεις και απαντήσεις**, **Αλληλογραφία**, **Έγγραφα**, **Λάβαρα**, **Τάγμα και πρόγραμμα** και **Διαχείριση**.
+| Σελίδα | Περιεχόμενο |
+| --- | --- |
+| [Κανονισμοί 2026](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/constitution/) | Και οι 46 κανόνες και τα δύο παραρτήματα, με αναζήτηση και ευρετήριο. Το [πρωτότυπο PDF](constitution/constitutions-2026.pdf) παραμένει το επίσημο κείμενο. |
+| [Αίτηση Μέλους](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/application/) | Αίτηση με υπογραφή στην οθόνη, εκτύπωση σε PDF Α4 και ενότητα ADMIN με εξαγωγή σε Excel και Google Sheet. |
+
+### Σύνδεση της Αίτησης με το Google Sheet
+
+1. Ανοίξτε το Google Sheet → **Extensions → Apps Script**.
+2. Αντικαταστήστε το `Code.gs` με το [`application/google-apps-script/Code.gs`](application/google-apps-script/Code.gs) και αποθηκεύστε.
+3. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone**.
+4. Επικολλήστε το URL του web app στο `SHEET_SCRIPT_URL` στην αρχή του script στο `application/index.html`.
 
 ## Αρχεία και φιλοξενία
 
-Η δημόσια ιστοσελίδα δημοσιεύεται μέσω GitHub Pages. Το [`index.html`](index.html) περιέχει όλες τις δημόσιες ενότητες. Οι εικόνες των λαβάρων βρίσκονται στον φάκελο [`assets/banners/`](assets/banners/).
+Η δημόσια ιστοσελίδα δημοσιεύεται μέσω GitHub Pages. Το [`index.html`](index.html) περιέχει όλες τις δημόσιες ενότητες. Οι εικόνες των λαβάρων βρίσκονται στον φάκελο [`assets/banners/`](assets/banners/), οι Κανονισμοί στον [`constitution/`](constitution/) και η Αίτηση Μέλους στον [`application/`](application/).
