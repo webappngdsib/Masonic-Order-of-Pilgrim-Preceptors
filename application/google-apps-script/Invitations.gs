@@ -346,6 +346,7 @@ function label_(name) { return GmailApp.getUserLabelByName(name) || GmailApp.cre
 
 function checkReplies() {
   const { sh, col, list } = rows_();
+  ensureFieldCols_(sh, col);   // οι στήλες Στοά / Περιστύλιο πρέπει να υπάρχουν για να γραφτούν τα στοιχεία από τα email
   const mine = norm_(me_());
   const byId = {}; list.forEach(r => byId[String(r.id).trim()] = r);
   const accepted = label_(CONFIG.LABEL_ACCEPTED), check = label_(CONFIG.LABEL_CHECK);
