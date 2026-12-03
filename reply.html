@@ -80,7 +80,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     <h1>REGION HELLAS</h1>
   </header>
   <form class="body" id="f" novalidate>
-    <p class="yes">ΝΑΙ ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΣΤΑ ΙΔΡΥΤΙΚΑ ΜΕΛΗ ΤΟΥ CONCLAVE ΣΤΟ PILGRIM PRECEPTORS</p>
+    <p class="yes" id="yes">ΝΑΙ ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΣΤΑ ΙΔΡΥΤΙΚΑ ΜΕΛΗ ΤΟΥ CONCLAVE ΣΤΟ PILGRIM PRECEPTORS</p>
 
     <div class="who" id="who"></div>
 
@@ -105,7 +105,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     </div>
 
     <div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"/></div>
-    <button class="send" type="submit">✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ</button>
+    <button class="send" id="send" type="submit">✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ</button>
     <p class="note" id="note">Η αποδοχή σας καταχωρείται αμέσως και λαμβάνετε επιβεβαίωση με email.<br/>Your acceptance is recorded at once; you will receive a confirmation by email.</p>
 
     <div class="done" id="done">
@@ -124,7 +124,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
   </form>
   <div class="ok" id="ok">
     <div class="tick">✔</div>
-    <h2>Η αποδοχή σας καταχωρήθηκε</h2>
+    <h2 id="ok-title">Η αποδοχή σας καταχωρήθηκε</h2>
     <p>Σας ευχαριστούμε θερμά, Αδελφέ <strong id="ok-name"></strong>.</p>
     <p style="color:var(--muted);font-size:14px">Θα λάβετε σύντομα email επιβεβαίωσης.<br/>Your acceptance has been recorded. Thank you.</p>
     <div class="sum" id="ok-sum"></div>
@@ -173,6 +173,14 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     '<select id="who-conclave"><option value="">— επιλέξτε —</option>' + CONCLAVES.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>') + '</div>';
   if (id) who += '<div class="row"><b>Κωδικός:</b> <strong>' + esc(id) + '</strong></div>';
   $('#who').innerHTML = who;
+  // m=1: το μέλος έχει ήδη αποδεχτεί και συμπληρώνει μόνο τα στοιχεία Στοάς / Περιστυλίου (μενού ⑦).
+  if (q.get('m')) {
+    $('#yes').innerHTML = 'Η αποδοχή σας έχει ήδη καταχωρηθεί.<br/>Συμπληρώστε τα δύο στοιχεία παρακάτω.';
+    $('#send').textContent = '✔ ΑΠΟΣΤΟΛΗ ΣΤΟΙΧΕΙΩΝ';
+    $('#note').innerHTML = 'Τα στοιχεία καταχωρούνται αμέσως.<br/>Your details are recorded at once.';
+    $('#ok-title').textContent = 'Τα στοιχεία σας καταχωρήθηκαν';
+    document.title = 'Στοιχεία Ιδρυτικού Μέλους · Region Hellas';
+  }
   if (!api) $('#note').innerHTML = 'Ανοίγει το email σας με την απάντηση έτοιμη· πατήστε «Αποστολή».<br/>Opens your email with the reply ready; press Send.';
 
   var thisYear = new Date().getFullYear() + 1;
