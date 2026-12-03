@@ -34,6 +34,10 @@ header h1{font-family:Georgia,serif;color:#fff;font-size:24px;margin:6px 0 0;let
 @media(max-width:420px){.box .grid{grid-template-columns:1fr}}
 .box.lodge{border-color:var(--blue);background:var(--blue-bg)}
 .box.lodge h2{color:var(--blue)}.box.lodge .req{background:var(--blue)}.box.lodge input{border-color:var(--blue)}
+.box.personal{display:none;border-color:var(--purple);background:#f7f3f8}
+.box.personal h2{color:var(--purple)}.box.personal .req{background:var(--purple)}.box.personal input{border-color:var(--purple)}
+.box .grid3{display:grid;grid-template-columns:1fr 120px;gap:0 12px}
+@media(max-width:420px){.box .grid3{grid-template-columns:1fr}}
 .box.chapter{border-color:var(--red);background:var(--red-bg)}
 .box.chapter h2{color:var(--red)}.box.chapter .req{background:var(--red)}.box.chapter input{border-color:var(--red)}
 .box input.bad{background:#fff7d6;border-style:solid;box-shadow:0 0 0 3px #f2c94c88}
@@ -101,6 +105,20 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
       <div class="grid">
         <div><label for="chapter-name">Όνομα και αριθμός</label><input id="chapter-name" autocomplete="off" placeholder="π.χ. Ζοροβάβελ αρ. 7"/></div>
         <div><label for="chapter-year">Έτος</label><input id="chapter-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ΕΕΕΕ"/></div>
+      </div>
+    </div>
+
+    <div class="box personal" id="personal">
+      <span class="req">ΥΠΟΧΡΕΩΤΙΚΟ</span>
+      <h2>Προσωπικά στοιχεία:</h2>
+      <p class="en">Date of birth and postal address</p>
+      <label for="dob">Ημερομηνία γέννησης <span style="font-size:12px">(ΗΗ/ΜΜ/ΕΕΕΕ · Date of birth)</span></label>
+      <input id="dob" inputmode="numeric" maxlength="10" autocomplete="bday" placeholder="ΗΗ/ΜΜ/ΕΕΕΕ" style="max-width:220px"/>
+      <label for="street">Οδός και αριθμός <span style="font-size:12px">(Street and number)</span></label>
+      <input id="street" autocomplete="street-address" placeholder="π.χ. Ακαδημίας 25"/>
+      <div class="grid3">
+        <div><label for="city">Πόλη <span style="font-size:12px">(City)</span></label><input id="city" autocomplete="address-level2" placeholder="π.χ. Αθήνα"/></div>
+        <div><label for="postcode">Τ.Κ. <span style="font-size:12px">(Post code)</span></label><input id="postcode" autocomplete="postal-code" maxlength="10" placeholder="π.χ. 10671"/></div>
       </div>
     </div>
 
@@ -175,7 +193,8 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
   $('#who').innerHTML = who;
   // m=1: το μέλος έχει ήδη αποδεχτεί και συμπληρώνει μόνο τα στοιχεία Στοάς / Περιστυλίου (μενού ⑦).
   if (q.get('m')) {
-    $('#yes').innerHTML = 'Η αποδοχή σας έχει ήδη καταχωρηθεί.<br/>Συμπληρώστε τα δύο στοιχεία παρακάτω.';
+    $('#yes').innerHTML = 'Η αποδοχή σας έχει ήδη καταχωρηθεί.<br/>Συμπληρώστε τα στοιχεία παρακάτω.';
+    $('#personal').style.display = 'block';
     $('#send').textContent = '✔ ΑΠΟΣΤΟΛΗ ΣΤΟΙΧΕΙΩΝ';
     $('#note').innerHTML = 'Τα στοιχεία καταχωρούνται αμέσως.<br/>Your details are recorded at once.';
     $('#ok-title').textContent = 'Τα στοιχεία σας καταχωρήθηκαν';
@@ -186,6 +205,18 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
   var thisYear = new Date().getFullYear() + 1;
   var okYear = function (v) { return /^\d{4}$/.test(v) && +v >= 1950 && +v <= thisYear; };
   var val = function (s) { var e = $(s); return e ? e.value.trim() : ''; };
+  var mode = !!q.get('m');
+  var okDob = function (v) {
+    var m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false;
+    var d = new Date(+m[3], +m[2] - 1, +m[1]);
+    return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 && +m[3] >= 1920 && +m[3] <= new Date().getFullYear() - 18;
+  };
+  var okPc = function (v) { return /^[0-9A-Za-z][0-9A-Za-z \-]{2,9}$/.test(v); };
+  // Η ημερομηνία γράφεται μόνη της ως ΗΗ/ΜΜ/ΕΕΕΕ καθώς πληκτρολογεί αριθμούς.
+  $('#dob').addEventListener('input', function () {
+    var d = this.value.replace(/\D/g, '').slice(0, 8);
+    this.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+  });
 
   // Η επισήμανση φεύγει μόλις γράψει κάτι.
   document.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
@@ -209,8 +240,14 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     check('#lodge-year', okYear, 'Στοά: έτος (4 ψηφία, π.χ. 2015)', 'lodge');
     check('#chapter-name', filled, 'Περιστύλιο: όνομα και αριθμός', 'chapter');
     check('#chapter-year', okYear, 'Περιστύλιο: έτος (4 ψηφία, π.χ. 2018)', 'chapter');
+    if (mode) {
+      check('#dob', okDob, 'Ημερομηνία γέννησης (ΗΗ/ΜΜ/ΕΕΕΕ, π.χ. 05/03/1960)', 'other');
+      check('#street', filled, 'Οδός και αριθμός', 'other');
+      check('#city', filled, 'Πόλη', 'other');
+      check('#postcode', okPc, 'Τ.Κ. (π.χ. 10671)', 'other');
+    }
     if (miss.length) {
-      popup('Λείπουν στοιχεία', 'Η αποδοχή δεν μπορεί να σταλεί πριν συμπληρώσετε:', miss.join(''), 'Please fill in the highlighted fields before sending.');
+      popup('Λείπουν στοιχεία', (mode ? 'Τα στοιχεία δεν μπορούν να σταλούν' : 'Η αποδοχή δεν μπορεί να σταλεί') + ' πριν συμπληρώσετε:', miss.join(''), 'Please fill in the highlighted fields before sending.');
       return;
     }
     var n = name || val('#who-name'), c = conclave || val('#who-conclave');
@@ -223,7 +260,8 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     var subject = (q.get('x') ? 'ΔΟΚΙΜΗ · ' : '') + TAG + ' · ' + n + (id ? ' · [' + id + ']' : '');
     var body = YES + '\n\nΌνομα: ' + n + '\nConclave: ' + c + (id ? '\nΚωδικός: ' + id : '') + '\n\n' +
       LODGE + ':\nΌνομα και αριθμός: ' + val('#lodge-name') + '\nΈτος: ' + val('#lodge-year') + '\n\n' +
-      CHAPTER + ':\nΌνομα και αριθμός: ' + val('#chapter-name') + '\nΈτος: ' + val('#chapter-year') + '\n';
+      CHAPTER + ':\nΌνομα και αριθμός: ' + val('#chapter-name') + '\nΈτος: ' + val('#chapter-year') + '\n' +
+      (mode ? '\nΗμερομηνία γέννησης: ' + val('#dob') + '\nΟδός και αριθμός: ' + val('#street') + '\nΠόλη: ' + val('#city') + '\nΤ.Κ.: ' + val('#postcode') + '\n' : '');
     var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     $('#done-to').href = href; $('#done-addr').textContent = to;
     $('#done-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
@@ -247,6 +285,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     var data = { id: id, t: tok, x: q.get('x') ? 1 : 0, name: n, conclave: c, website: val('#website'),
       lodge_name: val('#lodge-name'), lodge_year: val('#lodge-year'),
       chapter_name: val('#chapter-name'), chapter_year: val('#chapter-year') };
+    if (mode) { data.m = 1; data.dob = val('#dob'); data.street = val('#street'); data.city = val('#city'); data.postcode = val('#postcode'); }
     fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
@@ -254,12 +293,13 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
         $('#ok-name').textContent = n;
         $('#ok-sum').innerHTML = '<div>Conclave: <b>' + esc(c) + '</b></div>' +
           '<div><b class="l">Στοά:</b> ' + esc(data.lodge_name) + ' · ' + esc(data.lodge_year) + '</div>' +
-          '<div><b class="c">Περιστύλιο:</b> ' + esc(data.chapter_name) + ' · ' + esc(data.chapter_year) + '</div>';
+          '<div><b class="c">Περιστύλιο:</b> ' + esc(data.chapter_name) + ' · ' + esc(data.chapter_year) + '</div>' +
+          (mode ? '<div>Ημερομηνία γέννησης: <b>' + esc(data.dob) + '</b></div><div>Διεύθυνση: <b>' + esc(data.street) + ', ' + esc(data.city) + ' ' + esc(data.postcode) + '</b></div>' : '');
         $('#f').style.display = 'none'; $('#ok').classList.add('show');
         window.scrollTo(0, 0);
       })
       .catch(function (err) {
-        btn.disabled = false; btn.textContent = '✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ';
+        btn.disabled = false; btn.textContent = mode ? '✔ ΑΠΟΣΤΟΛΗ ΣΤΟΙΧΕΙΩΝ' : '✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ';
         if (err && err.error === 'link')
           popup('Μη έγκυρος σύνδεσμος', 'Ο σύνδεσμος δεν αντιστοιχεί σε πρόσκληση. Ανοίξτε τη φόρμα από το πράσινο κουμπί του email σας.', '', 'Please open this form from the green button in your invitation email.');
         else if (err && err.error === 'missing')
@@ -272,7 +312,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
           if (window.console) console.warn('Acceptance form: web app did not answer', err);
           var payload = JSON.stringify(data);
           try { fetch(api, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload }); } catch (e) {}
-          btn.textContent = '✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ';
+          btn.textContent = mode ? '✔ ΑΠΟΣΤΟΛΗ ΣΤΟΙΧΕΙΩΝ' : '✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ';
           sendByEmail(n, c);
         }
       });

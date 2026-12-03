@@ -35,6 +35,21 @@ const FIELDS = {
   chapter: { label: 'Διετέλεσα/ω Πρώτος Άρχων στο Περιστύλιο Βασιλικής Αψίδος', key: 'Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διατελέσατε Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
 };
 
+// Προσωπικά στοιχεία που ζητά το email ⑦ (φόρμα με m=1). Γράφονται μόνο στην καρτέλα «Μέλη», ποτέ στη «Δημόσια».
+const PERSONAL = {
+  dob:      { label: 'Ημερομηνία γέννησης', en: 'Date of birth', col: 'Ημερομηνία γέννησης', hint: 'ΗΗ/ΜΜ/ΕΕΕΕ' },
+  street:   { label: 'Οδός και αριθμός', en: 'Street and number', col: 'Οδός και αριθμός' },
+  city:     { label: 'Πόλη', en: 'City', col: 'Πόλη' },
+  postcode: { label: 'Τ.Κ.', en: 'Post code', col: 'Τ.Κ.' }
+};
+function okDob_(v) {
+  const m = String(v || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return false;
+  const d = new Date(+m[3], +m[2] - 1, +m[1]), y = new Date().getFullYear();
+  return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 && +m[3] >= 1920 && +m[3] <= y - 18;
+}
+function okPostcode_(v) { return /^[0-9A-Za-z][0-9A-Za-z \-]{2,9}$/.test(String(v || '').trim()); }
+
 const S = {
   READY: 'Έτοιμο για αποστολή', SENT: 'Στάλθηκε', ACC: 'Αποδέχτηκε', DEC: 'Αρνήθηκε',
   CHECK: 'Απάντηση για έλεγχο', FIX: 'Διόρθωση email', ERR: 'Σφάλμα αποστολής'
@@ -60,8 +75,8 @@ function onOpen() {
     .addItem('⑤ Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
     .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 5 λεπτά)', 'startAutoCheck')
     .addSeparator()
-    .addItem('⑦α Ζήτηση στοιχείων Στοάς/Περιστυλίου: δοκιμαστικό σε εμένα', 'sendDetailsTestToMe')
-    .addItem('⑦β Ζήτηση στοιχείων Στοάς/Περιστυλίου: αποστολή στα μέλη', 'sendDetailsRequests')
+    .addItem('⑦α Ζήτηση στοιχείων μέλους: δοκιμαστικό σε εμένα', 'sendDetailsTestToMe')
+    .addItem('⑦β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addToUi();
@@ -81,6 +96,7 @@ function rows_() {
   });
   // Προαιρετικές στήλες για τα δύο στοιχεία της απάντησης: αν υπάρχουν στο φύλλο, συμπληρώνονται αυτόματα.
   Object.keys(FIELDS).forEach(k => { const i = head.indexOf(FIELDS[k].col); if (i >= 0) col[k] = i; });
+  Object.keys(PERSONAL).forEach(k => { const i = head.indexOf(PERSONAL[k].col); if (i >= 0) col[k] = i; });
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -298,10 +314,10 @@ function sendInvitations() {
 
 /* ⑦ ζήτηση στοιχείων Στοάς / Περιστυλίου από όσους αποδέχτηκαν χωρίς αυτά */
 const DETAILS_NOTE = 'Ζήτηση στοιχείων';
-const DETAILS_SUBJECT = 'Pilgrim Preceptors – Στοιχεία Στοάς και Περιστυλίου για το Ιδρυτικό Μέλος';
+const DETAILS_SUBJECT = 'Pilgrim Preceptors – Στοιχεία Ιδρυτικού Μέλους';
 function needDetails_(list) {
   return list.filter(r => r.status === S.ACC && r.email &&
-    (!String(r.lodge || '').trim() || !String(r.chapter || '').trim()) &&
+    ['lodge', 'chapter', 'dob', 'street', 'city', 'postcode'].some(k => !String(r[k] || '').trim()) &&
     String(r.notes || '').indexOf(DETAILS_NOTE) < 0);
 }
 function buildDetailsEmail_(r) {
@@ -317,16 +333,21 @@ function buildDetailsEmail_(r) {
     '<tr><td style="padding:24px 28px;">' +
     '<p style="font-size:16px;margin:0 0 12px;">Αγαπητέ Αδελφέ <strong>' + esc_(name) + '</strong>,</p>' +
     '<p style="font-size:15px;line-height:1.6;margin:0 0 12px;">Σας ευχαριστούμε θερμά για την αποδοχή σας ως <strong>Ιδρυτικό Μέλος</strong> του <strong>' + esc_(conclave) + '</strong>, η οποία έχει ήδη καταχωρηθεί.</p>' +
-    '<p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Για την ολοκλήρωση του φακέλου του Conclave χρειαζόμαστε ακόμη δύο στοιχεία:</p>' +
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">' + box(FIELDS.lodge) + box(FIELDS.chapter) + '</table>' +
+    '<p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Για την ολοκλήρωση του φακέλου του Conclave χρειαζόμαστε ακόμη τα παρακάτω στοιχεία:</p>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">' + box(FIELDS.lodge) + box(FIELDS.chapter) +
+    '<tr><td bgcolor="#f7f3f8" style="background:#f7f3f8;border:3px solid #470a6f;border-radius:10px;padding:12px 16px;">' +
+    '<div style="font-size:15px;font-weight:800;color:#470a6f;">Προσωπικά στοιχεία</div>' +
+    '<div style="font-size:14px;line-height:1.7;margin-top:4px;">Ημερομηνία γέννησης <span style="color:#5e5265;">(ΗΗ/ΜΜ/ΕΕΕΕ)</span><br>Οδός και αριθμός · Πόλη · Τ.Κ.</div>' +
+    '<div style="font-size:12px;color:#5e5265;margin-top:3px;">Date of birth (DD/MM/YYYY) · Street and number · City · Post code</div></td></tr>' +
+    '</table>' +
     '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:10px auto 18px;"><tr><td bgcolor="#1b7f3b" style="background:#1b7f3b;border-radius:10px;">' +
     '<a href="' + form + '" target="_blank" style="display:inline-block;padding:15px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;letter-spacing:1px;">✔ ΣΥΜΠΛΗΡΩΣΗ ΣΤΟΙΧΕΙΩΝ</a></td></tr></table>' +
     '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:0 0 16px;text-align:center;">Χρειάζεται λιγότερο από ένα λεπτό. Τα στοιχεία καταχωρούνται αμέσως.<br>' +
-    'Please click the button to add the Lodge of which you were Worshipful Master and the Royal Arch Chapter of which you served / serve as First Principal.</p>' +
+    'Please click the button to add the Lodge of which you were Worshipful Master, the Royal Arch Chapter of which you served / serve as First Principal, your date of birth and your address (street and number, city, post code).</p>' +
     '<p style="font-size:14px;margin:0;">Με αδελφικούς χαιρετισμούς,<br><strong>' + esc_(CONFIG.SIGNATURE_NAME) + '</strong><br><span style="color:#5e5265;font-size:13px;">' + esc_(CONFIG.SIGNATURE_ROLE) + '</span></p>' +
     '</td></tr></table></td></tr></table>';
   const text = 'Αγαπητέ Αδελφέ ' + name + ',\n\nΣας ευχαριστούμε θερμά για την αποδοχή σας ως Ιδρυτικό Μέλος του ' + conclave + ', η οποία έχει ήδη καταχωρηθεί.\n\n' +
-    'Για την ολοκλήρωση του φακέλου χρειαζόμαστε ακόμη:\n- ' + FIELDS.lodge.label + ': όνομα και αριθμός, έτος\n- ' + FIELDS.chapter.label + ': όνομα και αριθμός, έτος\n\n' +
+    'Για την ολοκλήρωση του φακέλου χρειαζόμαστε ακόμη:\n- ' + FIELDS.lodge.label + ': όνομα και αριθμός, έτος\n- ' + FIELDS.chapter.label + ': όνομα και αριθμός, έτος\n- Ημερομηνία γέννησης (ΗΗ/ΜΜ/ΕΕΕΕ)\n- Οδός και αριθμός, Πόλη, Τ.Κ.\n\n' +
     'ΦΟΡΜΑ ΣΥΜΠΛΗΡΩΣΗΣ (ένα λεπτό, καταχωρείται αμέσως):\n' + form + '\n\n' +
     'Με αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
   return { html, text };
@@ -342,7 +363,7 @@ function sendDetailsTestToMe() {
   sendDetails_(me_(), r);
   SpreadsheetApp.getUi().alert('⑦α Δοκιμαστικό',
     'Στάλθηκε στο ' + me_() + ' με τα στοιχεία του ' + r.name + '.\n\nΠατήστε το πράσινο κουμπί και συμπληρώστε τη φόρμα: η δοκιμή γράφεται στην καρτέλα «Δοκιμές», όχι στη γραμμή του μέλους.\n\n' +
-    'Μέλη που θα λάβουν το email με το ⑦β: ' + todo.length + '.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
+    'Μέλη (με «Αποδέχτηκε») στα οποία λείπει κάποιο στοιχείο και θα λάβουν το email με το ⑦β: ' + todo.length + '.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function sendDetailsRequests() {
   const ui = SpreadsheetApp.getUi();
@@ -354,7 +375,7 @@ function sendDetailsRequests() {
   const n = Math.min(todo.length, CONFIG.MAX_PER_RUN, Math.max(0, MailApp.getRemainingDailyQuota() - 2));
   if (n === 0) { ui.alert('Το σημερινό όριο αποστολών του Gmail εξαντλήθηκε. Δοκιμάστε ξανά αύριο.'); return; }
   const ok = ui.alert('⑦β Ζήτηση στοιχείων',
-    'Θα σταλεί τώρα email σε ' + n + ' μέλη που αποδέχτηκαν χωρίς στοιχεία Στοάς/Περιστυλίου' +
+    'Θα σταλεί τώρα email σε ' + n + ' μέλη που αποδέχτηκαν και τους λείπει κάποιο στοιχείο (Στοά, Περιστύλιο, ημερομηνία γέννησης, οδός, πόλη, Τ.Κ.)' +
     (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') + '.\n\nΈχετε δει το δοκιμαστικό (⑦α); Συνέχεια;', ui.ButtonSet.YES_NO);
   if (ok !== ui.Button.YES) return;
   const stamp = DETAILS_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
@@ -371,7 +392,7 @@ function sendDetailsRequests() {
   }
   ensureHourlyCheck_();
   ui.alert('Ολοκληρώθηκε', 'Στάλθηκαν ' + sent + ' email.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
-    '\n\nΌ,τι συμπληρώνουν γράφεται αυτόματα στις στήλες Στοά / Περιστύλιο. Όσοι έλαβαν ήδη το email δεν ξαναστέλνονται.', ui.ButtonSet.OK);
+    '\n\nΌ,τι συμπληρώνουν γράφεται αυτόματα στις στήλες Στοά, Περιστύλιο, Ημερομηνία γέννησης, Οδός και αριθμός, Πόλη, Τ.Κ. Όσοι έλαβαν ήδη το email δεν ξαναστέλνονται.', ui.ButtonSet.OK);
 }
 
 /* ③ replies */
@@ -437,7 +458,7 @@ function checkReplies() {
   const accepted = label_(CONFIG.LABEL_ACCEPTED), check = label_(CONFIG.LABEL_CHECK);
   let changed = 0;
   const record = (r, answer, when, thread, text) => {
-    const f = fields_(text);
+    const f = Object.assign(fields_(text), personal_(text));
     Object.keys(f).forEach(k => { if (col[k] != null && !String(r[k] || '').trim()) { set_(sh, col, r, k, f[k]); changed++; } });
     if (r.status === S.ACC || r.status === answer) return;   // μια καταγεγραμμένη αποδοχή δεν αλλάζει
     set_(sh, col, r, 'status', answer);
@@ -464,7 +485,7 @@ function checkReplies() {
         if (!seenTests[key]) {
           const b = freshText_(m.getPlainBody()), f = fields_(b);
           const nm = (b.match(/Όνομα:\s*(.+)/) || [])[1] || '', cc = (b.match(/Conclave:\s*(.+)/) || [])[1] || '';
-          logTest_('Email', nm.trim(), cc.trim(), f.lodge || '', f.chapter || '', key);
+          logTest_('Email', nm.trim(), cc.trim(), f.lodge || '', f.chapter || '', key, personalText_(personal_(b)));
           changed++;
         }
         return;
@@ -567,6 +588,11 @@ function doPost(e) {
     if (clean(d.website)) return json_({ ok: true });                       // παγίδα για bots
     if (!f.lodge[0] || !f.chapter[0] || !okYear(f.lodge[1]) || !okYear(f.chapter[1]))
       return json_({ ok: false, error: 'missing' });
+    const p = {};   // προσωπικά στοιχεία: υποχρεωτικά στη φόρμα του ⑦ (m=1)
+    Object.keys(PERSONAL).forEach(k => { const v = clean(d[k]); if (v) p[k] = v; });
+    if (d.m && (!okDob_(p.dob) || !p.street || !p.city || !okPostcode_(p.postcode)))
+      return json_({ ok: false, error: 'missing' });
+    if (p.dob && !okDob_(p.dob)) delete p.dob;
 
     const { sh, col, list } = rows_();
     ensureFieldCols_(sh, col);
@@ -577,8 +603,8 @@ function doPost(e) {
       r = list.find(x => String(x.id).trim() === id);
       if (!r || clean(d.t) !== token_(id)) return json_({ ok: false, error: 'link' });
       if (d.x) {   // δοκιμαστικό email: γράφεται στην καρτέλα «Δοκιμές», όχι στη γραμμή του μέλους
-        logTest_('Φόρμα', r.name, conclaveLabel_(r.conclave), f.lodge.join(' · '), f.chapter.join(' · '));
-        confirm_(Object.assign({}, r, { email: me_() }), f);
+        logTest_('Φόρμα', r.name, conclaveLabel_(r.conclave), f.lodge.join(' · '), f.chapter.join(' · '), '', personalText_(p));
+        confirm_(Object.assign({}, r, { email: me_() }), f, p);
         return json_({ ok: true, test: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) });
       }
     } else {
@@ -594,12 +620,13 @@ function doPost(e) {
     }
     const wasAcc = r.status === S.ACC;
     Object.keys(FIELDS).forEach(k => set_(sh, col, r, k, f[k].join(' · ')));
+    Object.keys(p).forEach(k => set_(sh, col, r, k, p[k]));
     if (r.status !== S.ACC) { set_(sh, col, r, 'status', status); set_(sh, col, r, 'reply_at', now); }
     set_(sh, col, r, 'notes', [String(r.notes || '').trim(), (wasAcc ? 'Στοιχεία από φόρμα ' : 'Φόρμα αποδοχής ') + Utilities.formatDate(now, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm')].filter(Boolean).join(' · '));
     SpreadsheetApp.flush();
     try { updatePublicSheet_(rows_().list); } catch (err) {}
-    try { confirm_(r, f); } catch (err) {}
-    try { notify_(r, f, wasAcc ? 'Στοιχεία Στοάς/Περιστυλίου' : status); } catch (err) {}
+    try { confirm_(r, f, p); } catch (err) {}
+    try { notify_(r, f, wasAcc ? 'Στοιχεία μέλους' : status); } catch (err) {}
     return json_({ ok: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) });
   } catch (err) {
     return json_({ ok: false, error: 'server', detail: String(err && err.message || err) });
@@ -611,13 +638,28 @@ function testSheet_() {
   let sh = ss.getSheetByName('Δοκιμές');
   if (!sh) {
     sh = ss.insertSheet('Δοκιμές');
-    sh.appendRow(['Ώρα', 'Μέσω', 'Ονοματεπώνυμο', 'Conclave', FIELDS.lodge.col, FIELDS.chapter.col, 'Email id']);
-    sh.getRange(1, 1, 1, 7).setFontWeight('bold');
+    sh.appendRow(['Ώρα', 'Μέσω', 'Ονοματεπώνυμο', 'Conclave', FIELDS.lodge.col, FIELDS.chapter.col, 'Email id', 'Γέννηση / Διεύθυνση']);
+    sh.getRange(1, 1, 1, 8).setFontWeight('bold');
   }
   return sh;
 }
-function logTest_(via, name, conclave, lodge, chapter, msgId) {
-  testSheet_().appendRow([new Date(), via, name, conclave, lodge, chapter, msgId || '']);
+function logTest_(via, name, conclave, lodge, chapter, msgId, personal) {
+  testSheet_().appendRow([new Date(), via, name, conclave, lodge, chapter, msgId || '', personal || '']);
+}
+function personalText_(p) {
+  return Object.keys(PERSONAL).filter(k => p && p[k]).map(k => PERSONAL[k].label + ': ' + p[k]).join(' · ');
+}
+/** Προσωπικά στοιχεία από απάντηση email (όταν η φόρμα έστειλε με email): γραμμές «Ημερομηνία γέννησης: …» κ.λπ. */
+function personal_(text) {
+  const out = {};
+  String(text || '').split(/\r?\n/).forEach(l => {
+    const m = l.match(/^\s*([^:]+):\s*(.+)$/);
+    if (!m) return;
+    const k = Object.keys(PERSONAL).find(x => norm_(PERSONAL[x].label) === norm_(m[1]).trim());
+    if (k && !out[k]) out[k] = m[2].replace(/_+/g, '').trim().slice(0, 120);
+  });
+  if (out.dob && !okDob_(out.dob)) delete out.dob;
+  return out;
 }
 function testIds_() {
   const sh = SpreadsheetApp.getActive().getSheetByName('Δοκιμές'), seen = {};
@@ -626,15 +668,18 @@ function testIds_() {
 }
 /** Προσθέτει στο φύλλο τις στήλες Στοά / Περιστύλιο αν δεν υπάρχουν. */
 function ensureFieldCols_(sh, col) {
-  Object.keys(FIELDS).forEach(k => {
+  const add = (k, title, color) => {
     if (col[k] != null) return;
     const c = sh.getLastColumn() + 1;
-    sh.getRange(1, c).setValue(FIELDS[k].col).setFontWeight('bold').setFontColor(FIELDS[k].color);
+    sh.getRange(1, c).setValue(title).setFontWeight('bold').setFontColor(color);
+    if (PERSONAL[k]) sh.getRange(1, c, Math.max(sh.getMaxRows(), 2), 1).setNumberFormat('@');   // π.χ. 05/03/1960 και Τ.Κ. ως κείμενο
     col[k] = c - 1;
-  });
+  };
+  Object.keys(FIELDS).forEach(k => add(k, FIELDS[k].col, FIELDS[k].color));
+  Object.keys(PERSONAL).forEach(k => add(k, PERSONAL[k].col, '#470a6f'));
 }
 /** Email επιβεβαίωσης στο μέλος. */
-function confirm_(r, f) {
+function confirm_(r, f, p) {
   const to = String(r.email || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return;
   const conclave = conclaveLabel_(r.conclave);
@@ -650,11 +695,14 @@ function confirm_(r, f) {
     '<p style="font-size:16px;margin:0 0 12px;">Αγαπητέ Αδελφέ <strong>' + esc_(r.name) + '</strong>,</p>' +
     '<p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Η αποδοχή σας ως <strong>Ιδρυτικό Μέλος</strong> του <strong>' + esc_(conclave) + '</strong> καταχωρήθηκε. Σας ευχαριστούμε θερμά.</p>' +
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">' + line('lodge', FIELDS.lodge.color) + line('chapter', FIELDS.chapter.color) + '</table>' +
+    (personalText_(p) ? '<p style="font-size:14px;line-height:1.7;margin:0 0 12px;padding:10px 14px;border:2px solid #470a6f;border-radius:8px;">' +
+      Object.keys(PERSONAL).filter(k => p[k]).map(k => '<span style="color:#5e5265;">' + PERSONAL[k].label + ':</span> <strong>' + esc_(p[k]) + '</strong>').join('<br>') + '</p>' : '') +
     '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:8px 0 16px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, απαντήστε σε αυτό το email.<br>Your acceptance as a Founding Member has been recorded. Thank you.</p>' +
     '<p style="font-size:14px;margin:0;">Με αδελφικούς χαιρετισμούς,<br><strong>' + esc_(CONFIG.SIGNATURE_NAME) + '</strong><br><span style="color:#5e5265;font-size:13px;">' + esc_(CONFIG.SIGNATURE_ROLE) + '</span></p>' +
     '</td></tr></table></td></tr></table>';
   const text = 'Αγαπητέ Αδελφέ ' + r.name + ',\n\nΗ αποδοχή σας ως Ιδρυτικό Μέλος του ' + conclave + ' καταχωρήθηκε. Σας ευχαριστούμε θερμά.\n\n' +
-    FIELDS.lodge.label + ': ' + f.lodge.join(' · ') + '\n' + FIELDS.chapter.label + ': ' + f.chapter.join(' · ') + '\n\n' +
+    FIELDS.lodge.label + ': ' + f.lodge.join(' · ') + '\n' + FIELDS.chapter.label + ': ' + f.chapter.join(' · ') + '\n' +
+    (personalText_(p) ? personalText_(p).split(' · ').join('\n') + '\n' : '') + '\n' +
     'Αν κάποιο στοιχείο χρειάζεται διόρθωση, απαντήστε σε αυτό το email.\n\nΜε αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE;
   GmailApp.sendEmail(to, 'Επιβεβαίωση αποδοχής · Ιδρυτικό Μέλος · Pilgrim Preceptors Region Hellas', text,
     { htmlBody: html, name: CONFIG.SENDER_NAME });
