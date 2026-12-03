@@ -432,6 +432,12 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .members-card li span { flex:1; font-weight:700; }
 .members-card li time { color:var(--muted); font-size:13px; white-space:nowrap; }
 .members-card .none { color:var(--muted); margin:12px 0 0; font-family:system-ui,sans-serif; }
+.members-filter { display:grid; grid-template-columns:1fr minmax(180px,260px); gap:10px; margin:6px 0 4px; font-family:system-ui,sans-serif; }
+@media (max-width:560px){ .members-filter { grid-template-columns:1fr; } }
+.members-filter input, .members-filter select { font:16px system-ui,sans-serif; padding:10px 12px; border:1px solid #cdbfa8; border-radius:7px; min-height:44px; background:var(--surface); color:inherit; width:100%; }
+.members-filter label { display:block; font:600 13px system-ui,sans-serif; color:var(--muted); margin-bottom:4px; }
+.members-match { font:14px system-ui,sans-serif; color:var(--muted); margin:6px 0 0; min-height:1.4em; }
+.members-card li mark { background:#ffe7a3; color:inherit; border-radius:3px; padding:0 1px; }
 .members-updated { text-align:center; color:var(--muted); font:13px system-ui,sans-serif; margin:18px 0 0; }
 </style>
 </head>
@@ -644,6 +650,13 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
         <a href="https://pilgrim-preceptors-hellas-secretariat.dskiad.chatgpt.site/" target="_blank" rel="noopener"><span data-copy="el">Είσοδος στη Γραμματεία</span><span data-copy="en">Open the Secretariat portal</span></a>
       </div>
     </article>
+    <article class="feature" style="margin-top:20px">
+      <h3><span data-copy="el">Ιδρυτικά μέλη · Αποδοχές</span><span data-copy="en">Founding members · Acceptances</span></h3>
+      <p><span data-copy="el">Όλα τα μέλη που απάντησαν «ΝΑΙ», με ονοματεπώνυμο και Conclave, απευθείας από το φύλλο της Γραμματείας, με αναζήτηση ονόματος και φίλτρο Conclave. Με κωδικό πρόσβασης.</span><span data-copy="en">Every brother who answered “YES”, with name and Conclave, live from the Secretariat sheet, with name search and a Conclave filter. With access code.</span></p>
+      <div class="secretariat-access">
+        <a href="#founding-members"><span data-copy="el">Ιδρυτικά μέλη (ΝΑΙ)</span><span data-copy="en">Founding members (YES)</span></a>
+      </div>
+    </article>
     <ul class="portal-actions">
       <li><a href="constitution/"><h3><span data-copy="el">Κανονισμοί &amp; Διατάξεις 2026</span><span data-copy="en">Constitutions &amp; Regulations 2026</span></h3><p><span data-copy="el">Και οι 46 κανόνες και τα δύο παραρτήματα, με αναζήτηση στο πλήρες κείμενο και ευρετήριο θεμάτων.</span><span data-copy="en">All 46 rules and both appendices, with full-text search and a topic index.</span></p></a></li>
       <li><a href="application/"><h3><span data-copy="el">Αίτηση Μέλους</span><span data-copy="en">Membership Application</span></h3><p><span data-copy="el">Αίτηση για εισδοχή, ένταξη ή επανένταξη, με υπογραφή στην οθόνη και εκτύπωση σε PDF Α4.</span><span data-copy="en">Application for admission, joining or re-joining, signed on screen and printed as an A4 PDF.</span></p></a></li>
@@ -680,6 +693,13 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
       </div>
       <p class="replies-error" id="members-error" role="alert"></p>
       <div class="members-stats" id="members-stats"></div>
+      <div class="members-filter" role="search">
+        <div><label for="members-q"><span data-copy="el">Αναζήτηση ονόματος ή επωνύμου</span><span data-copy="en">Search first name or surname</span></label>
+          <input id="members-q" type="search" autocomplete="off" placeholder="π.χ. Παπαδόπουλος"></div>
+        <div><label for="members-c"><span data-copy="el">Conclave</span><span data-copy="en">Conclave</span></label>
+          <select id="members-c"></select></div>
+      </div>
+      <p class="members-match" id="members-match" aria-live="polite"></p>
       <div class="members-grid" id="members-grid"></div>
       <p class="members-updated" id="members-updated"></p>
     </div>
@@ -828,6 +848,25 @@ const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const date = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
   const key = s => String(s).toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim();
+  // Αναζήτηση χωρίς τόνους και πεζά/κεφαλαία (Παπαδόπουλος = ΠΑΠΑΔΟΠΟΥΛΟΣ), ταιριάζει κάθε λέξη σε όνομα ή επώνυμο.
+  const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/Σ|ς/g, 'Σ');
+  const highlight = (name, words) => {
+    if (!words.length) return esc(name);
+    const f = fold(name); const marks = new Array(name.length).fill(false);
+    words.forEach(w => { let i = f.indexOf(w); while (i >= 0) { for (let j = i; j < i + w.length; j++) marks[j] = true; i = f.indexOf(w, i + 1); } });
+    let out = '', open = false;
+    for (let i = 0; i < name.length; i++) { if (marks[i] !== open) { out += open ? '</mark>' : '<mark>'; open = marks[i]; } out += esc(name[i]); }
+    return out + (open ? '</mark>' : '');
+  };
+  function fillConclaves() {
+    const sel = $('members-c'), v = sel.value;
+    sel.innerHTML = '<option value="">' + t('Όλα τα Conclaves', 'All Conclaves') + '</option>' +
+      CONCLAVES.map(c => '<option value="' + esc(c[0]) + '">' + esc(c[0]) + ' · ' + esc(el() ? c[1] : c[2]) + '</option>').join('');
+    sel.value = v;
+  }
+  fillConclaves();
+  $('members-q').addEventListener('input', () => render());
+  $('members-c').addEventListener('change', () => render());
 
   async function load() {
     $('members-error').textContent = '';
@@ -852,9 +891,18 @@ const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «
   function render() {
     if (!data) return;
     const known = CONCLAVES.map(c => key(c[0]));
-    const groups = CONCLAVES.map(c => ({ c, list: data.members.filter(m => key(m.conclave) === key(c[0])) }));
-    const other = data.members.filter(m => !known.includes(key(m.conclave)));
+    const words = fold($('members-q').value).split(/\s+/).filter(Boolean);
+    const only = $('members-c').value;
+    const match = m => words.every(w => fold(m.name).includes(w));
+    let groups = CONCLAVES.map(c => ({ c, list: data.members.filter(m => key(m.conclave) === key(c[0]) && match(m)) }));
+    const other = data.members.filter(m => !known.includes(key(m.conclave)) && match(m));
     if (other.length) groups.push({ c: [t('Χωρίς Conclave', 'No Conclave'), '', ''], list: other });
+    if (only) groups = groups.filter(g => key(g.c[0]) === key(only));
+    else if (words.length) groups = groups.filter(g => g.list.length);
+    const shown = groups.reduce((n, g) => n + g.list.length, 0);
+    $('members-match').textContent = (words.length || only)
+      ? (shown ? t('Βρέθηκαν ' + shown + ' από ' + data.members.length + '.', shown + ' of ' + data.members.length + ' found.')
+               : t('Δεν βρέθηκε μέλος με αυτά τα κριτήρια.', 'No member matches these filters.')) : '';
     const total = data.members.length;
     $('members-count').textContent = t(total + ' ιδρυτικά μέλη', total + ' founding members');
     $('members-stats').innerHTML =
@@ -865,7 +913,7 @@ const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «
       const city = el() ? g.c[1] : g.c[2];
       return '<section class="members-card"><header><div>' + (city ? '<div class="city">' + esc(city) + '</div>' : '') +
         '<h3>' + esc(g.c[0]) + '</h3></div><div class="count">' + g.list.length + '</div></header>' +
-        (g.list.length ? '<ol>' + g.list.map(m => '<li><span>' + esc(m.name) + '</span><time>' + esc(date(m.date)) + '</time></li>').join('') + '</ol>'
+        (g.list.length ? '<ol>' + g.list.map(m => '<li><span>' + highlight(m.name, words) + '</span><time>' + esc(date(m.date)) + '</time></li>').join('') + '</ol>'
                        : '<p class="none">' + t('Καμία αποδοχή ακόμη.', 'No acceptances yet.') + '</p>') + '</section>';
     }).join('');
     $('members-updated').textContent = data.updated ? t('Ενημέρωση φύλλου: ', 'Sheet updated: ') + date(data.updated) + ' ' + data.updated.slice(11) : '';
@@ -875,7 +923,7 @@ const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «
     e.preventDefault();
     if ($('members-code').value === '1966') {
       unlocked = true; try { sessionStorage.setItem('members-open', '1'); } catch {}
-      $('members-gate-error').textContent = ''; show('panel'); load();
+      $('members-gate-error').textContent = ''; open();
     } else $('members-gate-error').textContent = t('Λάθος κωδικός.', 'Wrong code.');
   });
   $('members-refresh').addEventListener('click', load);
@@ -883,11 +931,10 @@ const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «
     unlocked = false; data = null; try { sessionStorage.removeItem('members-open'); } catch {}
     $('members-code').value = ''; show('gate');
   });
-  document.querySelectorAll('[data-language]').forEach(b => b.addEventListener('click', () => { if (!panel.hidden) render(); }));
+  document.querySelectorAll('[data-language]').forEach(b => b.addEventListener('click', () => { fillConclaves(); if (!panel.hidden) render(); }));
 
-  if (!MEMBERS_CSV_URL) show('setup');
-  else if (unlocked) { show('panel'); load(); }
-  else show('gate');
+  function open() { if (!MEMBERS_CSV_URL) show('setup'); else { show('panel'); load(); } }
+  if (unlocked) open(); else show('gate');
 })();
 </script>
 </body>
