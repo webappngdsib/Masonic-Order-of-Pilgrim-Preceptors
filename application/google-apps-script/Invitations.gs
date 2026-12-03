@@ -20,6 +20,10 @@ const CONFIG = {
   // Καρτέλα με μόνο ονοματεπώνυμο, Conclave και ημερομηνία αποδοχής, για τη σελίδα «Ιδρυτικά μέλη» του site.
   // Δημοσιεύεται μόνο αυτή: Αρχείο → Κοινοποίηση → Δημοσίευση στον ιστό → «Δημόσια» → CSV.
   PUBLIC_SHEET: 'Δημόσια',
+  // Η διεύθυνση της εφαρμογής ιστού (Ανάπτυξη → Εφαρμογή ιστού, Πρόσβαση: Οποιοσδήποτε), που καταλήγει σε /exec.
+  // Αν μείνει κενό, το script τη βρίσκει μόνο του. Τη χρησιμοποιεί η φόρμα αποδοχής του site για να καταχωρεί
+  // την αποδοχή κατευθείαν στο φύλλο, χωρίς να χρειάζεται ο αδελφός να στείλει email.
+  WEB_APP_URL: '',
   MAX_PER_RUN: 90,   // ένας προσωπικός λογαριασμός Gmail στέλνει έως ~100 email την ημέρα
   PAUSE_MS: 1500
 };
@@ -95,8 +99,6 @@ function me_() { return Session.getEffectiveUser().getEmail(); }
 function buildEmail_(r) {
   const conclave = conclaveLabel_(r.conclave);
   const name = String(r.name).trim();
-  const replySubject = CONFIG.ACCEPT_TAG + ' · ' + name + ' · [' + r.id + ']';
-  const replyBody = CONFIG.YES + '\n\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nΚωδικός: ' + r.id + '\n\n' + replyFields_();
   const day_ = (weekday, num, month, what) => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 10px;"><tr>' +
     '<td width="112" align="center" valign="top" bgcolor="#470a6f" style="background:#470a6f;border-radius:8px;padding:10px 6px;color:#f2c94c;font-family:Georgia,serif;">' +
     '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#e5d6ec;">' + weekday + '</div>' +
@@ -112,11 +114,13 @@ function buildEmail_(r) {
     '<td width="28%" style="border-bottom:1px dashed ' + f.color + ';height:22px;"></td></tr><tr>' +
     '<td style="font-size:12px;color:#5e5265;padding-top:5px;">Όνομα και αριθμός</td><td></td>' +
     '<td style="font-size:12px;color:#5e5265;padding-top:5px;">Έτος</td></tr></table></td></tr></table>';
-  const mailto = 'mailto:' + me_() + '?subject=' + encodeURIComponent(replySubject) + '&body=' + encodeURIComponent(replyBody);
   // Το πράσινο κουμπί ανοίγει τη φόρμα αποδοχής του site: δεν προχωρά αν λείπει Στοά ή Περιστύλιο (pop-up),
-  // και μετά ανοίγει την απάντηση email με όλα συμπληρωμένα.
+  // και μετά στέλνει την αποδοχή κατευθείαν στο doPost παρακάτω (χωρίς email από το μέλος).
+  // t: υπογραφή του κωδικού, ώστε κανείς να μην μπορεί να καταχωρίσει αποδοχή για άλλον.
+  const api = webAppUrl_();
   const form = CONFIG.SITE + 'reply.html?n=' + encodeURIComponent(name) + '&c=' + encodeURIComponent(conclave) +
-    '&id=' + encodeURIComponent(r.id) + '&to=' + encodeURIComponent(me_());
+    '&id=' + encodeURIComponent(r.id) + '&t=' + token_(r.id) + (api ? '&u=' + encodeURIComponent(api) : '') + (r._test ? '&x=1' : '') +
+    '&to=' + encodeURIComponent(me_());
   const row = (k, v) => '<tr><td style="padding:6px 14px 6px 0;color:#5e5265;font-size:14px;white-space:nowrap;">' + k +
     '</td><td style="padding:6px 0;font-size:14px;font-weight:bold;">' + esc_(v || '—') + '</td></tr>';
   const html =
@@ -150,12 +154,12 @@ day_('Σάββατο', '27', 'Φεβρουαρίου 2027', 'Επαρχιακή 
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0">' + row('Όνομα', name) + row('Conclave', conclave) + row('Email', r.email) + row('Τηλέφωνο', r.phone) + '</table>' +
 '<div style="font-size:12px;color:#5e5265;margin-top:6px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, γράψτε το στην απάντησή σας.</div>' +
 '</td></tr></table>' +
-'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Συμπληρώστε στην απάντησή σας</div>' +
-'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία είναι <strong>υποχρεωτικά</strong>. Με το πράσινο κουμπί ανοίγει φόρμα με τα ίδια πεδία· η αποδοχή δεν στέλνεται αν δεν τα συμπληρώσετε.</p>' +
+'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Στοιχεία που θα σας ζητηθούν</div>' +
+'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία είναι <strong>υποχρεωτικά</strong>. Πατώντας το πράσινο κουμπί ανοίγει η φόρμα αποδοχής με τα ίδια πεδία· η αποδοχή καταχωρείται μόλις τα συμπληρώσετε.</p>' +
 field(FIELDS.lodge) + field(FIELDS.chapter) +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center">' +
 '<a href="' + esc_(form) + '" target="_blank" style="display:inline-block;background:#1f7a3a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.4;padding:15px 22px;border-radius:6px;">✔ ΝΑΙ, ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΙΔΡΥΤΙΚΟ ΜΕΛΟΣ</a>' +
-'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πατήστε το κουμπί, συμπληρώστε Στοά και Περιστύλιο, και πατήστε «Αποστολή» στο email που ανοίγει.<br>Εναλλακτικά, <a href="' + esc_(mailto) + '" style="color:#1f7a3a;">απαντήστε απευθείας με email</a> γράφοντας <strong>ΝΑΙ</strong> και τα δύο πεδία.</td></tr></table>' +
+'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πατήστε το κουμπί, συμπληρώστε Στοά και Περιστύλιο, και πατήστε «Αποστολή αποδοχής».<br>Η αποδοχή σας καταχωρείται αμέσως και λαμβάνετε επιβεβαίωση με email.</td></tr></table>' +
 '<p style="margin:22px 0 4px;font-size:15px;line-height:1.65;">Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas:</p>' +
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:16px auto 22px;"><tr>' +
 '<td align="center" bgcolor="#470a6f" style="background:#470a6f;border:2px solid #d4af37;border-radius:10px;">' +
@@ -179,7 +183,7 @@ day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province 
 '<p style="margin:0;"><strong style="color:#48145f;">Annual subscription and regalia:</strong> €100 in total, including regalia and the required rituals.</p>' +
 '</td></tr></table>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Kindly confirm your participation <strong>within three (3) days</strong> of receiving this invitation. The detailed programme and further information will be announced in due course. The official letter is attached as a PDF.</p>' +
-'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">In your reply, please state the name, number and year of the <strong style="color:#1d4ed8;">Lodge of which you were Worshipful Master</strong> (blue box) and of the <strong style="color:#c62828;">Royal Arch Chapter of which you served / serve as First Principal</strong> (red box). Both are required: the green button above opens a short form that will not send your acceptance until both are filled in.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">In your reply, please state the name, number and year of the <strong style="color:#1d4ed8;">Lodge of which you were Worshipful Master</strong> (blue box) and of the <strong style="color:#c62828;">Royal Arch Chapter of which you served / serve as First Principal</strong> (red box). Both are required: the green button above opens a short acceptance form; once both are filled in, your acceptance is recorded at once and you receive a confirmation by email.</p>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">More about the Order, Region Hellas and the programme of events on the Region Hellas website: press <strong>ΠΛΗΡΟΦΟΡΙΕΣ</strong> above, or visit <a href="' + CONFIG.SITE + '" style="color:#48145f;font-weight:bold;">' + CONFIG.SITE + '</a></p>' +
 '</div>' +
 '<p style="margin:20px 0 4px;font-size:14px;">Με αδελφικούς χαιρετισμούς · With warm fraternal regards,</p>' +
@@ -199,9 +203,7 @@ day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province 
 'Ετήσια συνδρομή και διάσημα: €100 συνολικά, συμπεριλαμβανομένων regalia και των απαιτούμενων τυπικών.\n\n' +
 'Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας εντός τριών (3) ημερών από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
 'Τα στοιχεία σας:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
-'ΦΟΡΜΑ ΑΠΟΔΟΧΗΣ (Στοά και Περιστύλιο υποχρεωτικά): ' + form + '\n\n' +
-'Ή απαντήστε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
-replyFields_() + '\n' +
+'ΦΟΡΜΑ ΑΠΟΔΟΧΗΣ (Στοά και Περιστύλιο υποχρεωτικά · η αποδοχή καταχωρείται αμέσως):\n' + form + '\n\n' +
 'Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas.\n' +
 'ΠΛΗΡΟΦΟΡΙΕΣ: ' + CONFIG.SITE + '\n\n' +
 '———— ENGLISH ————\n\n' +
@@ -227,17 +229,29 @@ function send_(to, r, pdf) {
 }
 
 /* ① test */
+/** Χωρίς εφαρμογή ιστού η φόρμα δεν μπορεί να καταχωρεί αποδοχές, οπότε δεν στέλνουμε. */
+function needWebApp_() {
+  if (webAppUrl_()) return false;
+  SpreadsheetApp.getUi().alert('Πρώτα η εφαρμογή ιστού',
+    'Η φόρμα αποδοχής καταχωρεί τις απαντήσεις μέσω της εφαρμογής ιστού του script.\n\n' +
+    'Apps Script → Ανάπτυξη (Deploy) → Νέα ανάπτυξη → ⚙ Εφαρμογή ιστού (Web app)\n' +
+    'Εκτέλεση ως: Εγώ · Ποιος έχει πρόσβαση: Οποιοσδήποτε (Anyone) → Ανάπτυξη → Εξουσιοδότηση.\n\nΜετά ξαναπατήστε το μενού.',
+    SpreadsheetApp.getUi().ButtonSet.OK);
+  return true;
+}
 function sendTestToMe() {
-  const r = rows_().list.find(x => x.email);
+  if (needWebApp_()) return;
+  const r = Object.assign({}, rows_().list.find(x => x.email), { _test: true });
   send_(me_(), r, letter_());
   SpreadsheetApp.getUi().alert('Δοκιμαστικό email',
-    'Στάλθηκε στο ' + me_() + ' με τα στοιχεία του ' + r.name + '.\n\nΑνοίξτε το στο Gmail και πατήστε το πράσινο κουμπί για να δείτε την έτοιμη απάντηση.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.',
+    'Στάλθηκε στο ' + me_() + ' με τα στοιχεία του ' + r.name + '.\n\nΑνοίξτε το στο Gmail και πατήστε το πράσινο κουμπί για να δείτε τη φόρμα αποδοχής.\nΕίναι δοκιμή: η φόρμα δεν καταχωρεί τίποτα στο φύλλο και η επιβεβαίωση έρχεται σε εσάς.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.',
     SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
 /* ② send */
 function sendInvitations() {
   const ui = SpreadsheetApp.getUi();
+  if (needWebApp_()) return;
   const { sh, col, list } = rows_();
   const pending = list.filter(r => r.email && !r.sent_at && r.status === S.READY);
   if (!pending.length) { ui.alert('Δεν υπάρχουν μέλη με κατάσταση «' + S.READY + '».'); return; }
@@ -404,24 +418,140 @@ function removeHourlyCheck() {
   SpreadsheetApp.getUi().alert('Ο αυτόματος έλεγχος απαντήσεων σταμάτησε.');
 }
 
-/* ④ live acceptance page (Deploy → Web app) */
-function doGet() {
+/* ---------- εφαρμογή ιστού: φόρμα αποδοχής (doPost) + σελίδα αποδοχών (doGet) ----------
+ * Ανάπτυξη → Νέα ανάπτυξη → Εφαρμογή ιστού · Εκτέλεση ως: Εγώ · Πρόσβαση: Οποιοσδήποτε.
+ * Η πρόσβαση «Οποιοσδήποτε» χρειάζεται για να δέχεται τη φόρμα του site. Η σελίδα αποδοχών (doGet)
+ * παραμένει ιδιωτική: ανοίγει μόνο με το μυστικό κλειδί που δίνει το μενού ④.
+ * Μετά από κάθε αλλαγή του κώδικα: Ανάπτυξη → Διαχείριση αναπτύξεων → ✎ → Έκδοση: Νέα έκδοση → Ανάπτυξη.
+ */
+function secret_() {
+  const p = PropertiesService.getScriptProperties();
+  let k = p.getProperty('FORM_SECRET');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('FORM_SECRET', k); }
+  return k;
+}
+function token_(id) {
+  return Utilities.computeHmacSha256Signature(String(id).trim(), secret_())
+    .slice(0, 12).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function webAppUrl_() {
+  if (CONFIG.WEB_APP_URL) return CONFIG.WEB_APP_URL;
+  try { return String(ScriptApp.getService().getUrl() || '').replace(/\/dev$/, '/exec'); } catch (e) { return ''; }
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
+    const f = { lodge: [clean(d.lodge_name), clean(d.lodge_year)], chapter: [clean(d.chapter_name), clean(d.chapter_year)] };
+    const okYear = y => /^\d{4}$/.test(y) && +y >= 1950 && +y <= new Date().getFullYear() + 1;
+    if (clean(d.website)) return json_({ ok: true });                       // παγίδα για bots
+    if (!f.lodge[0] || !f.chapter[0] || !okYear(f.lodge[1]) || !okYear(f.chapter[1]))
+      return json_({ ok: false, error: 'missing' });
+
+    const { sh, col, list } = rows_();
+    ensureFieldCols_(sh, col);
+    const now = new Date();
+    const id = clean(d.id);
+    let r = null, status = S.ACC;
+    if (id) {
+      r = list.find(x => String(x.id).trim() === id);
+      if (!r || clean(d.t) !== token_(id)) return json_({ ok: false, error: 'link' });
+      if (d.x) {   // δοκιμαστικό email: τίποτα στο φύλλο, η επιβεβαίωση πάει στη Γραμματεία
+        confirm_(Object.assign({}, r, { email: me_() }), f);
+        return json_({ ok: true, test: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) });
+      }
+    } else {
+      // Γενική φόρμα (χωρίς προσωπικό σύνδεσμο): νέα γραμμή για έλεγχο από τη Γραμματεία.
+      const name = clean(d.name), conclave = clean(d.conclave);
+      if (!name || !conclave) return json_({ ok: false, error: 'missing' });
+      const row = new Array(sh.getLastColumn()).fill('');
+      row[col.id] = 'web-' + Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyMMddHHmmss');
+      row[col.name] = name; row[col.conclave] = conclave; row[col.email] = clean(d.email);
+      sh.appendRow(row);
+      r = { _row: sh.getLastRow(), id: row[col.id], name: name, conclave: conclave, email: row[col.email] };
+      status = S.CHECK;
+    }
+    Object.keys(FIELDS).forEach(k => set_(sh, col, r, k, f[k].join(' · ')));
+    if (r.status !== S.ACC) { set_(sh, col, r, 'status', status); set_(sh, col, r, 'reply_at', now); }
+    set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Φόρμα αποδοχής ' + Utilities.formatDate(now, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm')].filter(Boolean).join(' · '));
+    SpreadsheetApp.flush();
+    try { updatePublicSheet_(rows_().list); } catch (err) {}
+    try { confirm_(r, f); } catch (err) {}
+    try { notify_(r, f, status); } catch (err) {}
+    return json_({ ok: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) });
+  } catch (err) {
+    return json_({ ok: false, error: 'server', detail: String(err && err.message || err) });
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+/** Προσθέτει στο φύλλο τις στήλες Στοά / Περιστύλιο αν δεν υπάρχουν. */
+function ensureFieldCols_(sh, col) {
+  Object.keys(FIELDS).forEach(k => {
+    if (col[k] != null) return;
+    const c = sh.getLastColumn() + 1;
+    sh.getRange(1, c).setValue(FIELDS[k].col).setFontWeight('bold').setFontColor(FIELDS[k].color);
+    col[k] = c - 1;
+  });
+}
+/** Email επιβεβαίωσης στο μέλος. */
+function confirm_(r, f) {
+  const to = String(r.email || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return;
+  const conclave = conclaveLabel_(r.conclave);
+  const line = (k, color) => '<tr><td style="padding:10px 14px;border:2px solid ' + color + ';border-radius:8px;">' +
+    '<div style="font-weight:bold;color:' + color + ';font-size:14px;">' + FIELDS[k].label + ':</div>' +
+    '<div style="font-size:15px;margin-top:4px;">' + esc_(f[k][0]) + ' · ' + esc_(f[k][1]) + '</div></td></tr><tr><td style="height:10px"></td></tr>';
+  const html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f0f5;font-family:Arial,Helvetica,sans-serif;color:#292333;"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #e6dfeb;border-radius:8px;overflow:hidden;">' +
+    '<tr><td bgcolor="#470a6f" style="background:#470a6f;padding:22px;text-align:center;border-bottom:5px solid #c9a34a;">' +
+    '<img src="' + CONFIG.EMBLEM + '" width="110" alt="" style="display:block;margin:0 auto 10px;width:110px;">' +
+    '<div style="font-family:Georgia,serif;font-size:24px;font-weight:bold;color:#fff;">REGION HELLAS</div></td></tr>' +
+    '<tr><td style="padding:24px 28px;">' +
+    '<p style="font-size:16px;margin:0 0 12px;">Αγαπητέ Αδελφέ <strong>' + esc_(r.name) + '</strong>,</p>' +
+    '<p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Η αποδοχή σας ως <strong>Ιδρυτικό Μέλος</strong> του <strong>' + esc_(conclave) + '</strong> καταχωρήθηκε. Σας ευχαριστούμε θερμά.</p>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">' + line('lodge', FIELDS.lodge.color) + line('chapter', FIELDS.chapter.color) + '</table>' +
+    '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:8px 0 16px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, απαντήστε σε αυτό το email.<br>Your acceptance as a Founding Member has been recorded. Thank you.</p>' +
+    '<p style="font-size:14px;margin:0;">Με αδελφικούς χαιρετισμούς,<br><strong>' + esc_(CONFIG.SIGNATURE_NAME) + '</strong><br><span style="color:#5e5265;font-size:13px;">' + esc_(CONFIG.SIGNATURE_ROLE) + '</span></p>' +
+    '</td></tr></table></td></tr></table>';
+  const text = 'Αγαπητέ Αδελφέ ' + r.name + ',\n\nΗ αποδοχή σας ως Ιδρυτικό Μέλος του ' + conclave + ' καταχωρήθηκε. Σας ευχαριστούμε θερμά.\n\n' +
+    FIELDS.lodge.label + ': ' + f.lodge.join(' · ') + '\n' + FIELDS.chapter.label + ': ' + f.chapter.join(' · ') + '\n\n' +
+    'Αν κάποιο στοιχείο χρειάζεται διόρθωση, απαντήστε σε αυτό το email.\n\nΜε αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE;
+  GmailApp.sendEmail(to, 'Επιβεβαίωση αποδοχής · Ιδρυτικό Μέλος · Pilgrim Preceptors Region Hellas', text,
+    { htmlBody: html, name: CONFIG.SENDER_NAME });
+}
+/** Σύντομη ειδοποίηση στη Γραμματεία (στον λογαριασμό που τρέχει το script). */
+function notify_(r, f, status) {
+  GmailApp.sendEmail(me_(), '[Region Hellas] ' + (status === S.ACC ? 'Νέα αποδοχή' : 'Αποδοχή για έλεγχο') + ' · ' + r.name,
+    r.name + '\n' + conclaveLabel_(r.conclave) + '\nΚωδικός: ' + r.id + '\n\n' +
+    FIELDS.lodge.label + ' ' + f.lodge.join(' · ') + '\n' + FIELDS.chapter.label + ' ' + f.chapter.join(' · ') +
+    '\n\nΚατάσταση: ' + status + '\n' + SpreadsheetApp.getActive().getUrl(), { name: CONFIG.SENDER_NAME });
+}
+
+/* ④ ιδιωτική σελίδα αποδοχών: ανοίγει μόνο με το κλειδί του μενού */
+function doGet(e) {
+  const k = e && e.parameter && e.parameter.k;
+  if (k !== token_('acceptance-page'))
+    return HtmlService.createHtmlOutput('<p style="font-family:Arial;padding:20px;color:#5e5265">Region Hellas</p>').setTitle('Region Hellas');
   return HtmlService.createHtmlOutput(renderAcceptances_(rows_().list, new Date()))
     .setTitle('Region Hellas · Ιδρυτικά μέλη')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 function showAcceptancePageLink() {
   const ui = SpreadsheetApp.getUi();
-  const url = ScriptApp.getService().getUrl();
-  if (!url) {
-    ui.alert('Η σελίδα δεν έχει δημοσιευτεί ακόμη',
-      'Επεκτάσεις → Apps Script → Ανάπτυξη (Deploy) → Νέα ανάπτυξη → Εφαρμογή ιστού (Web app)\nΕκτέλεση ως: Εγώ · Πρόσβαση: Μόνο εγώ → Ανάπτυξη.\n\nΜετά πατήστε ξανά αυτό το μενού.', ui.ButtonSet.OK);
+  const base = webAppUrl_();
+  if (!base) {
+    ui.alert('Η εφαρμογή ιστού δεν έχει αναπτυχθεί ακόμη',
+      'Επεκτάσεις → Apps Script → Ανάπτυξη (Deploy) → Νέα ανάπτυξη → Εφαρμογή ιστού (Web app)\nΕκτέλεση ως: Εγώ · Πρόσβαση: Οποιοσδήποτε → Ανάπτυξη.\n\nΜετά πατήστε ξανά αυτό το μενού.', ui.ButtonSet.OK);
     return;
   }
+  const url = base + '?k=' + token_('acceptance-page');
   ui.showModalDialog(HtmlService.createHtmlOutput(
-    '<div style="font-family:Arial;padding:4px"><p style="font-size:14px">Η ζωντανή σελίδα αποδοχών:</p>' +
+    '<div style="font-family:Arial;padding:4px"><p style="font-size:14px">Η ιδιωτική σελίδα αποδοχών (μην κοινοποιείτε τον σύνδεσμο):</p>' +
     '<p><a href="' + url + '" target="_blank" style="display:inline-block;background:#48145f;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Άνοιγμα σελίδας ↗</a></p>' +
-    '<p style="font-size:11px;color:#666;word-break:break-all">' + url + '</p></div>').setWidth(460).setHeight(190), 'Region Hellas · Ιδρυτικά μέλη');
+    '<p style="font-size:11px;color:#666;word-break:break-all">Διεύθυνση εφαρμογής ιστού (για τη φόρμα του site): ' + base + '</p></div>').setWidth(480).setHeight(210), 'Region Hellas · Ιδρυτικά μέλη');
 }
 
 function renderAcceptances_(list, now) {

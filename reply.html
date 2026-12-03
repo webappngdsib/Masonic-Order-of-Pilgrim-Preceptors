@@ -44,6 +44,16 @@ header h1{font-family:Georgia,serif;color:#fff;font-size:24px;margin:6px 0 0;let
 .done.show{display:block}
 .done pre{white-space:pre-wrap;background:#fff;border:1px solid #cfe6d6;border-radius:6px;padding:10px;font-size:13px;margin:8px 0 0}
 .done button{margin-top:8px;font:600 13px Arial,Helvetica,sans-serif;padding:8px 12px;border-radius:6px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+
+.send[disabled]{opacity:.75;cursor:wait}
+.ok{display:none;text-align:center;padding:34px 18px 30px}
+.ok.show{display:block}
+.ok .tick{width:78px;height:78px;border-radius:50%;background:var(--green);color:#fff;font-size:44px;line-height:78px;margin:0 auto 16px;box-shadow:0 0 0 8px #1f7a3a22}
+.ok h2{font-family:Georgia,serif;color:var(--purple);font-size:23px;margin:0 0 10px}
+.ok p{font-size:15px;line-height:1.6;margin:0 0 10px}
+.ok .sum{display:inline-block;text-align:left;margin:12px auto 0;font-size:14px;line-height:1.7}
+.ok .sum b.l{color:var(--blue)}.ok .sum b.c{color:var(--red)}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 footer{text-align:center;color:#897e8d;font-size:11px;padding:14px;border-top:1px solid #eee8f0;letter-spacing:.06em}
 /* pop-up */
 dialog{border:0;border-radius:12px;padding:0;max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px #1a0a2466}
@@ -90,8 +100,9 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
       </div>
     </div>
 
+    <div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"/></div>
     <button class="send" type="submit">✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ</button>
-    <p class="note">Ανοίγει το email σας με την απάντηση έτοιμη. Πατήστε «Αποστολή» εκεί.<br/>Opens your email with the reply ready; press Send there.</p>
+    <p class="note" id="note">Η αποδοχή σας καταχωρείται αμέσως και λαμβάνετε επιβεβαίωση με email.<br/>Your acceptance is recorded at once; you will receive a confirmation by email.</p>
 
     <div class="done" id="done">
       <b>Άνοιξε το πρόγραμμα email;</b> Αν όχι, αντιγράψτε το παρακάτω κείμενο και στείλτε το στο <a id="done-to" href="#"></a>.
@@ -99,15 +110,23 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
       <button type="button" id="copy">Αντιγραφή κειμένου</button>
     </div>
   </form>
+  <div class="ok" id="ok">
+    <div class="tick">✔</div>
+    <h2>Η αποδοχή σας καταχωρήθηκε</h2>
+    <p>Σας ευχαριστούμε θερμά, Αδελφέ <strong id="ok-name"></strong>.</p>
+    <p style="color:var(--muted);font-size:14px">Θα λάβετε σύντομα email επιβεβαίωσης.<br/>Your acceptance has been recorded. Thank you.</p>
+    <div class="sum" id="ok-sum"></div>
+    <p style="margin-top:22px"><a href="./" style="display:inline-block;background:var(--purple);color:var(--gold-l);border:2px solid var(--gold);border-radius:10px;padding:12px 30px;font:bold 16px Georgia,serif;letter-spacing:2px;text-decoration:none">ΠΛΗΡΟΦΟΡΙΕΣ</a></p>
+  </div>
   <footer>THE MASONIC ORDER OF PILGRIM PRECEPTORS · REGION HELLAS</footer>
 </div>
 
 <dialog id="pop">
-  <div class="top">Λείπουν στοιχεία</div>
+  <div class="top" id="pop-title">Λείπουν στοιχεία</div>
   <div class="msg">
-    Η απάντηση δεν μπορεί να σταλεί πριν συμπληρώσετε:
+    <span id="pop-text">Η αποδοχή δεν μπορεί να σταλεί πριν συμπληρώσετε:</span>
     <ul id="pop-list"></ul>
-    <div class="en">Please fill in the highlighted fields before sending.</div>
+    <div class="en" id="pop-en">Please fill in the highlighted fields before sending.</div>
   </div>
   <div class="act"><button type="button" id="pop-ok">Εντάξει</button></div>
 </dialog>
@@ -117,6 +136,9 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
   var YES = 'ΝΑΙ ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΣΤΑ ΙΔΡΥΤΙΚΑ ΜΕΛΗ ΤΟΥ CONCLAVE ΣΤΟ PILGRIM PRECEPTORS';
   var TAG = 'ΑΠΟΔΟΧΗ ΙΔΡΥΤΙΚΟΥ ΜΕΛΟΥΣ';
   var DEFAULT_TO = 'grand.secretary@nglgreece.gr';
+  // Διεύθυνση της εφαρμογής ιστού του Apps Script (…/exec) για τη γενική φόρμα χωρίς προσωπικό σύνδεσμο.
+  // Ο προσωπικός σύνδεσμος του email τη φέρνει μόνος του (παράμετρος u).
+  var API_URL = '';
   var LODGE = 'Ήμουν Σεβάσμιος στη Στοά';
   var CHAPTER = 'Διετέλεσα/ω Πρώτος Άρχων στο Περιστύλιο Βασιλικής Αψίδος';
   var CONCLAVES = ['Dionysius the Areopagite Conclave · Αθήνα', 'Pilgrim’s Haven Conclave · Πειραιάς',
@@ -124,7 +146,9 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
 
   var q = new URLSearchParams(location.search);
   var name = (q.get('n') || '').trim(), conclave = (q.get('c') || '').trim(), id = (q.get('id') || '').trim();
-  var to = (q.get('to') || '').trim();
+  var to = (q.get('to') || '').trim(), tok = (q.get('t') || '').trim();
+  var api = (q.get('u') || API_URL || '').trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(api)) api = '';
   if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(to)) to = DEFAULT_TO;
 
   var $ = function (s) { return document.querySelector(s); };
@@ -165,11 +189,11 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     check('#chapter-name', filled, 'Περιστύλιο: όνομα και αριθμός', 'chapter');
     check('#chapter-year', okYear, 'Περιστύλιο: έτος (4 ψηφία, π.χ. 2018)', 'chapter');
     if (miss.length) {
-      $('#pop-list').innerHTML = miss.join('');
-      if (pop.showModal) pop.showModal(); else alert('Συμπληρώστε όλα τα πεδία πριν την αποστολή.');
+      popup('Λείπουν στοιχεία', 'Η αποδοχή δεν μπορεί να σταλεί πριν συμπληρώσετε:', miss.join(''), 'Please fill in the highlighted fields before sending.');
       return;
     }
     var n = name || val('#who-name'), c = conclave || val('#who-conclave');
+    if (api) return post(n, c);
     var subject = TAG + ' · ' + n + (id ? ' · [' + id + ']' : '');
     var body = YES + '\n\nΌνομα: ' + n + '\nConclave: ' + c + (id ? '\nΚωδικός: ' + id : '') + '\n\n' +
       LODGE + ':\nΌνομα και αριθμός: ' + val('#lodge-name') + '\nΈτος: ' + val('#lodge-year') + '\n\n' +
@@ -180,6 +204,41 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     $('#done').classList.add('show');
     location.href = href;
   });
+
+  function popup(title, text, list, en) {
+    $('#pop-title').textContent = title; $('#pop-text').textContent = text;
+    $('#pop-list').innerHTML = list || ''; $('#pop-en').textContent = en || '';
+    if (pop.showModal) pop.showModal(); else alert(title + '\n' + text);
+  }
+
+  // Καταχώριση κατευθείαν στο φύλλο της Γραμματείας, χωρίς πρόγραμμα email.
+  function post(n, c) {
+    var btn = document.querySelector('.send');
+    btn.disabled = true; btn.textContent = 'Καταχώριση…';
+    var data = { id: id, t: tok, x: q.get('x') ? 1 : 0, name: n, conclave: c, website: val('#website'),
+      lodge_name: val('#lodge-name'), lodge_year: val('#lodge-year'),
+      chapter_name: val('#chapter-name'), chapter_year: val('#chapter-year') };
+    fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw res || {};
+        $('#ok-name').textContent = n;
+        $('#ok-sum').innerHTML = '<div>Conclave: <b>' + esc(c) + '</b></div>' +
+          '<div><b class="l">Στοά:</b> ' + esc(data.lodge_name) + ' · ' + esc(data.lodge_year) + '</div>' +
+          '<div><b class="c">Περιστύλιο:</b> ' + esc(data.chapter_name) + ' · ' + esc(data.chapter_year) + '</div>';
+        $('#f').style.display = 'none'; $('#ok').classList.add('show');
+        window.scrollTo(0, 0);
+      })
+      .catch(function (err) {
+        btn.disabled = false; btn.textContent = '✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ';
+        if (err && err.error === 'link')
+          popup('Μη έγκυρος σύνδεσμος', 'Ο σύνδεσμος δεν αντιστοιχεί σε πρόσκληση. Ανοίξτε τη φόρμα από το πράσινο κουμπί του email σας.', '', 'Please open this form from the green button in your invitation email.');
+        else if (err && err.error === 'missing')
+          popup('Λείπουν στοιχεία', 'Ελέγξτε ότι συμπληρώσατε όλα τα πεδία και ότι τα έτη έχουν 4 ψηφία.', '', 'Please check all fields.');
+        else
+          popup('Δεν ολοκληρώθηκε', 'Η σύνδεση απέτυχε. Ελέγξτε το internet σας και πατήστε ξανά «Αποστολή αποδοχής».', '', 'Connection failed. Please try again.');
+      });
+  }
 
   $('#copy').onclick = function () {
     var t = $('#done-text').textContent, b = this;
