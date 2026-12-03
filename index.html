@@ -409,7 +409,11 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .rulers .name { display: block; margin-top: 8px; font-size: .9375rem; line-height: 1.4; }
 @media (max-width: 720px) { .rulers ul { grid-template-columns: minmax(0, 1fr); max-width: 340px; margin-inline: auto; } }
 .grand-conclave .gc-card { max-width: 640px; margin: 0 auto; padding: clamp(20px, 4vw, 32px); text-align: center; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 12px; }
-.grand-conclave .gc-lead { margin: 0 0 12px; font-size: 1.0625rem; line-height: 1.6; text-align: center; }
+.grand-conclave .gc-when { margin: 0 0 12px; text-align: center; font: 700 1.125rem/1.4 system-ui, sans-serif; color: var(--purple); }
+.grand-conclave .gc-notes { margin: 16px auto 0; padding: 14px 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: 8px; max-width: 520px; text-align: left; font: .9375rem/1.5 system-ui, sans-serif; color: var(--muted); }
+.grand-conclave .gc-notes li { padding-left: 18px; position: relative; text-align: left; }
+.grand-conclave .gc-notes li::before { content: "✦"; position: absolute; left: 0; color: var(--gold); font-size: .75rem; top: .2em; }
+.grand-conclave .gc-cal { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font: 600 15px system-ui, sans-serif; }
 .grand-conclave address { font-style: normal; font-size: 1.25rem; line-height: 1.6; color: var(--deep); }
 .grand-conclave address strong { font-size: 1.375rem; }
 .grand-conclave .gc-map { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font: 600 15px system-ui, sans-serif; }
@@ -468,12 +472,17 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
     </section>
 
     <section class="grand-conclave" aria-labelledby="h-gc">
-      <p class="kicker">Grand Conclave</p>
+      <p class="kicker">Grand Conclave 2027</p>
       <h3 id="h-gc">Grand Conclave of the Masonic Order of Pilgrim Preceptors</h3>
       <div class="gc-card">
-        <p class="gc-lead"><span data-copy="el">Το Grand Conclave του Τάγματος θα πραγματοποιηθεί στο:</span><span data-copy="en">The Grand Conclave of the Masonic Order of Pilgrim Preceptors will be held at:</span></p>
-        <address lang="en"><strong>Mark Masons Hall</strong><br>86 St James’s Street<br>London SW1A 1PL</address>
-        <a class="gc-map" href="https://www.google.com/maps/search/?api=1&amp;query=Mark+Masons+Hall+86+St+James%27s+Street+London+SW1A+1PL" target="_blank" rel="noopener"><span data-copy="el">Άνοιγμα στον χάρτη ↗</span><span data-copy="en">Open in Maps ↗</span></a>
+        <p class="gc-when"><span data-copy="el">Σάββατο 26 Ιουνίου 2027 · 12:30</span><span data-copy="en">Saturday 26 June 2027 · 12.30 pm</span></p>
+        <address lang="en"><strong>Ashlar House</strong><br>23 Eastern Way<br>Bury St Edmunds, Suffolk</address>
+        <a class="gc-map" href="https://www.google.com/maps/search/?api=1&amp;query=Ashlar+House+23+Eastern+Way+Bury+St+Edmunds+Suffolk" target="_blank" rel="noopener"><span data-copy="el">Άνοιγμα στον χάρτη ↗</span><span data-copy="en">Open in Maps ↗</span></a>
+        <ul class="gc-notes">
+          <li><span data-copy="el">Για όσους έρχονται με αυτοκίνητο, υπάρχει δωρεάν χώρος στάθμευσης στο Masonic Hall.</span><span data-copy="en">If you are driving, there is free onsite parking at the Masonic Hall.</span></li>
+          <li><span data-copy="el">Οι λεπτομέρειες για τις κρατήσεις αναμένεται να σταλούν τον Μάρτιο–Απρίλιο 2027.</span><span data-copy="en">Booking details are expected to be sent out in March/April 2027.</span></li>
+        </ul>
+        <a class="gc-cal" href="#calendar"><span data-copy="el">Δείτε το στο Ημερολόγιο</span><span data-copy="en">See it in the Calendar</span></a>
       </div>
     </section>
     <h2 class="title" id="h-home"><span data-copy="el">Τι διδάσκει το Τάγμα</span><span data-copy="en">What the Order teaches</span></h2>
@@ -579,6 +588,7 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
           <li><div class="mini"><div class="m"><span data-copy="el">ΦΕΒ</span><span data-copy="en">FEB</span></div><div class="d">25</div><div class="w"><span data-copy="el">ΠΕΜ</span><span data-copy="en">THU</span></div></div><div><span class="org"><span data-copy="el">Φιλοξενία</span><span data-copy="en">Hospitality</span></span><b><span data-copy="el">Άφιξη Αδελφών</span><span data-copy="en">Arrival of Brethren</span></b><p><span data-copy="el">Δωρεάν διαμονή για τους Αδελφούς που έρχονται από άλλες περιοχές (Πέμπτη 25 και Παρασκευή 26 Φεβρουαρίου).</span><span data-copy="en">Complimentary accommodation for Brethren travelling from outside the host area (Thursday 25 and Friday 26 February).</span></p></div></li>
           <li><div class="mini"><div class="m"><span data-copy="el">ΦΕΒ</span><span data-copy="en">FEB</span></div><div class="d">26</div><div class="w"><span data-copy="el">ΠΑΡ</span><span data-copy="en">FRI</span></div></div><div><span class="org">Pilgrim Preceptors</span><b><span data-copy="el">Consecration των τεσσάρων Conclaves και εγκαίνια του Region Hellas</span><span data-copy="en">Consecration of the Four Conclaves &amp; Inauguration of Region Hellas</span></b><p><span data-copy="el">Annual Regional Conclave · Εγκατάσταση του Regional Governor.</span><span data-copy="en">Annual Regional Conclave · Installation of the Regional Governor.</span></p><a class="ics" data-ics="2027-02-26|Pilgrim Preceptors · Consecration of Four Conclaves & Inauguration of Region Hellas"><span data-copy="el">＋ Προσθήκη στο ημερολόγιο</span><span data-copy="en">＋ Add to calendar</span></a></div></li>
           <li><div class="mini"><div class="m"><span data-copy="el">ΦΕΒ</span><span data-copy="en">FEB</span></div><div class="d">27</div><div class="w"><span data-copy="el">ΣΑΒ</span><span data-copy="en">SAT</span></div></div><div><span class="org">Order of Athelstan</span><b><span data-copy="el">Provincial Grand Court · Περιφέρεια Ελλάδος</span><span data-copy="en">Provincial Grand Court · Province of Greece</span></b><p><span data-copy="el">Αφιέρωση του νέου Provincial Banner και Consecration του όγδοου Court της Περιφέρειας. Η Περιφέρεια προσφέρει γεύμα.</span><span data-copy="en">Dedication of the new Provincial Banner and Consecration of the eighth Court of the Province. Luncheon offered by the Province.</span></p><a class="ics" data-ics="2027-02-27|Order of Athelstan · Provincial Grand Court, Province of Greece"><span data-copy="el">＋ Προσθήκη στο ημερολόγιο</span><span data-copy="en">＋ Add to calendar</span></a></div></li>
+          <li><div class="mini"><div class="m"><span data-copy="el">ΙΟΥΝ</span><span data-copy="en">JUN</span></div><div class="d">26</div><div class="w"><span data-copy="el">ΣΑΒ</span><span data-copy="en">SAT</span></div></div><div><span class="org">Pilgrim Preceptors</span><b><span data-copy="el">Grand Conclave · Ashlar House, Bury St Edmunds</span><span data-copy="en">Grand Conclave · Ashlar House, Bury St Edmunds</span></b><p><span data-copy="el">12:30 · 23 Eastern Way, Bury St Edmunds, Suffolk. Δωρεάν στάθμευση στο Masonic Hall. Οι λεπτομέρειες κρατήσεων αναμένονται τον Μάρτιο–Απρίλιο 2027.</span><span data-copy="en">12.30 pm · 23 Eastern Way, Bury St Edmunds, Suffolk. Free onsite parking at the Masonic Hall. Booking details expected in March/April 2027.</span></p><a class="ics" data-ics="2027-06-26|Pilgrim Preceptors · Grand Conclave|11:30Z|Ashlar House, 23 Eastern Way, Bury St Edmunds, Suffolk"><span data-copy="el">＋ Προσθήκη στο ημερολόγιο</span><span data-copy="en">＋ Add to calendar</span></a></div></li>
         </ul>
       </div>
       <div class="year">
@@ -748,17 +758,18 @@ addEventListener('keydown', event => {
 
 // Add-to-calendar (.ics, all-day events)
 document.querySelectorAll('.ics').forEach(a=>a.addEventListener('click',()=>{
-  const [date, englishTitle] = a.dataset.ics.split('|');
+  const [date, englishTitle, utcTime, place] = a.dataset.ics.split('|');
   const greek = document.documentElement.lang === 'el';
   const greekTitle = a.parentElement.querySelector('b [data-copy="el"]')?.textContent
     ?? a.parentElement.querySelector('b').textContent;
   const title = greek ? a.parentElement.querySelector('.org').textContent + ' · ' + greekTitle : englishTitle;
-  const escapedTitle = title.replaceAll('\\', '\\\\').replaceAll(',', '\\,').replaceAll(';', '\\;');
+  const icsEsc = t => t.replaceAll('\\', '\\\\').replaceAll(',', '\\,').replaceAll(';', '\\;');
+  const escapedTitle = icsEsc(title);
   const d=date.replace(/-/g,''),n=new Date(date+'T00:00:00Z');n.setUTCDate(n.getUTCDate()+1);
   const e=n.toISOString().slice(0,10).replace(/-/g,'');
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pilgrim Preceptors Region Hellas//EN','BEGIN:VEVENT',
     'UID:'+d+'-'+Math.random().toString(36).slice(2)+'@region-hellas','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',
-    'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+e,'SUMMARY:'+escapedTitle,'LOCATION:'+(greek?'Ελλάδα':'Greece'),'URL:https://pilgrimpreceptors.com/','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    ...(utcTime ? ['DTSTART:'+d+'T'+utcTime.replace(':','').replace('Z','')+'00Z'] : ['DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+e]),'SUMMARY:'+escapedTitle,'LOCATION:'+(place ? icsEsc(place) : (greek?'Ελλάδα':'Greece')),'URL:https://pilgrimpreceptors.com/','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
   const t=document.createElement('a');t.href=url;t.download='pilgrim-preceptors-'+date+'.ics';document.body.appendChild(t);t.click();t.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
