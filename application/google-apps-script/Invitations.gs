@@ -17,6 +17,9 @@ const CONFIG = {
   ACCEPT_TAG: 'ΑΠΟΔΟΧΗ ΙΔΡΥΤΙΚΟΥ ΜΕΛΟΥΣ',
   LABEL_ACCEPTED: 'Region Hellas/Αποδοχές',
   LABEL_CHECK: 'Region Hellas/Για έλεγχο',
+  // Καρτέλα με μόνο ονοματεπώνυμο, Conclave και ημερομηνία αποδοχής, για τη σελίδα «Ιδρυτικά μέλη» του site.
+  // Δημοσιεύεται μόνο αυτή: Αρχείο → Κοινοποίηση → Δημοσίευση στον ιστό → «Δημόσια» → CSV.
+  PUBLIC_SHEET: 'Δημόσια',
   MAX_PER_RUN: 90,   // ένας προσωπικός λογαριασμός Gmail στέλνει έως ~100 email την ημέρα
   PAUSE_MS: 1500
 };
@@ -49,6 +52,7 @@ function onOpen() {
     .addItem('② Αποστολή προσκλήσεων', 'sendInvitations')
     .addItem('③ Έλεγχος απαντήσεων τώρα', 'checkReplies')
     .addItem('④ Σελίδα αποδοχών', 'showAcceptancePageLink')
+    .addItem('⑤ Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addToUi();
@@ -276,7 +280,39 @@ function checkReplies() {
       record(r, classify_(body), m.getDate(), th, body);
     });
   });
+  updatePublicSheet_(list);
   try { SpreadsheetApp.getActive().toast(changed ? changed + ' νέες απαντήσεις καταγράφηκαν.' : 'Καμία νέα απάντηση.', 'Region Hellas', 8); } catch (e) {}
+}
+
+/* ⑤ public tab: only what the site shows, no email, phone or notes */
+function updatePublicSheet() {
+  const n = updatePublicSheet_(rows_().list);
+  SpreadsheetApp.getUi().alert('Καρτέλα «' + CONFIG.PUBLIC_SHEET + '»',
+    'Ενημερώθηκε με ' + n + ' ιδρυτικά μέλη.\n\nΑν δεν το έχετε κάνει ήδη: Αρχείο → Κοινοποίηση → Δημοσίευση στον ιστό → «' + CONFIG.PUBLIC_SHEET +
+    '» → Τιμές διαχωρισμένες με κόμμα (.csv) → Δημοσίευση, και στείλτε τον σύνδεσμο για τη σελίδα του site.',
+    SpreadsheetApp.getUi().ButtonSet.OK);
+}
+function updatePublicSheet_(list) {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(CONFIG.PUBLIC_SHEET) || ss.insertSheet(CONFIG.PUBLIC_SHEET);
+  const order = Object.keys(CONCLAVES);
+  const tz = ss.getSpreadsheetTimeZone();
+  const rows = list.filter(r => r.status === S.ACC)
+    .map(r => {
+      const k = conclaveKey_(r.conclave);
+      const when = r.reply_at instanceof Date ? r.reply_at : (r.reply_at ? new Date(r.reply_at) : null);
+      return { k, row: [String(r.name).trim(), CONCLAVES[k] ? CONCLAVES[k][0] : String(r.conclave), when && !isNaN(when) ? Utilities.formatDate(when, tz, 'yyyy-MM-dd') : ''] };
+    })
+    .sort((a, b) => (order.indexOf(a.k) - order.indexOf(b.k)) || a.row[0].localeCompare(b.row[0], 'el'))
+    .map(x => x.row);
+  const invited = list.filter(r => !!r.sent_at || [S.SENT, S.ACC, S.DEC, S.CHECK].indexOf(r.status) >= 0).length;
+  const values = [['Ονοματεπώνυμο', 'Conclave', 'Ημ/νία αποδοχής']].concat(rows);
+  sh.clearContents();
+  sh.getRange(1, 1, values.length, 3).setNumberFormat('@').setValues(values);
+  // Μόνο αριθμοί, χωρίς ονόματα: πόσοι προσκλήθηκαν συνολικά, για τη μπάρα προόδου του site.
+  sh.getRange(1, 5, 2, 2).setValues([['Προσκλήθηκαν', 'Ενημερώθηκε'], [invited, Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm')]]);
+  sh.setFrozenRows(1);
+  return rows.length;
 }
 
 function ensureHourlyCheck_() {

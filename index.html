@@ -428,6 +428,24 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .feature .programme-steps { margin: 0; padding-inline-start: 1.6em; display: grid; gap: 6px; color: #ece0f0; font: 15px/1.5 system-ui, sans-serif; }
 .feature .programme-steps li::marker { color: var(--gold-l); font-weight: 700; }
 @media (max-width: 640px) { .feature .programme-cols { grid-template-columns: minmax(0, 1fr); } }
+.members-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin:18px 0; font-family:system-ui,sans-serif; }
+.members-stats div { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.members-stats b { display:block; font-size:28px; color:var(--purple); line-height:1.2; }
+.members-stats span { color:var(--muted); font-size:14px; }
+.members-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+.members-card { background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--gold,#c9a34a); border-radius:10px; padding:18px; }
+.members-card header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.members-card .city { font:600 12px system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.members-card h3 { margin:2px 0 0; color:var(--purple); font-size:18px; }
+.members-card .count { font:700 24px system-ui,sans-serif; color:#2e7d4f; white-space:nowrap; }
+.members-card ol { margin:12px 0 0; padding:0; list-style:none; counter-reset:n; font-family:system-ui,sans-serif; }
+.members-card li { display:flex; align-items:baseline; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); counter-increment:n; }
+.members-card li:last-child { border-bottom:0; }
+.members-card li::before { content:counter(n) "."; min-width:24px; text-align:right; color:var(--muted); font-size:13px; }
+.members-card li span { flex:1; font-weight:700; }
+.members-card li time { color:var(--muted); font-size:13px; white-space:nowrap; }
+.members-card .none { color:var(--muted); margin:12px 0 0; font-family:system-ui,sans-serif; }
+.members-updated { text-align:center; color:var(--muted); font:13px system-ui,sans-serif; margin:18px 0 0; }
 </style>
 </head>
 <body>
@@ -645,6 +663,7 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
       <li><a href="constitution/constitutions-2026.pdf" target="_blank" rel="noopener"><h3><span data-copy="el">Πρωτότυπο PDF Κανονισμών</span><span data-copy="en">Original Constitutions PDF</span></h3><p><span data-copy="el">Το επίσημο κείμενο των Κανονισμών 2026 για ανάγνωση, λήψη ή εκτύπωση.</span><span data-copy="en">The authoritative text of the 2026 Constitutions to read, download or print.</span></p></a></li>
       <li><a href="#invitation"><h3><span data-copy="el">Προσωπική πρόσκληση</span><span data-copy="en">Personal invitation</span></h3><p><span data-copy="el">Η επίσημη πρόσκληση ιδρυτικών μελών, στα ελληνικά και στα αγγλικά.</span><span data-copy="en">The official founding-member invitation in Greek and English.</span></p></a></li>
       <li><a href="#accepted-replies"><h3><span data-copy="el">✔ Αποδεκτές απαντήσεις</span><span data-copy="en">✔ Accepted replies</span></h3><p><span data-copy="el">Οι απαντήσεις που αποδέχθηκαν την πρόσκληση, με προεπισκόπηση του email. Με κωδικό πρόσβασης.</span><span data-copy="en">Replies accepting the invitation, with a preview of each email. Access code required.</span></p></a></li>
+      <li><a href="#founding-members"><h3><span data-copy="el">Ιδρυτικά μέλη</span><span data-copy="en">Founding members</span></h3><p><span data-copy="el">Όσοι αποδέχθηκαν την πρόσκληση, ανά Conclave. Ενημερώνεται αυτόματα από το φύλλο της Γραμματείας. Με κωδικό πρόσβασης.</span><span data-copy="en">Brethren who accepted the invitation, by Conclave. Updated automatically from the Secretariat sheet. With access code.</span></p></a></li>
     </ul>
   </section>
   <section class="view replies" id="view-replies" aria-labelledby="h-replies">
@@ -682,6 +701,38 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
           <p class="replies-count"><span data-copy="el">Επιλέξτε μια απάντηση για να δείτε το email.</span><span data-copy="en">Choose a reply to see its email.</span></p>
         </article>
       </div>
+    </div>
+  </section>
+  <section class="view replies members" id="view-members" aria-labelledby="h-members">
+    <a class="replies-back" href="#secretariat"><span data-copy="el">← Γραμματεία</span><span data-copy="en">← Secretariat</span></a>
+    <h2 class="title" id="h-members"><span data-copy="el">Ιδρυτικά μέλη</span><span data-copy="en">Founding members</span></h2>
+    <div class="rule" aria-hidden="true">✦</div>
+    <p class="sub"><span data-copy="el">Όσοι αποδέχθηκαν την πρόσκληση για ιδρυτικό μέλος, ανά Conclave.</span><span data-copy="en">Brethren who accepted the founding-member invitation, by Conclave.</span></p>
+
+    <div class="replies-note" id="members-setup" hidden>
+      <strong><span data-copy="el">Δεν έχει συνδεθεί ακόμη το φύλλο.</span><span data-copy="en">The sheet is not connected yet.</span></strong>
+      <p><span data-copy="el">Στο φύλλο «Μέλη» πατήστε Region Hellas → ⑤ Ενημέρωση καρτέλας «Δημόσια», δημοσιεύστε την καρτέλα «Δημόσια» ως CSV και επικολλήστε τον σύνδεσμο στο MEMBERS_CSV_URL του index.html.</span><span data-copy="en">In the «Μέλη» sheet choose Region Hellas → ⑤ Ενημέρωση καρτέλας «Δημόσια», publish the «Δημόσια» tab as CSV and paste its link into MEMBERS_CSV_URL in index.html.</span></p>
+    </div>
+
+    <form class="replies-gate" id="members-gate" hidden>
+      <label for="members-code"><span data-copy="el">Κωδικός πρόσβασης</span><span data-copy="en">Access code</span></label>
+      <input id="members-code" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+      <div><button class="replies-btn" type="submit"><span data-copy="el">Άνοιγμα</span><span data-copy="en">Open</span></button></div>
+      <p class="replies-error" id="members-gate-error" role="alert"></p>
+    </form>
+
+    <div id="members-panel" hidden>
+      <div class="replies-tools">
+        <span class="replies-count" id="members-count" aria-live="polite"></span>
+        <span>
+          <button class="replies-btn ghost" type="button" id="members-refresh"><span data-copy="el">Ανανέωση</span><span data-copy="en">Refresh</span></button>
+          <button class="replies-btn ghost" type="button" id="members-lock"><span data-copy="el">Κλείδωμα</span><span data-copy="en">Lock</span></button>
+        </span>
+      </div>
+      <p class="replies-error" id="members-error" role="alert"></p>
+      <div class="members-stats" id="members-stats"></div>
+      <div class="members-grid" id="members-grid"></div>
+      <p class="members-updated" id="members-updated"></p>
     </div>
   </section>
 </main>
@@ -725,12 +776,12 @@ document.querySelectorAll('[data-language]').forEach(button => {
 });
 
 // Simple hash router
-const views=['home','invitation','banners','calendar','secretariat','replies'];
+const views=['home','invitation','banners','calendar','secretariat','replies','members'];
 function route(){
   const hash = location.hash.slice(1);
-  const v = hash === 'accepted-replies' ? 'replies' : views.includes(hash) ? hash : 'home';
+  const v = hash === 'accepted-replies' ? 'replies' : hash === 'founding-members' ? 'members' : views.includes(hash) ? hash : 'home';
   views.forEach(n=>document.getElementById('view-'+n).classList.toggle('active',n===v));
-  const navView = v === 'replies' ? 'secretariat' : v;
+  const navView = v === 'replies' || v === 'members' ? 'secretariat' : v;
   document.querySelectorAll('nav.menu a[data-view]').forEach(a=>{if(a.dataset.view===navView)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange', () => {
@@ -893,6 +944,106 @@ const REPLIES_SCRIPT_URL = '';   // paste the Apps Script web app URL here
 
   if (!REPLIES_SCRIPT_URL) show('setup');
   else if (code) open(code, false);
+  else show('gate');
+})();
+
+// Founding members (Secretariat) — reads the published «Δημόσια» tab of the Secretariat sheet as CSV.
+// No Apps Script page: the sheet keeps the tab up to date (Invitations.gs), the site reads it on every visit.
+const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «Δημόσια» tab here
+(() => {
+  const $ = id => document.getElementById(id);
+  const gate = $('members-gate'), panel = $('members-panel');
+  const el = () => document.documentElement.lang === 'el';
+  const t = (gr, en) => el() ? gr : en;
+  const CONCLAVES = [
+    ['Dionysius the Areopagite Conclave', 'Αθήνα', 'Athens'],
+    ['Pilgrim’s Haven Conclave', 'Πειραιάς', 'Piraeus'],
+    ['Jason and Sosipater Conclave', 'Κέρκυρα', 'Corfu'],
+    ['Via Egnatia Conclave', 'Θεσσαλονίκη', 'Thessaloniki']
+  ];
+  let data = null;
+  let unlocked = false; try { unlocked = sessionStorage.getItem('members-open') === '1'; } catch {}
+
+  function show(which) {
+    $('members-setup').hidden = which !== 'setup';
+    gate.hidden = which !== 'gate';
+    panel.hidden = which !== 'panel';
+  }
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const date = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+  const key = s => String(s).toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim();
+
+  async function load() {
+    $('members-error').textContent = '';
+    $('members-count').textContent = t('Φόρτωση…', 'Loading…');
+    try {
+      const sep = MEMBERS_CSV_URL.includes('?') ? '&' : '?';
+      const res = await fetch(MEMBERS_CSV_URL + sep + 't=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const rows = parseCSV(await res.text());
+      const head = rows[0] || [], info = rows[1] || [];
+      data = {
+        members: rows.slice(1).filter(r => (r[0] || '').trim()).map(r => ({ name: r[0].trim(), conclave: (r[1] || '').trim(), date: (r[2] || '').trim() })),
+        invited: head[4] === 'Προσκλήθηκαν' ? Number(info[4]) || 0 : 0,
+        updated: head[5] === 'Ενημερώθηκε' ? (info[5] || '') : ''
+      };
+      render();
+    } catch (e) {
+      $('members-count').textContent = '';
+      $('members-error').textContent = t('Δεν ήταν δυνατή η ανάγνωση του φύλλου. Ελέγξτε ότι η καρτέλα «Δημόσια» είναι δημοσιευμένη ως CSV.', 'Could not read the sheet. Check that the «Δημόσια» tab is published as CSV.');
+    }
+  }
+  function render() {
+    if (!data) return;
+    const known = CONCLAVES.map(c => key(c[0]));
+    const groups = CONCLAVES.map(c => ({ c, list: data.members.filter(m => key(m.conclave) === key(c[0])) }));
+    const other = data.members.filter(m => !known.includes(key(m.conclave)));
+    if (other.length) groups.push({ c: [t('Χωρίς Conclave', 'No Conclave'), '', ''], list: other });
+    const total = data.members.length;
+    $('members-count').textContent = t(total + ' ιδρυτικά μέλη', total + ' founding members');
+    $('members-stats').innerHTML =
+      '<div><b>' + total + '</b><span>' + t('Αποδέχθηκαν', 'Accepted') + '</span></div>' +
+      (data.invited ? '<div><b>' + data.invited + '</b><span>' + t('Προσκλήθηκαν', 'Invited') + '</span></div>' +
+        '<div><b>' + Math.round(100 * total / data.invited) + '%</b><span>' + t('Ποσοστό αποδοχής', 'Acceptance rate') + '</span></div>' : '');
+    $('members-grid').innerHTML = groups.map(g => {
+      const city = el() ? g.c[1] : g.c[2];
+      return '<section class="members-card"><header><div>' + (city ? '<div class="city">' + esc(city) + '</div>' : '') +
+        '<h3>' + esc(g.c[0]) + '</h3></div><div class="count">' + g.list.length + '</div></header>' +
+        (g.list.length ? '<ol>' + g.list.map(m => '<li><span>' + esc(m.name) + '</span><time>' + esc(date(m.date)) + '</time></li>').join('') + '</ol>'
+                       : '<p class="none">' + t('Καμία αποδοχή ακόμη.', 'No acceptances yet.') + '</p>') + '</section>';
+    }).join('');
+    $('members-updated').textContent = data.updated ? t('Ενημέρωση φύλλου: ', 'Sheet updated: ') + date(data.updated) + ' ' + data.updated.slice(11) : '';
+  }
+
+  gate.addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('members-code').value === '1966') {
+      unlocked = true; try { sessionStorage.setItem('members-open', '1'); } catch {}
+      $('members-gate-error').textContent = ''; show('panel'); load();
+    } else $('members-gate-error').textContent = t('Λάθος κωδικός.', 'Wrong code.');
+  });
+  $('members-refresh').addEventListener('click', load);
+  $('members-lock').addEventListener('click', () => {
+    unlocked = false; data = null; try { sessionStorage.removeItem('members-open'); } catch {}
+    $('members-code').value = ''; show('gate');
+  });
+  document.querySelectorAll('[data-language]').forEach(b => b.addEventListener('click', () => { if (!panel.hidden) render(); }));
+
+  if (!MEMBERS_CSV_URL) show('setup');
+  else if (unlocked) { show('panel'); load(); }
   else show('gate');
 })();
 </script>
