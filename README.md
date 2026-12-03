@@ -15,6 +15,7 @@
 | Ενότητα | Περιεχόμενο και λειτουργίες |
 | --- | --- |
 | [Αρχική](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#home) | Σύντομη εισαγωγή στη διδασκαλία του Τάγματος και στις αξίες του. |
+| [Πρόσκληση](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#invitation) | Προσωπική πρόσκληση για ιδρυτικά μέλη στα ελληνικά και στα αγγλικά, με κείμενο για αναζήτηση και αντιγραφή. |
 | [Λάβαρα](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#banners) | Επίσημα λάβαρα του Region Hellas και των Conclaves Αθήνας, Πειραιά, Κέρκυρας και Θεσσαλονίκης, με προβολή σε μεγέθυνση. |
 | [Ημερολόγιο](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#calendar) | Επιβεβαιωμένες ημερομηνίες για το 2027 και προσωρινές για το 2028, με προσθήκη εκδηλώσεων στο ημερολόγιο μέσω αρχείων `.ics`. |
 | [Γραμματεία](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#secretariat) | Είσοδος στους Κανονισμούς 2026 και στην Αίτηση Μέλους. |
@@ -30,6 +31,16 @@
 | --- | --- |
 | [Κανονισμοί 2026](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/constitution/) | Και οι 46 κανόνες και τα δύο παραρτήματα, με αναζήτηση και ευρετήριο. Το [πρωτότυπο PDF](constitution/constitutions-2026.pdf) παραμένει το επίσημο κείμενο. |
 | [Αίτηση Μέλους](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/application/) | Αίτηση με υπογραφή στην οθόνη, εκτύπωση σε PDF Α4 και ενότητα ADMIN με εξαγωγή σε Excel και Google Sheet. |
+
+### Αποδεκτές απαντήσεις
+
+Η ενότητα [Αποδεκτές απαντήσεις](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#accepted-replies) δείχνει τις απαντήσεις στην πρόσκληση που έχουν την ετικέτα Gmail **Accepted replies**, με αναζήτηση, προεπισκόπηση του email, σύνδεσμο στο Gmail και λήψη CSV. Ζητά τον κωδικό 1966, που ελέγχεται από την πλευρά της Google πριν σταλεί οποιοδήποτε email.
+
+1. Με τον λογαριασμό Gmail που λαμβάνει τις απαντήσεις, δημιουργήστε νέο project στο https://script.google.com και επικολλήστε το [`application/google-apps-script/AcceptedReplies.gs`](application/google-apps-script/AcceptedReplies.gs).
+2. **Project Settings → Script Properties**: προσθέστε `ACCESS_CODE` = `1966`.
+3. Εκτελέστε μία φορά τη συνάρτηση **setup** και επιτρέψτε την πρόσβαση στο Gmail.
+4. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone**.
+5. Επικολλήστε το URL του web app στο `REPLIES_SCRIPT_URL` κοντά στο τέλος του `index.html`.
 
 ### Σύνδεση της Αίτησης με το Google Sheet
 

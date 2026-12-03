@@ -233,7 +233,7 @@ html.unlocked #pp-gate{display:none!important}
 <script>
 const STORE='pilgrimPreceptorsApplications_v1';
 /* Admin + Google Sheet settings. SHEET_SCRIPT_URL is the Apps Script web app URL (see google-apps-script/Code.gs). */
-const ADMIN_CODE='1318',ADMIN_KEY='pilgrimPreceptorsAdmin';
+const ADMIN_CODE='1966',ADMIN_KEY='pilgrimPreceptorsAdmin';
 const SHEET_URL='https://docs.google.com/spreadsheets/d/1DsBRU2-gJ3Yk2FnResBKOps-yu6PKo7WAwf3HkDr83I/edit';
 const SHEET_SCRIPT_URL='https://script.google.com/macros/s/AKfycbwWaqWiP7KAFkIWU0NUC_YHkS5waRD_nlqHea4RV_ev2exQVArsGBU57WrlAtnJPbmlrg/exec';
 function setStatus(t){document.getElementById('status').textContent=t}
@@ -329,6 +329,6 @@ setup();
 <script>
 (function(){var em=document.querySelector("img.emblem"),g=document.getElementById("pp-gate-emblem");if(em&&g)g.src=em.src;else if(g)g.remove();
 var unlocked=document.documentElement.classList.contains("unlocked");if(!unlocked)document.getElementById("pp-gate-code").focus();
-document.getElementById("pp-gate-form").addEventListener("submit",function(e){e.preventDefault();var i=document.getElementById("pp-gate-code");if(i.value==="1313"){document.documentElement.classList.add("unlocked");try{sessionStorage.setItem("pp-unlocked","1")}catch(_){}}else{document.getElementById("pp-gate-error").textContent="Incorrect code. Please try again.";i.focus()}i.value=""});})();
+document.getElementById("pp-gate-form").addEventListener("submit",function(e){e.preventDefault();var i=document.getElementById("pp-gate-code");if(i.value==="1966"){document.documentElement.classList.add("unlocked");try{sessionStorage.setItem("pp-unlocked","1")}catch(_){}}else{document.getElementById("pp-gate-error").textContent="Incorrect code. Please try again.";i.focus()}i.value=""});})();
 </script>
 </body></html>
