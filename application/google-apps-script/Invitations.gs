@@ -98,6 +98,12 @@ function buildEmail_(r) {
   const replyBody = CONFIG.YES + '\n\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nΚωδικός: ' + r.id + '\n\n' +
     FIELDS.lodge.label + ' (' + FIELDS.lodge.hint + '): \n\n' +
     FIELDS.chapter.label + ' (' + FIELDS.chapter.hint + '): \n';
+  const day_ = (weekday, num, month, what) => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 10px;"><tr>' +
+    '<td width="112" align="center" valign="top" bgcolor="#470a6f" style="background:#470a6f;border-radius:8px;padding:10px 6px;color:#f2c94c;font-family:Georgia,serif;">' +
+    '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#e5d6ec;">' + weekday + '</div>' +
+    '<div style="font-size:30px;font-weight:bold;line-height:1.1;">' + num + '</div>' +
+    '<div style="font-size:12px;color:#f0d98f;">' + month + '</div></td>' +
+    '<td valign="middle" style="padding:6px 0 6px 16px;font-size:14px;line-height:1.6;border-bottom:1px solid #eee8f0;">' + what + '</td></tr></table>';
   const field = f => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;"><tr>' +
     '<td bgcolor="' + f.bg + '" style="background:' + f.bg + ';border:2px solid ' + f.color + ';border-radius:8px;padding:12px 16px;">' +
     '<div style="font-size:15px;font-weight:bold;color:' + f.color + ';">' + f.label + ':</div>' +
@@ -121,8 +127,20 @@ function buildEmail_(r) {
 '<div style="font-size:13px;letter-spacing:1px;color:#f0d98f;margin-top:9px;">FOUR CONCLAVES · CONSTITUTION OF A NEW REGION</div>' +
 '</td></tr><tr><td style="padding:28px 34px 8px;">' +
 '<p style="margin:0 0 14px;font-size:16px;">Αγαπητέ Αδελφέ <strong>' + esc_(name) + '</strong>,</p>' +
-'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Με χαρά σε προσκαλούμε να αποδεχθείς την πρόσκληση για ιδρυτικό μέλος του Τάγματος των Pilgrim Preceptors στο Region Hellas και να συμμετάσχεις σε αυτή την κοινή πορεία.</p>' +
-'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Σε παρακαλούμε να απαντήσεις στο παρόν email εντός τριών ημερών από την παραλαβή του, δηλώνοντας αν αποδέχεσαι την πρόσκληση. Η επίσημη επιστολή επισυνάπτεται σε PDF.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Ο Αδελφός <strong>Ιωάννης Μπενετάτος</strong>, Past Grand Registrar του The Masonic Order of Pilgrim Preceptors και Provincial Grand Master της Province of Greece του Masonic Order of Athelstan, μαζί με τον Αδελφό <strong>Αριστείδη Σάμιο</strong>, Past Grand Registrar και Designated Regional Governor, έχουν την τιμή να σας απευθύνουν <strong>προσωπική πρόσκληση</strong> για να γίνετε <strong>Ιδρυτικό Μέλος</strong> ενός από τα τέσσερα νέα Conclaves που πρόκειται να εγκαθιδρυθούν στην Ελλάδα.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Η πρόσκληση είναι προσωπική. Η επιλογή σας εκφράζει την εκτίμηση για την αδελφική σας προσφορά και τη συμβολή σας στην Ελευθεροτεκτονική.</p>' +
+'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;background:#f7f3f8;border-left:4px solid #c9a34a;"><tr><td style="padding:14px 18px;">' +
+'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin-bottom:6px;">Προϋπόθεση εισδοχής</div>' +
+'<div style="font-size:14px;line-height:1.6;">Ο υποψήφιος πρέπει να είναι εγκατεστημένος Σεβάσμιος Διδάσκαλος σε Στοά υπό την Εθνική Μεγάλη Στοά της Ελλάδος και Α΄ Άρχων σε Περιστύλιο Βασιλικής Αψίδος υπό το Ύπατο Μέγα Περιστύλιο της Ελλάδος, διατηρώντας ενεργή ιδιότητα μέλους στα αντίστοιχα σώματα.</div>' +
+'</td></tr></table>' +
+'<div style="font-family:Georgia,serif;font-size:18px;color:#48145f;font-weight:bold;margin:24px 0 10px;text-align:center;">Εορταστικό διήμερο · Αθήνα</div>' +
+day_('Παρασκευή', '26', 'Φεβρουαρίου 2027', 'Εγκαθίδρυση των τεσσάρων νέων Conclaves και επίσημο Constitution του Region Hellas. Ο Αδελφός Αριστείδης Σάμιος αναλαμβάνει καθήκοντα Regional Governor.') +
+day_('Σάββατο', '27', 'Φεβρουαρίου 2027', 'Επαρχιακή Μεγάλη Συνέλευση της Επαρχίας Ελλάδος του Masonic Order of Athelstan, με Αφιέρωση του νέου Επαρχιακού Λαβάρου και Εγκαθίδρυση του όγδοου Court της Επαρχίας.') +
+'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 14px;"><tr><td style="padding:12px 16px;border:1px solid #e6dfeb;border-radius:8px;font-size:14px;line-height:1.6;">' +
+'<p style="margin:0 0 8px;"><strong style="color:#48145f;">Φιλοξενία:</strong> Δωρεάν διαμονή για αδελφούς εκτός της διοργανώτριας περιοχής, τις νύχτες 25 και 26 Φεβρουαρίου, καθώς και γεύμα το Σάββατο 27 Φεβρουαρίου.</p>' +
+'<p style="margin:0;"><strong style="color:#48145f;">Ετήσια συνδρομή και διάσημα:</strong> €100 συνολικά, συμπεριλαμβανομένων regalia και των απαιτούμενων τυπικών.</p>' +
+'</td></tr></table>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας <strong>εντός τριών (3) ημερών</strong> από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.</p>' +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;background:#f7f3f8;border-left:4px solid #c9a34a;"><tr><td style="padding:14px 18px;">' +
 '<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin-bottom:6px;">Τα στοιχεία σου</div>' +
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0">' + row('Όνομα', name) + row('Conclave', conclave) + row('Email', r.email) + row('Τηλέφωνο', r.phone) + '</table>' +
@@ -146,8 +164,15 @@ field(FIELDS.lodge) + field(FIELDS.chapter) +
 '</table></td></tr></table></body></html>';
   const text =
 'Αγαπητέ Αδελφέ ' + name + ',\n\n' +
-'Με χαρά σε προσκαλούμε να αποδεχθείς την πρόσκληση για ιδρυτικό μέλος του Τάγματος των Pilgrim Preceptors στο Region Hellas και να συμμετάσχεις σε αυτή την κοινή πορεία.\n\n' +
-'Σε παρακαλούμε να απαντήσεις στο παρόν email εντός τριών ημερών από την παραλαβή του, δηλώνοντας αν αποδέχεσαι την πρόσκληση. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
+'Ο Αδελφός Ιωάννης Μπενετάτος, Past Grand Registrar του The Masonic Order of Pilgrim Preceptors και Provincial Grand Master της Province of Greece του Masonic Order of Athelstan, μαζί με τον Αδελφό Αριστείδη Σάμιο, Past Grand Registrar και Designated Regional Governor, έχουν την τιμή να σας απευθύνουν προσωπική πρόσκληση για να γίνετε Ιδρυτικό Μέλος ενός από τα τέσσερα νέα Conclaves που πρόκειται να εγκαθιδρυθούν στην Ελλάδα.\n\n' +
+'Η πρόσκληση είναι προσωπική. Η επιλογή σας εκφράζει την εκτίμηση για την αδελφική σας προσφορά και τη συμβολή σας στην Ελευθεροτεκτονική.\n\n' +
+'ΠΡΟΫΠΟΘΕΣΗ ΕΙΣΔΟΧΗΣ\nΟ υποψήφιος πρέπει να είναι εγκατεστημένος Σεβάσμιος Διδάσκαλος σε Στοά υπό την Εθνική Μεγάλη Στοά της Ελλάδος και Α΄ Άρχων σε Περιστύλιο Βασιλικής Αψίδος υπό το Ύπατο Μέγα Περιστύλιο της Ελλάδος, διατηρώντας ενεργή ιδιότητα μέλους στα αντίστοιχα σώματα.\n\n' +
+'ΕΟΡΤΑΣΤΙΚΟ ΔΙΗΜΕΡΟ · ΑΘΗΝΑ\n' +
+'Παρασκευή 26 Φεβρουαρίου 2027: Εγκαθίδρυση των τεσσάρων νέων Conclaves και επίσημο Constitution του Region Hellas. Ο Αδελφός Αριστείδης Σάμιος αναλαμβάνει καθήκοντα Regional Governor.\n' +
+'Σάββατο 27 Φεβρουαρίου 2027: Επαρχιακή Μεγάλη Συνέλευση της Επαρχίας Ελλάδος του Masonic Order of Athelstan, με Αφιέρωση του νέου Επαρχιακού Λαβάρου και Εγκαθίδρυση του όγδοου Court της Επαρχίας.\n\n' +
+'Φιλοξενία: Δωρεάν διαμονή για αδελφούς εκτός της διοργανώτριας περιοχής, τις νύχτες 25 και 26 Φεβρουαρίου, καθώς και γεύμα το Σάββατο 27 Φεβρουαρίου.\n' +
+'Ετήσια συνδρομή και διάσημα: €100 συνολικά, συμπεριλαμβανομένων regalia και των απαιτούμενων τυπικών.\n\n' +
+'Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας εντός τριών (3) ημερών από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
 'Τα στοιχεία σου:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
 'Για αποδοχή, απάντησε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
 'και συμπλήρωσε στην απάντησή σου:\n' +
