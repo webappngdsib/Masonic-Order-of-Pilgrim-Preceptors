@@ -35,7 +35,7 @@ const FIELDS = {
   chapter: { label: 'Διετέλεσα/ω Πρώτος Άρχων στο Περιστύλιο Βασιλικής Αψίδος', key: 'Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διατελέσατε Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
 };
 
-// Προσωπικά στοιχεία που ζητά το email ⑦ (φόρμα με m=1). Γράφονται μόνο στην καρτέλα «Μέλη», ποτέ στη «Δημόσια».
+// Προσωπικά στοιχεία που ζητούν η πρόσκληση ② και το email ⑦. Γράφονται μόνο στην καρτέλα «Μέλη», ποτέ στη «Δημόσια».
 const PERSONAL = {
   dob:      { label: 'Ημερομηνία γέννησης', en: 'Date of birth', col: 'Ημερομηνία γέννησης', hint: 'ΗΗ/ΜΜ/ΕΕΕΕ' },
   street:   { label: 'Οδός και αριθμός', en: 'Street and number', col: 'Οδός και αριθμός' },
@@ -172,11 +172,11 @@ day_('Σάββατο', '27', 'Φεβρουαρίου 2027', 'Επαρχιακή 
 '<div style="font-size:12px;color:#5e5265;margin-top:6px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, γράψτε το στην απάντησή σας.</div>' +
 '</td></tr></table>' +
 '<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Στοιχεία που θα σας ζητηθούν</div>' +
-'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία είναι <strong>υποχρεωτικά</strong>. Πατώντας το πράσινο κουμπί ανοίγει η φόρμα αποδοχής με τα ίδια πεδία· η αποδοχή καταχωρείται μόλις τα συμπληρώσετε.</p>' +
-field(FIELDS.lodge) + field(FIELDS.chapter) +
+'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα παρακάτω στοιχεία είναι <strong>υποχρεωτικά</strong>. Πατώντας το πράσινο κουμπί ανοίγει η φόρμα αποδοχής με τα ίδια πεδία· η αποδοχή καταχωρείται μόλις τα συμπληρώσετε.</p>' +
+field(FIELDS.lodge) + field(FIELDS.chapter) + personalBox_() +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center">' +
 '<a href="' + esc_(form) + '" target="_blank" style="display:inline-block;background:#1f7a3a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.4;padding:15px 22px;border-radius:6px;">✔ ΝΑΙ, ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΙΔΡΥΤΙΚΟ ΜΕΛΟΣ</a>' +
-'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πατήστε το κουμπί, συμπληρώστε Στοά και Περιστύλιο, και πατήστε «Αποστολή αποδοχής».<br>Η αποδοχή σας καταχωρείται αμέσως και λαμβάνετε επιβεβαίωση με email.</td></tr></table>' +
+'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πατήστε το κουμπί, συμπληρώστε Στοά, Περιστύλιο και τα προσωπικά σας στοιχεία, και πατήστε «Αποστολή αποδοχής».<br>Η αποδοχή σας καταχωρείται αμέσως και λαμβάνετε επιβεβαίωση με email.</td></tr></table>' +
 '<p style="margin:22px 0 4px;font-size:15px;line-height:1.65;">Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas:</p>' +
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:16px auto 22px;"><tr>' +
 '<td align="center" bgcolor="#470a6f" style="background:#470a6f;border:2px solid #d4af37;border-radius:10px;">' +
@@ -200,7 +200,7 @@ day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province 
 '<p style="margin:0;"><strong style="color:#48145f;">Annual subscription and regalia:</strong> €100 in total, including regalia and the required rituals.</p>' +
 '</td></tr></table>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Kindly confirm your participation <strong>within three (3) days</strong> of receiving this invitation. The detailed programme and further information will be announced in due course. The official letter is attached as a PDF.</p>' +
-'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">In your reply, please state the name, number and year of the <strong style="color:#1d4ed8;">Lodge of which you were Worshipful Master</strong> (blue box) and of the <strong style="color:#c62828;">Royal Arch Chapter of which you served / serve as First Principal</strong> (red box). Both are required: the green button above opens a short acceptance form; once both are filled in, your acceptance is recorded at once and you receive a confirmation by email.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">In your reply, please state the name, number and year of the <strong style="color:#1d4ed8;">Lodge of which you were Worshipful Master</strong> (blue box) and of the <strong style="color:#c62828;">Royal Arch Chapter of which you served / serve as First Principal</strong> (red box), as well as your <strong style="color:#470a6f;">date of birth (DD/MM/YYYY) and address: street and number, city, post code</strong> (purple box). All are required: the green button above opens a short acceptance form; once they are filled in, your acceptance is recorded at once and you receive a confirmation by email.</p>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">More about the Order, Region Hellas and the programme of events on the Region Hellas website: press <strong>ΠΛΗΡΟΦΟΡΙΕΣ</strong> above, or visit <a href="' + CONFIG.SITE + '" style="color:#48145f;font-weight:bold;">' + CONFIG.SITE + '</a></p>' +
 '</div>' +
 '<p style="margin:20px 0 4px;font-size:14px;">Με αδελφικούς χαιρετισμούς · With warm fraternal regards,</p>' +
@@ -220,7 +220,8 @@ day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province 
 'Ετήσια συνδρομή και διάσημα: €100 συνολικά, συμπεριλαμβανομένων regalia και των απαιτούμενων τυπικών.\n\n' +
 'Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας εντός τριών (3) ημερών από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
 'Τα στοιχεία σας:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
-'ΦΟΡΜΑ ΑΠΟΔΟΧΗΣ (Στοά και Περιστύλιο υποχρεωτικά · η αποδοχή καταχωρείται αμέσως):\n' + form + '\n\n' +
+'ΣΤΟΙΧΕΙΑ ΠΟΥ ΘΑ ΣΑΣ ΖΗΤΗΘΟΥΝ (υποχρεωτικά):\n- ' + FIELDS.lodge.label + ': όνομα και αριθμός, έτος\n- ' + FIELDS.chapter.label + ': όνομα και αριθμός, έτος\n- Ημερομηνία γέννησης (ΗΗ/ΜΜ/ΕΕΕΕ)\n- Οδός και αριθμός, Πόλη, Τ.Κ.\n\n' +
+'ΦΟΡΜΑ ΑΠΟΔΟΧΗΣ (η αποδοχή καταχωρείται αμέσως):\n' + form + '\n\n' +
 'Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas.\n' +
 'ΠΛΗΡΟΦΟΡΙΕΣ: ' + CONFIG.SITE + '\n\n' +
 '———— ENGLISH ————\n\n' +
@@ -234,7 +235,7 @@ day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province 
 'Hospitality: Free accommodation for Brethren from outside the host area on the nights of 25 and 26 February, and a meal on Saturday 27 February.\n' +
 'Annual subscription and regalia: €100 in total, including regalia and the required rituals.\n\n' +
 'Kindly confirm your participation within three (3) days of receiving this invitation. The detailed programme and further information will be announced in due course. The official letter is attached as a PDF.\n\n' +
-'In your reply, please state the name, number and year of the Lodge of which you were Worshipful Master and of the Royal Arch Chapter of which you served / serve as First Principal (both required).\n\n' +
+'In your reply, please state the name, number and year of the Lodge of which you were Worshipful Master and of the Royal Arch Chapter of which you served / serve as First Principal, as well as your date of birth (DD/MM/YYYY) and address: street and number, city, post code (all required).\n\n' +
 'More information: ' + CONFIG.SITE + '\n\n' +
 'Με αδελφικούς χαιρετισμούς · With warm fraternal regards,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
   return { html, text };
@@ -245,6 +246,15 @@ function formUrl_(r, m) {
   return CONFIG.SITE + 'reply.html?n=' + encodeURIComponent(String(r.name).trim()) + '&c=' + encodeURIComponent(conclaveLabel_(r.conclave)) +
     '&id=' + encodeURIComponent(r.id) + '&t=' + token_(r.id) + (api ? '&u=' + encodeURIComponent(api) : '') + (r._test ? '&x=1' : '') +
     (m ? '&m=1' : '') + '&to=' + encodeURIComponent(me_());
+}
+/** Μωβ πλαίσιο «Προσωπικά στοιχεία» για τα email (πρόσκληση ② και ⑦). */
+function personalBox_() {
+  return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;"><tr>' +
+    '<td bgcolor="#f7f3f8" style="background:#f7f3f8;border:3px solid #470a6f;border-radius:10px;padding:14px 16px;">' +
+    '<span style="display:inline-block;background:#470a6f;color:#ffffff;font-size:10px;font-weight:bold;letter-spacing:1px;border-radius:20px;padding:3px 9px;margin-bottom:7px;">ΥΠΟΧΡΕΩΤΙΚΟ</span>' +
+    '<div style="font-size:16px;font-weight:800;line-height:1.35;color:#470a6f;">Προσωπικά στοιχεία:</div>' +
+    '<div style="font-size:14px;line-height:1.7;margin-top:4px;">Ημερομηνία γέννησης <span style="color:#5e5265;">(ΗΗ/ΜΜ/ΕΕΕΕ)</span><br>Οδός και αριθμός · Πόλη · Τ.Κ.</div>' +
+    '<div style="font-size:12px;color:#5e5265;margin-top:3px;">Date of birth (DD/MM/YYYY) · Street and number · City · Post code</div></td></tr></table>';
 }
 function letter_() { return DriveApp.getFileById(CONFIG.LETTER_PDF_ID).getBlob(); }
 function send_(to, r, pdf) {
@@ -335,11 +345,7 @@ function buildDetailsEmail_(r) {
     '<p style="font-size:15px;line-height:1.6;margin:0 0 12px;">Σας ευχαριστούμε θερμά για την αποδοχή σας ως <strong>Ιδρυτικό Μέλος</strong> του <strong>' + esc_(conclave) + '</strong>, η οποία έχει ήδη καταχωρηθεί.</p>' +
     '<p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Για την ολοκλήρωση του φακέλου του Conclave χρειαζόμαστε ακόμη τα παρακάτω στοιχεία:</p>' +
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">' + box(FIELDS.lodge) + box(FIELDS.chapter) +
-    '<tr><td bgcolor="#f7f3f8" style="background:#f7f3f8;border:3px solid #470a6f;border-radius:10px;padding:12px 16px;">' +
-    '<div style="font-size:15px;font-weight:800;color:#470a6f;">Προσωπικά στοιχεία</div>' +
-    '<div style="font-size:14px;line-height:1.7;margin-top:4px;">Ημερομηνία γέννησης <span style="color:#5e5265;">(ΗΗ/ΜΜ/ΕΕΕΕ)</span><br>Οδός και αριθμός · Πόλη · Τ.Κ.</div>' +
-    '<div style="font-size:12px;color:#5e5265;margin-top:3px;">Date of birth (DD/MM/YYYY) · Street and number · City · Post code</div></td></tr>' +
-    '</table>' +
+    '</table>' + personalBox_() +
     '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:10px auto 18px;"><tr><td bgcolor="#1b7f3b" style="background:#1b7f3b;border-radius:10px;">' +
     '<a href="' + form + '" target="_blank" style="display:inline-block;padding:15px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;letter-spacing:1px;">✔ ΣΥΜΠΛΗΡΩΣΗ ΣΤΟΙΧΕΙΩΝ</a></td></tr></table>' +
     '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:0 0 16px;text-align:center;">Χρειάζεται λιγότερο από ένα λεπτό. Τα στοιχεία καταχωρούνται αμέσως.<br>' +
@@ -588,11 +594,10 @@ function doPost(e) {
     if (clean(d.website)) return json_({ ok: true });                       // παγίδα για bots
     if (!f.lodge[0] || !f.chapter[0] || !okYear(f.lodge[1]) || !okYear(f.chapter[1]))
       return json_({ ok: false, error: 'missing' });
-    const p = {};   // προσωπικά στοιχεία: υποχρεωτικά στη φόρμα του ⑦ (m=1)
+    const p = {};   // προσωπικά στοιχεία: υποχρεωτικά (πρόσκληση ② και ⑦)
     Object.keys(PERSONAL).forEach(k => { const v = clean(d[k]); if (v) p[k] = v; });
-    if (d.m && (!okDob_(p.dob) || !p.street || !p.city || !okPostcode_(p.postcode)))
+    if (!okDob_(p.dob) || !p.street || !p.city || !okPostcode_(p.postcode))
       return json_({ ok: false, error: 'missing' });
-    if (p.dob && !okDob_(p.dob)) delete p.dob;
 
     const { sh, col, list } = rows_();
     ensureFieldCols_(sh, col);

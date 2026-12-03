@@ -34,7 +34,7 @@ header h1{font-family:Georgia,serif;color:#fff;font-size:24px;margin:6px 0 0;let
 @media(max-width:420px){.box .grid{grid-template-columns:1fr}}
 .box.lodge{border-color:var(--blue);background:var(--blue-bg)}
 .box.lodge h2{color:var(--blue)}.box.lodge .req{background:var(--blue)}.box.lodge input{border-color:var(--blue)}
-.box.personal{display:none;border-color:var(--purple);background:#f7f3f8}
+.box.personal{border-color:var(--purple);background:#f7f3f8}
 .box.personal h2{color:var(--purple)}.box.personal .req{background:var(--purple)}.box.personal input{border-color:var(--purple)}
 .box .grid3{display:grid;grid-template-columns:1fr 120px;gap:0 12px}
 @media(max-width:420px){.box .grid3{grid-template-columns:1fr}}
@@ -194,7 +194,6 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
   // m=1: το μέλος έχει ήδη αποδεχτεί και συμπληρώνει μόνο τα στοιχεία Στοάς / Περιστυλίου (μενού ⑦).
   if (q.get('m')) {
     $('#yes').innerHTML = 'Η αποδοχή σας έχει ήδη καταχωρηθεί.<br/>Συμπληρώστε τα στοιχεία παρακάτω.';
-    $('#personal').style.display = 'block';
     $('#send').textContent = '✔ ΑΠΟΣΤΟΛΗ ΣΤΟΙΧΕΙΩΝ';
     $('#note').innerHTML = 'Τα στοιχεία καταχωρούνται αμέσως.<br/>Your details are recorded at once.';
     $('#ok-title').textContent = 'Τα στοιχεία σας καταχωρήθηκαν';
@@ -240,7 +239,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     check('#lodge-year', okYear, 'Στοά: έτος (4 ψηφία, π.χ. 2015)', 'lodge');
     check('#chapter-name', filled, 'Περιστύλιο: όνομα και αριθμός', 'chapter');
     check('#chapter-year', okYear, 'Περιστύλιο: έτος (4 ψηφία, π.χ. 2018)', 'chapter');
-    if (mode) {
+    {
       check('#dob', okDob, 'Ημερομηνία γέννησης (ΗΗ/ΜΜ/ΕΕΕΕ, π.χ. 05/03/1960)', 'other');
       check('#street', filled, 'Οδός και αριθμός', 'other');
       check('#city', filled, 'Πόλη', 'other');
@@ -261,7 +260,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     var body = YES + '\n\nΌνομα: ' + n + '\nConclave: ' + c + (id ? '\nΚωδικός: ' + id : '') + '\n\n' +
       LODGE + ':\nΌνομα και αριθμός: ' + val('#lodge-name') + '\nΈτος: ' + val('#lodge-year') + '\n\n' +
       CHAPTER + ':\nΌνομα και αριθμός: ' + val('#chapter-name') + '\nΈτος: ' + val('#chapter-year') + '\n' +
-      (mode ? '\nΗμερομηνία γέννησης: ' + val('#dob') + '\nΟδός και αριθμός: ' + val('#street') + '\nΠόλη: ' + val('#city') + '\nΤ.Κ.: ' + val('#postcode') + '\n' : '');
+      '\nΗμερομηνία γέννησης: ' + val('#dob') + '\nΟδός και αριθμός: ' + val('#street') + '\nΠόλη: ' + val('#city') + '\nΤ.Κ.: ' + val('#postcode') + '\n';
     var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     $('#done-to').href = href; $('#done-addr').textContent = to;
     $('#done-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
@@ -285,7 +284,8 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     var data = { id: id, t: tok, x: q.get('x') ? 1 : 0, name: n, conclave: c, website: val('#website'),
       lodge_name: val('#lodge-name'), lodge_year: val('#lodge-year'),
       chapter_name: val('#chapter-name'), chapter_year: val('#chapter-year') };
-    if (mode) { data.m = 1; data.dob = val('#dob'); data.street = val('#street'); data.city = val('#city'); data.postcode = val('#postcode'); }
+    if (mode) data.m = 1;
+    { data.dob = val('#dob'); data.street = val('#street'); data.city = val('#city'); data.postcode = val('#postcode'); }
     fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
@@ -294,7 +294,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
         $('#ok-sum').innerHTML = '<div>Conclave: <b>' + esc(c) + '</b></div>' +
           '<div><b class="l">Στοά:</b> ' + esc(data.lodge_name) + ' · ' + esc(data.lodge_year) + '</div>' +
           '<div><b class="c">Περιστύλιο:</b> ' + esc(data.chapter_name) + ' · ' + esc(data.chapter_year) + '</div>' +
-          (mode ? '<div>Ημερομηνία γέννησης: <b>' + esc(data.dob) + '</b></div><div>Διεύθυνση: <b>' + esc(data.street) + ', ' + esc(data.city) + ' ' + esc(data.postcode) + '</b></div>' : '');
+          '<div>Ημερομηνία γέννησης: <b>' + esc(data.dob) + '</b></div><div>Διεύθυνση: <b>' + esc(data.street) + ', ' + esc(data.city) + ' ' + esc(data.postcode) + '</b></div>';
         $('#f').style.display = 'none'; $('#ok').classList.add('show');
         window.scrollTo(0, 0);
       })
