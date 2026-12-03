@@ -26,8 +26,9 @@ const CONFIG = {
 
 // Τα δύο στοιχεία που συμπληρώνει το μέλος στην απάντησή του.
 const FIELDS = {
-  lodge:   { label: 'Ήμουν Σεβάσμιος στη Στοά', hint: 'όνομα και αριθμός Στοάς, έτος που διατελέσατε Σεβάσμιος', color: '#1d4ed8', bg: '#eff4ff', col: 'Στοά (Σεβάσμιος)' },
-  chapter: { label: 'Διετέλεσα Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διατελέσατε Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
+  // key: το κομμάτι της ετικέτας που αναζητείται στην απάντηση (πιάνει και παλιότερες διατυπώσεις).
+  lodge:   { label: 'Ήμουν Σεβάσμιος στη Στοά', key: 'Σεβάσμιος στη Στοά', hint: 'όνομα και αριθμός Στοάς, έτος που διατελέσατε Σεβάσμιος', color: '#1d4ed8', bg: '#eff4ff', col: 'Στοά (Σεβάσμιος)' },
+  chapter: { label: 'Διετέλεσα/ω Πρώτος Άρχων στο Περιστύλιο Βασιλικής Αψίδος', key: 'Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διατελέσατε Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
 };
 
 const S = {
@@ -103,14 +104,19 @@ function buildEmail_(r) {
     '<div style="font-size:12px;color:#f0d98f;">' + month + '</div></td>' +
     '<td valign="middle" style="padding:6px 0 6px 16px;font-size:14px;line-height:1.6;border-bottom:1px solid #eee8f0;">' + what + '</td></tr></table>';
   const field = f => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;"><tr>' +
-    '<td bgcolor="' + f.bg + '" style="background:' + f.bg + ';border:2px solid ' + f.color + ';border-radius:8px;padding:12px 16px;">' +
-    '<div style="font-size:15px;font-weight:bold;color:' + f.color + ';">' + f.label + ':</div>' +
+    '<td bgcolor="' + f.bg + '" style="background:' + f.bg + ';border:3px solid ' + f.color + ';border-radius:10px;padding:14px 16px;">' +
+    '<span style="display:inline-block;background:' + f.color + ';color:#ffffff;font-size:10px;font-weight:bold;letter-spacing:1px;border-radius:20px;padding:3px 9px;margin-bottom:7px;">ΥΠΟΧΡΕΩΤΙΚΟ</span>' +
+    '<div style="font-size:16px;font-weight:800;line-height:1.35;color:' + f.color + ';">' + f.label + ':</div>' +
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:8px;"><tr>' +
     '<td width="68%" style="border-bottom:1px dashed ' + f.color + ';height:22px;"></td><td width="4%"></td>' +
     '<td width="28%" style="border-bottom:1px dashed ' + f.color + ';height:22px;"></td></tr><tr>' +
     '<td style="font-size:12px;color:#5e5265;padding-top:5px;">Όνομα και αριθμός</td><td></td>' +
     '<td style="font-size:12px;color:#5e5265;padding-top:5px;">Έτος</td></tr></table></td></tr></table>';
   const mailto = 'mailto:' + me_() + '?subject=' + encodeURIComponent(replySubject) + '&body=' + encodeURIComponent(replyBody);
+  // Το πράσινο κουμπί ανοίγει τη φόρμα αποδοχής του site: δεν προχωρά αν λείπει Στοά ή Περιστύλιο (pop-up),
+  // και μετά ανοίγει την απάντηση email με όλα συμπληρωμένα.
+  const form = CONFIG.SITE + 'reply.html?n=' + encodeURIComponent(name) + '&c=' + encodeURIComponent(conclave) +
+    '&id=' + encodeURIComponent(r.id) + '&to=' + encodeURIComponent(me_());
   const row = (k, v) => '<tr><td style="padding:6px 14px 6px 0;color:#5e5265;font-size:14px;white-space:nowrap;">' + k +
     '</td><td style="padding:6px 0;font-size:14px;font-weight:bold;">' + esc_(v || '—') + '</td></tr>';
   const html =
@@ -145,11 +151,11 @@ day_('Σάββατο', '27', 'Φεβρουαρίου 2027', 'Επαρχιακή 
 '<div style="font-size:12px;color:#5e5265;margin-top:6px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, γράψτε το στην απάντησή σας.</div>' +
 '</td></tr></table>' +
 '<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Συμπληρώστε στην απάντησή σας</div>' +
-'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία υπάρχουν ήδη στην έτοιμη απάντηση του πράσινου κουμπιού. Γράψτε δίπλα σε καθένα το όνομα, τον αριθμό και το έτος.</p>' +
+'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία είναι <strong>υποχρεωτικά</strong>. Με το πράσινο κουμπί ανοίγει φόρμα με τα ίδια πεδία· η αποδοχή δεν στέλνεται αν δεν τα συμπληρώσετε.</p>' +
 field(FIELDS.lodge) + field(FIELDS.chapter) +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center">' +
-'<a href="' + esc_(mailto) + '" style="display:inline-block;background:#1f7a3a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.4;padding:15px 22px;border-radius:6px;">✔ ΝΑΙ, ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΙΔΡΥΤΙΚΟ ΜΕΛΟΣ</a>' +
-'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πατήστε το κουμπί: ανοίγει έτοιμη απάντηση με την επιβεβαίωση, και απλώς πατάτε «Αποστολή».<br>Εναλλακτικά, απαντήστε σε αυτό το email γράφοντας <strong>ΝΑΙ</strong>.</td></tr></table>' +
+'<a href="' + esc_(form) + '" target="_blank" style="display:inline-block;background:#1f7a3a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.4;padding:15px 22px;border-radius:6px;">✔ ΝΑΙ, ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΙΔΡΥΤΙΚΟ ΜΕΛΟΣ</a>' +
+'</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πατήστε το κουμπί, συμπληρώστε Στοά και Περιστύλιο, και πατήστε «Αποστολή» στο email που ανοίγει.<br>Εναλλακτικά, <a href="' + esc_(mailto) + '" style="color:#1f7a3a;">απαντήστε απευθείας με email</a> γράφοντας <strong>ΝΑΙ</strong> και τα δύο πεδία.</td></tr></table>' +
 '<p style="margin:22px 0 4px;font-size:15px;line-height:1.65;">Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas:</p>' +
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:16px auto 22px;"><tr>' +
 '<td align="center" bgcolor="#470a6f" style="background:#470a6f;border:2px solid #d4af37;border-radius:10px;">' +
@@ -173,7 +179,7 @@ day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province 
 '<p style="margin:0;"><strong style="color:#48145f;">Annual subscription and regalia:</strong> €100 in total, including regalia and the required rituals.</p>' +
 '</td></tr></table>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Kindly confirm your participation <strong>within three (3) days</strong> of receiving this invitation. The detailed programme and further information will be announced in due course. The official letter is attached as a PDF.</p>' +
-'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">In your reply, please state the name, number and year of the <strong style="color:#1d4ed8;">Lodge of which you were Worshipful Master</strong> (blue box) and of the <strong style="color:#c62828;">Chapter of which you served as First Principal</strong> (red box). The green button above opens a ready reply with both lines; or simply reply <strong>YES</strong> to this email.</p>' +
+'<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">In your reply, please state the name, number and year of the <strong style="color:#1d4ed8;">Lodge of which you were Worshipful Master</strong> (blue box) and of the <strong style="color:#c62828;">Royal Arch Chapter of which you served / serve as First Principal</strong> (red box). Both are required: the green button above opens a short form that will not send your acceptance until both are filled in.</p>' +
 '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">More about the Order, Region Hellas and the programme of events on the Region Hellas website: press <strong>ΠΛΗΡΟΦΟΡΙΕΣ</strong> above, or visit <a href="' + CONFIG.SITE + '" style="color:#48145f;font-weight:bold;">' + CONFIG.SITE + '</a></p>' +
 '</div>' +
 '<p style="margin:20px 0 4px;font-size:14px;">Με αδελφικούς χαιρετισμούς · With warm fraternal regards,</p>' +
@@ -193,7 +199,8 @@ day_('Saturday', '27', 'February 2027', 'Provincial Grand Court of the Province 
 'Ετήσια συνδρομή και διάσημα: €100 συνολικά, συμπεριλαμβανομένων regalia και των απαιτούμενων τυπικών.\n\n' +
 'Παρακαλούμε επιβεβαιώστε τη συμμετοχή σας εντός τριών (3) ημερών από την παραλαβή της πρόσκλησης. Το αναλυτικό πρόγραμμα και οι λοιπές λεπτομέρειες θα γνωστοποιηθούν εγκαίρως. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
 'Τα στοιχεία σας:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
-'Για αποδοχή, απαντήστε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
+'ΦΟΡΜΑ ΑΠΟΔΟΧΗΣ (Στοά και Περιστύλιο υποχρεωτικά): ' + form + '\n\n' +
+'Ή απαντήστε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
 replyFields_() + '\n' +
 'Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρείτε στον ειδικό ενημερωτικό ιστότοπο του Region Hellas.\n' +
 'ΠΛΗΡΟΦΟΡΙΕΣ: ' + CONFIG.SITE + '\n\n' +
@@ -208,7 +215,7 @@ replyFields_() + '\n' +
 'Hospitality: Free accommodation for Brethren from outside the host area on the nights of 25 and 26 February, and a meal on Saturday 27 February.\n' +
 'Annual subscription and regalia: €100 in total, including regalia and the required rituals.\n\n' +
 'Kindly confirm your participation within three (3) days of receiving this invitation. The detailed programme and further information will be announced in due course. The official letter is attached as a PDF.\n\n' +
-'In your reply, please state the name, number and year of the Lodge of which you were Worshipful Master and of the Chapter of which you served as First Principal.\n\n' +
+'In your reply, please state the name, number and year of the Lodge of which you were Worshipful Master and of the Royal Arch Chapter of which you served / serve as First Principal (both required).\n\n' +
 'More information: ' + CONFIG.SITE + '\n\n' +
 'Με αδελφικούς χαιρετισμούς · With warm fraternal regards,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
   return { html, text };
@@ -279,7 +286,7 @@ function freshText_(body) {
 }
 function classify_(text) {
   // Οι γραμμές των δύο πεδίων δεν μετράνε (π.χ. «Lodge No 12» δεν σημαίνει «όχι»).
-  const labels = Object.keys(FIELDS).map(k => norm_(FIELDS[k].label));
+  const labels = Object.keys(FIELDS).map(k => norm_(FIELDS[k].key));
   const subs = [norm_(SUB.name), norm_(SUB.year)];
   const t = norm_(text).split('\n').filter(l => !labels.some(x => l.indexOf(x) >= 0) && !subs.some(x => l.trim().indexOf(x) === 0)).join('\n');
   if (/(^|[^A-ZΑ-Ω])(ΟΧΙ|OXI|NO)([^A-ZΑ-Ω]|$)|ΔΕΝ ΑΠΟΔΕΧ|ΔΕΝ ΘΕΛΩ|ΑΡΝΟΥΜΑΙ|ΔΕΝ ΜΠΟΡΩ/.test(t)) return S.DEC;
@@ -298,10 +305,10 @@ function fields_(text) {
   const lines = String(text || '').split(/\r?\n/);
   const out = {};
   Object.keys(FIELDS).forEach(k => {
-    const key = norm_(FIELDS[k].label);
+    const key = norm_(FIELDS[k].key);
     for (let i = 0; i < lines.length; i++) {
       if (norm_(lines[i]).indexOf(key) < 0) continue;
-      const isLabel = l => Object.keys(FIELDS).some(o => norm_(l).indexOf(norm_(FIELDS[o].label)) >= 0);
+      const isLabel = l => Object.keys(FIELDS).some(o => norm_(l).indexOf(norm_(FIELDS[o].key)) >= 0);
       const sub = {};
       for (let j = i + 1; j < lines.length && j <= i + 4 && !isLabel(lines[j]); j++) {
         const m = lines[j].match(/^\s*([^:]+):\s*(.*)$/);
@@ -313,7 +320,7 @@ function fields_(text) {
       if (sub.name || sub.year) { out[k] = [sub.name, sub.year].filter(Boolean).join(' · '); break; }
       let v = lines[i].slice(lines[i].indexOf(':') + 1).replace(/_+/g, '').trim();
       if (lines[i].indexOf(':') < 0) v = '';
-      if (!v && lines[i + 1] && !Object.keys(FIELDS).some(o => norm_(lines[i + 1]).indexOf(norm_(FIELDS[o].label)) >= 0)) v = lines[i + 1].replace(/_+/g, '').trim();
+      if (!v && lines[i + 1] && !Object.keys(FIELDS).some(o => norm_(lines[i + 1]).indexOf(norm_(FIELDS[o].key)) >= 0)) v = lines[i + 1].replace(/_+/g, '').trim();
       if (v) { out[k] = v; break; }
     }
   });

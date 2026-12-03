@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Αποδοχή Ιδρυτικού Μέλους · Region Hellas</title>
+<meta name="robots" content="noindex"/>
+<style>
+:root{--purple:#470a6f;--deep:#321146;--gold:#c9a34a;--gold-l:#f2c94c;--cream:#f3f0f5;--ink:#292333;--muted:#5e5265;
+  --blue:#1d4ed8;--blue-bg:#eff4ff;--red:#c62828;--red-bg:#fff1f1;--green:#1f7a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.card{max-width:640px;margin:24px auto;background:#fff;border:1px solid #e6dfeb;border-radius:10px;overflow:hidden}
+@media(max-width:672px){.card{margin:0;border-radius:0;border-left:0;border-right:0}}
+header{background:var(--purple);text-align:center;padding:22px 16px 20px;border-bottom:5px solid var(--gold)}
+header img{width:110px;height:auto;display:block;margin:0 auto 10px}
+header .eyebrow{font-size:11px;letter-spacing:2px;color:#e5d6ec;text-transform:uppercase}
+header h1{font-family:Georgia,serif;color:#fff;font-size:24px;margin:6px 0 0;letter-spacing:.04em}
+.body{padding:22px 16px 26px}
+@media(min-width:560px){.body{padding:26px 32px 30px}}
+.yes{font-family:Georgia,serif;font-weight:bold;color:var(--purple);font-size:17px;line-height:1.45;text-align:center;margin:0 0 18px}
+.who{background:#f7f3f8;border-left:4px solid var(--gold);padding:12px 16px;margin:0 0 20px;font-size:14px;line-height:1.7}
+.who b{display:inline-block;min-width:82px;color:var(--muted);font-weight:normal}
+.who input,.who select{font:inherit;padding:7px 9px;border:1px solid #cfc3d6;border-radius:6px;width:100%;max-width:340px}
+.who .row{margin:4px 0}
+.box{border:3px solid;border-radius:10px;padding:16px 16px 14px;margin:0 0 16px;position:relative}
+.box h2{margin:0 0 4px;font-size:17px;font-weight:800;line-height:1.35}
+.box .req{display:inline-block;font-size:10.5px;letter-spacing:1px;font-weight:700;color:#fff;border-radius:20px;padding:3px 9px;margin-bottom:8px}
+.box .en{font-size:12px;color:var(--muted);margin:0 0 10px}
+.box label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.box input{width:100%;font:600 16px Arial,Helvetica,sans-serif;padding:10px 12px;border:2px dashed;border-radius:7px;background:#fff;color:var(--ink)}
+.box input:focus{outline:none;border-style:solid}
+.box .grid{display:grid;grid-template-columns:1fr 110px;gap:12px}
+@media(max-width:420px){.box .grid{grid-template-columns:1fr}}
+.box.lodge{border-color:var(--blue);background:var(--blue-bg)}
+.box.lodge h2{color:var(--blue)}.box.lodge .req{background:var(--blue)}.box.lodge input{border-color:var(--blue)}
+.box.chapter{border-color:var(--red);background:var(--red-bg)}
+.box.chapter h2{color:var(--red)}.box.chapter .req{background:var(--red)}.box.chapter input{border-color:var(--red)}
+.box input.bad{background:#fff7d6;border-style:solid;box-shadow:0 0 0 3px #f2c94c88}
+.send{display:block;width:100%;margin:22px 0 8px;background:var(--green);color:#fff;border:0;border-radius:8px;padding:16px;font:bold 16px Arial,Helvetica,sans-serif;cursor:pointer}
+.send:hover{filter:brightness(1.08)}
+.note{font-size:13px;color:var(--muted);text-align:center;line-height:1.55;margin:0}
+.done{display:none;background:#eaf6ee;border:2px solid var(--green);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.55}
+.done.show{display:block}
+.done pre{white-space:pre-wrap;background:#fff;border:1px solid #cfe6d6;border-radius:6px;padding:10px;font-size:13px;margin:8px 0 0}
+.done button{margin-top:8px;font:600 13px Arial,Helvetica,sans-serif;padding:8px 12px;border-radius:6px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+footer{text-align:center;color:#897e8d;font-size:11px;padding:14px;border-top:1px solid #eee8f0;letter-spacing:.06em}
+/* pop-up */
+dialog{border:0;border-radius:12px;padding:0;max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px #1a0a2466}
+dialog::backdrop{background:#1a0a2499}
+dialog .top{background:var(--purple);color:var(--gold-l);font:bold 17px Georgia,serif;padding:14px 18px;border-bottom:4px solid var(--gold)}
+dialog .msg{padding:16px 18px 6px;font-size:15px;line-height:1.55}
+dialog ul{margin:8px 0 0;padding-left:20px}
+dialog li{margin:4px 0;font-weight:bold}
+dialog li.lodge{color:var(--blue)}dialog li.chapter{color:var(--red)}dialog li.other{color:var(--ink)}
+dialog .en{font-size:12.5px;color:var(--muted);margin-top:10px}
+dialog .act{padding:10px 18px 18px;text-align:right}
+dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid var(--gold);border-radius:8px;padding:10px 22px;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <img src="assets/emblem/pilgrim-preceptors-emblem.png" alt="Έμβλημα του The Masonic Order of Pilgrim Preceptors" width="138" height="116"/>
+    <div class="eyebrow">The Masonic Order of Pilgrim Preceptors</div>
+    <h1>REGION HELLAS</h1>
+  </header>
+  <form class="body" id="f" novalidate>
+    <p class="yes">ΝΑΙ ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΣΤΑ ΙΔΡΥΤΙΚΑ ΜΕΛΗ ΤΟΥ CONCLAVE ΣΤΟ PILGRIM PRECEPTORS</p>
+
+    <div class="who" id="who"></div>
+
+    <div class="box lodge">
+      <span class="req">ΥΠΟΧΡΕΩΤΙΚΟ</span>
+      <h2>Ήμουν Σεβάσμιος στη Στοά:</h2>
+      <p class="en">I was Worshipful Master of the Lodge</p>
+      <div class="grid">
+        <div><label for="lodge-name">Όνομα και αριθμός</label><input id="lodge-name" autocomplete="off" placeholder="π.χ. Αρμονία αρ. 12"/></div>
+        <div><label for="lodge-year">Έτος</label><input id="lodge-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ΕΕΕΕ"/></div>
+      </div>
+    </div>
+
+    <div class="box chapter">
+      <span class="req">ΥΠΟΧΡΕΩΤΙΚΟ</span>
+      <h2>Διετέλεσα/ω Πρώτος Άρχων στο Περιστύλιο Βασιλικής Αψίδος:</h2>
+      <p class="en">I served / serve as First Principal of the Royal Arch Chapter</p>
+      <div class="grid">
+        <div><label for="chapter-name">Όνομα και αριθμός</label><input id="chapter-name" autocomplete="off" placeholder="π.χ. Ζοροβάβελ αρ. 7"/></div>
+        <div><label for="chapter-year">Έτος</label><input id="chapter-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ΕΕΕΕ"/></div>
+      </div>
+    </div>
+
+    <button class="send" type="submit">✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ</button>
+    <p class="note">Ανοίγει το email σας με την απάντηση έτοιμη. Πατήστε «Αποστολή» εκεί.<br/>Opens your email with the reply ready; press Send there.</p>
+
+    <div class="done" id="done">
+      <b>Άνοιξε το πρόγραμμα email;</b> Αν όχι, αντιγράψτε το παρακάτω κείμενο και στείλτε το στο <a id="done-to" href="#"></a>.
+      <pre id="done-text"></pre>
+      <button type="button" id="copy">Αντιγραφή κειμένου</button>
+    </div>
+  </form>
+  <footer>THE MASONIC ORDER OF PILGRIM PRECEPTORS · REGION HELLAS</footer>
+</div>
+
+<dialog id="pop">
+  <div class="top">Λείπουν στοιχεία</div>
+  <div class="msg">
+    Η απάντηση δεν μπορεί να σταλεί πριν συμπληρώσετε:
+    <ul id="pop-list"></ul>
+    <div class="en">Please fill in the highlighted fields before sending.</div>
+  </div>
+  <div class="act"><button type="button" id="pop-ok">Εντάξει</button></div>
+</dialog>
+
+<script>
+(function () {
+  var YES = 'ΝΑΙ ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΣΤΑ ΙΔΡΥΤΙΚΑ ΜΕΛΗ ΤΟΥ CONCLAVE ΣΤΟ PILGRIM PRECEPTORS';
+  var TAG = 'ΑΠΟΔΟΧΗ ΙΔΡΥΤΙΚΟΥ ΜΕΛΟΥΣ';
+  var DEFAULT_TO = 'grand.secretary@nglgreece.gr';
+  var LODGE = 'Ήμουν Σεβάσμιος στη Στοά';
+  var CHAPTER = 'Διετέλεσα/ω Πρώτος Άρχων στο Περιστύλιο Βασιλικής Αψίδος';
+  var CONCLAVES = ['Dionysius the Areopagite Conclave · Αθήνα', 'Pilgrim’s Haven Conclave · Πειραιάς',
+    'Jason and Sosipater Conclave · Κέρκυρα', 'Via Egnatia Conclave · Θεσσαλονίκη'];
+
+  var q = new URLSearchParams(location.search);
+  var name = (q.get('n') || '').trim(), conclave = (q.get('c') || '').trim(), id = (q.get('id') || '').trim();
+  var to = (q.get('to') || '').trim();
+  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(to)) to = DEFAULT_TO;
+
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  // Στοιχεία μέλους: από το προσωπικό email έρχονται έτοιμα, αλλιώς τα συμπληρώνει.
+  var who = '';
+  who += '<div class="row"><b>Όνομα:</b> ' + (name ? '<strong>' + esc(name) + '</strong>' : '<input id="who-name" autocomplete="name" placeholder="Ονοματεπώνυμο"/>') + '</div>';
+  who += '<div class="row"><b>Conclave:</b> ' + (conclave ? '<strong>' + esc(conclave) + '</strong>' :
+    '<select id="who-conclave"><option value="">— επιλέξτε —</option>' + CONCLAVES.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>') + '</div>';
+  if (id) who += '<div class="row"><b>Κωδικός:</b> <strong>' + esc(id) + '</strong></div>';
+  $('#who').innerHTML = who;
+
+  var thisYear = new Date().getFullYear() + 1;
+  var okYear = function (v) { return /^\d{4}$/.test(v) && +v >= 1950 && +v <= thisYear; };
+  var val = function (s) { var e = $(s); return e ? e.value.trim() : ''; };
+
+  // Η επισήμανση φεύγει μόλις γράψει κάτι.
+  document.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
+
+  var pop = $('#pop');
+  $('#pop-ok').onclick = function () { pop.close(); };
+  pop.addEventListener('close', function () { var b = document.querySelector('.bad'); if (b) b.focus(); });
+
+  $('#f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var miss = [];
+    var check = function (sel, ok, text, cls) {
+      var el = $(sel); if (!el) return;
+      if (ok(el.value.trim())) { el.classList.remove('bad'); return; }
+      el.classList.add('bad'); miss.push('<li class="' + cls + '">' + text + '</li>');
+    };
+    var filled = function (v) { return v.length > 1; };
+    check('#who-name', filled, 'Ονοματεπώνυμο', 'other');
+    check('#who-conclave', filled, 'Conclave', 'other');
+    check('#lodge-name', filled, 'Στοά: όνομα και αριθμός', 'lodge');
+    check('#lodge-year', okYear, 'Στοά: έτος (4 ψηφία, π.χ. 2015)', 'lodge');
+    check('#chapter-name', filled, 'Περιστύλιο: όνομα και αριθμός', 'chapter');
+    check('#chapter-year', okYear, 'Περιστύλιο: έτος (4 ψηφία, π.χ. 2018)', 'chapter');
+    if (miss.length) {
+      $('#pop-list').innerHTML = miss.join('');
+      if (pop.showModal) pop.showModal(); else alert('Συμπληρώστε όλα τα πεδία πριν την αποστολή.');
+      return;
+    }
+    var n = name || val('#who-name'), c = conclave || val('#who-conclave');
+    var subject = TAG + ' · ' + n + (id ? ' · [' + id + ']' : '');
+    var body = YES + '\n\nΌνομα: ' + n + '\nConclave: ' + c + (id ? '\nΚωδικός: ' + id : '') + '\n\n' +
+      LODGE + ':\nΌνομα και αριθμός: ' + val('#lodge-name') + '\nΈτος: ' + val('#lodge-year') + '\n\n' +
+      CHAPTER + ':\nΌνομα και αριθμός: ' + val('#chapter-name') + '\nΈτος: ' + val('#chapter-year') + '\n';
+    var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    $('#done-to').textContent = to; $('#done-to').href = href;
+    $('#done-text').textContent = 'Θέμα: ' + subject + '\n\n' + body;
+    $('#done').classList.add('show');
+    location.href = href;
+  });
+
+  $('#copy').onclick = function () {
+    var t = $('#done-text').textContent, b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+      function () { b.textContent = 'Αντιγράφηκε ✔'; },
+      function () { var r = document.createRange(); r.selectNodeContents($('#done-text')); getSelection().removeAllRanges(); getSelection().addRange(r); });
+  };
+})();
+</script>
+</body>
+</html>

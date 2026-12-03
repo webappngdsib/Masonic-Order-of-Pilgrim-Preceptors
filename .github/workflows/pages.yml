@@ -26,7 +26,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir _site
-          cp -r index.html .nojekyll assets constitution application _site/
+          cp -r index.html reply.html .nojekyll assets constitution application _site/
           rm -rf _site/application/google-apps-script
       - uses: actions/upload-pages-artifact@v3
         with:
