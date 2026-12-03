@@ -21,6 +21,12 @@ const CONFIG = {
   PAUSE_MS: 1500
 };
 
+// Τα δύο στοιχεία που συμπληρώνει το μέλος στην απάντησή του.
+const FIELDS = {
+  lodge:   { label: 'Ήμουν Σεβάσμιος στη Στοά', hint: 'όνομα και αριθμός Στοάς', color: '#1d4ed8', bg: '#eff4ff', col: 'Στοά (Σεβάσμιος)' },
+  chapter: { label: 'Διετέλεσα Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
+};
+
 const S = {
   READY: 'Έτοιμο για αποστολή', SENT: 'Στάλθηκε', ACC: 'Αποδέχτηκε', DEC: 'Αρνήθηκε',
   CHECK: 'Απάντηση για έλεγχο', FIX: 'Διόρθωση email', ERR: 'Σφάλμα αποστολής'
@@ -60,6 +66,8 @@ function rows_() {
     if (i < 0) throw new Error('Λείπει η στήλη «' + COLS[k] + '».');
     col[k] = i;
   });
+  // Προαιρετικές στήλες για τα δύο στοιχεία της απάντησης: αν υπάρχουν στο φύλλο, συμπληρώνονται αυτόματα.
+  Object.keys(FIELDS).forEach(k => { const i = head.indexOf(FIELDS[k].col); if (i >= 0) col[k] = i; });
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -83,7 +91,14 @@ function buildEmail_(r) {
   const conclave = conclaveLabel_(r.conclave);
   const name = String(r.name).trim();
   const replySubject = CONFIG.ACCEPT_TAG + ' · ' + name + ' · [' + r.id + ']';
-  const replyBody = CONFIG.YES + '\n\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nΚωδικός: ' + r.id + '\n';
+  const replyBody = CONFIG.YES + '\n\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nΚωδικός: ' + r.id + '\n\n' +
+    FIELDS.lodge.label + ' (' + FIELDS.lodge.hint + '): \n\n' +
+    FIELDS.chapter.label + ' (' + FIELDS.chapter.hint + '): \n';
+  const field = f => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;"><tr>' +
+    '<td bgcolor="' + f.bg + '" style="background:' + f.bg + ';border:2px solid ' + f.color + ';border-radius:8px;padding:12px 16px;">' +
+    '<div style="font-size:15px;font-weight:bold;color:' + f.color + ';">' + f.label + ':</div>' +
+    '<div style="margin-top:8px;border-bottom:1px dashed ' + f.color + ';height:22px;"></div>' +
+    '<div style="font-size:12px;color:#5e5265;margin-top:5px;">(' + f.hint + ')</div></td></tr></table>';
   const mailto = 'mailto:' + me_() + '?subject=' + encodeURIComponent(replySubject) + '&body=' + encodeURIComponent(replyBody);
   const row = (k, v) => '<tr><td style="padding:6px 14px 6px 0;color:#5e5265;font-size:14px;white-space:nowrap;">' + k +
     '</td><td style="padding:6px 0;font-size:14px;font-weight:bold;">' + esc_(v || '—') + '</td></tr>';
@@ -106,6 +121,9 @@ function buildEmail_(r) {
 '<table role="presentation" cellspacing="0" cellpadding="0" border="0">' + row('Όνομα', name) + row('Conclave', conclave) + row('Email', r.email) + row('Τηλέφωνο', r.phone) + '</table>' +
 '<div style="font-size:12px;color:#5e5265;margin-top:6px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, γράψε το στην απάντησή σου.</div>' +
 '</td></tr></table>' +
+'<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Συμπλήρωσε στην απάντησή σου</div>' +
+'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία υπάρχουν ήδη στην έτοιμη απάντηση του πράσινου κουμπιού. Γράψε δίπλα σε καθένα το όνομα και τον αριθμό.</p>' +
+field(FIELDS.lodge) + field(FIELDS.chapter) +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center">' +
 '<a href="' + esc_(mailto) + '" style="display:inline-block;background:#1f7a3a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.4;padding:15px 22px;border-radius:6px;">✔ ΝΑΙ, ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΙΔΡΥΤΙΚΟ ΜΕΛΟΣ</a>' +
 '</td></tr><tr><td align="center" style="padding-top:10px;font-size:13px;color:#5e5265;line-height:1.5;">Πάτησε το κουμπί: ανοίγει έτοιμη απάντηση με την επιβεβαίωση, και απλώς πατάς «Αποστολή».<br>Εναλλακτικά, απάντησε σε αυτό το email γράφοντας <strong>ΝΑΙ</strong>.</td></tr></table>' +
@@ -125,6 +143,9 @@ function buildEmail_(r) {
 'Σε παρακαλούμε να απαντήσεις στο παρόν email εντός τριών ημερών από την παραλαβή του, δηλώνοντας αν αποδέχεσαι την πρόσκληση. Η επίσημη επιστολή επισυνάπτεται σε PDF.\n\n' +
 'Τα στοιχεία σου:\nΌνομα: ' + name + '\nConclave: ' + conclave + '\nEmail: ' + (r.email || '—') + '\nΤηλέφωνο: ' + (r.phone || '—') + '\n\n' +
 'Για αποδοχή, απάντησε σε αυτό το email γράφοντας:\n' + CONFIG.YES + '\n\n' +
+'και συμπλήρωσε στην απάντησή σου:\n' +
+FIELDS.lodge.label + ' (' + FIELDS.lodge.hint + '): ______\n' +
+FIELDS.chapter.label + ' (' + FIELDS.chapter.hint + '): ______\n\n' +
 'Περισσότερες γενικές πληροφορίες για το Τάγμα, την Περιφέρεια Ελλάδος και το πρόγραμμα των εκδηλώσεων θα βρεις στον ειδικό ενημερωτικό ιστότοπο του Region Hellas.\n' +
 'ΠΛΗΡΟΦΟΡΙΕΣ: ' + CONFIG.SITE + '\n\n' +
 'Με αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
@@ -195,10 +216,28 @@ function freshText_(body) {
   return out.join('\n');
 }
 function classify_(text) {
-  const t = norm_(text);
+  // Οι γραμμές των δύο πεδίων δεν μετράνε (π.χ. «Lodge No 12» δεν σημαίνει «όχι»).
+  const labels = Object.keys(FIELDS).map(k => norm_(FIELDS[k].label));
+  const t = norm_(text).split('\n').filter(l => !labels.some(x => l.indexOf(x) >= 0)).join('\n');
   if (/(^|[^A-ZΑ-Ω])(ΟΧΙ|OXI|NO)([^A-ZΑ-Ω]|$)|ΔΕΝ ΑΠΟΔΕΧ|ΔΕΝ ΘΕΛΩ|ΑΡΝΟΥΜΑΙ|ΔΕΝ ΜΠΟΡΩ/.test(t)) return S.DEC;
   if (/(^|[^A-ZΑ-Ω])(ΝΑΙ|NAI|YES)([^A-ZΑ-Ω]|$)|ΑΠΟΔΕΧ|ΘΕΛΩ ΝΑ ΕΙΜΑΙ/.test(t)) return S.ACC;
   return S.CHECK;
+}
+/** Βρίσκει ό,τι έγραψε το μέλος δίπλα σε κάθε πεδίο (στην ίδια ή στην επόμενη γραμμή). */
+function fields_(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const out = {};
+  Object.keys(FIELDS).forEach(k => {
+    const key = norm_(FIELDS[k].label);
+    for (let i = 0; i < lines.length; i++) {
+      if (norm_(lines[i]).indexOf(key) < 0) continue;
+      let v = lines[i].slice(lines[i].indexOf(':') + 1).replace(/_+/g, '').trim();
+      if (lines[i].indexOf(':') < 0) v = '';
+      if (!v && lines[i + 1] && !Object.keys(FIELDS).some(o => norm_(lines[i + 1]).indexOf(norm_(FIELDS[o].label)) >= 0)) v = lines[i + 1].replace(/_+/g, '').trim();
+      if (v) { out[k] = v; break; }
+    }
+  });
+  return out;
 }
 function label_(name) { return GmailApp.getUserLabelByName(name) || GmailApp.createLabel(name); }
 
@@ -208,7 +247,9 @@ function checkReplies() {
   const byId = {}; list.forEach(r => byId[String(r.id).trim()] = r);
   const accepted = label_(CONFIG.LABEL_ACCEPTED), check = label_(CONFIG.LABEL_CHECK);
   let changed = 0;
-  const record = (r, answer, when, thread) => {
+  const record = (r, answer, when, thread, text) => {
+    const f = fields_(text);
+    Object.keys(f).forEach(k => { if (col[k] != null && !String(r[k] || '').trim()) { set_(sh, col, r, k, f[k]); changed++; } });
     if (r.status === S.ACC || r.status === answer) return;   // μια καταγεγραμμένη αποδοχή δεν αλλάζει
     set_(sh, col, r, 'status', answer);
     set_(sh, col, r, 'reply_at', when);
@@ -219,7 +260,8 @@ function checkReplies() {
     th.getMessages().forEach(m => {
       if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
       const id = (m.getSubject().match(/\[([a-z]+-\d+)\]/) || [])[1];
-      if (id && byId[id]) record(byId[id], classify_(m.getSubject() + '\n' + freshText_(m.getPlainBody())), m.getDate(), th);
+      const body = freshText_(m.getPlainBody());
+      if (id && byId[id]) record(byId[id], classify_(m.getSubject() + '\n' + body), m.getDate(), th, body);
     });
   });
   list.filter(r => r.thread_id).forEach(r => {
@@ -227,7 +269,8 @@ function checkReplies() {
     if (!th) return;
     th.getMessages().slice(1).forEach(m => {
       if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
-      record(r, classify_(freshText_(m.getPlainBody())), m.getDate(), th);
+      const body = freshText_(m.getPlainBody());
+      record(r, classify_(body), m.getDate(), th, body);
     });
   });
   try { SpreadsheetApp.getActive().toast(changed ? changed + ' νέες απαντήσεις καταγράφηκαν.' : 'Καμία νέα απάντηση.', 'Region Hellas', 8); } catch (e) {}
