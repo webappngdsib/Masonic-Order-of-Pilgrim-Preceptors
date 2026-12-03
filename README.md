@@ -52,3 +52,7 @@
 ## Αρχεία και φιλοξενία
 
 Η δημόσια ιστοσελίδα δημοσιεύεται μέσω GitHub Pages. Το [`index.html`](index.html) περιέχει όλες τις δημόσιες ενότητες. Οι εικόνες των λαβάρων βρίσκονται στον φάκελο [`assets/banners/`](assets/banners/), οι Κανονισμοί στον [`constitution/`](constitution/) και η Αίτηση Μέλους στον [`application/`](application/).
+
+## Προσωπικές προσκλήσεις από το φύλλο «Μέλη»
+
+[`application/google-apps-script/Invitations.gs`](application/google-apps-script/Invitations.gs) στέλνει τις προσωπικές προσκλήσεις από το Gmail, καταγράφει τις απαντήσεις και δείχνει τη σελίδα αποδοχών (μενού **Region Hellas** στο φύλλο). Το email έχει στην κορυφή το έμβλημα του Τάγματος ([`assets/emblem/pilgrim-preceptors-emblem.png`](assets/emblem/pilgrim-preceptors-emblem.png), φιλοξενείται στο site) και μωβ κουμπί **ΠΛΗΡΟΦΟΡΙΕΣ** με χρυσά γράμματα προς το site. Επικολλήστε το αρχείο στο Apps Script του φύλλου, στη θέση του παλιού κώδικα.
