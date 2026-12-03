@@ -32,16 +32,6 @@
 | [Κανονισμοί 2026](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/constitution/) | Και οι 46 κανόνες και τα δύο παραρτήματα, με αναζήτηση και ευρετήριο. Το [πρωτότυπο PDF](constitution/constitutions-2026.pdf) παραμένει το επίσημο κείμενο. |
 | [Αίτηση Μέλους](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/application/) | Αίτηση με υπογραφή στην οθόνη, εκτύπωση σε PDF Α4 και ενότητα ADMIN με εξαγωγή σε Excel και Google Sheet. |
 
-### Αποδεκτές απαντήσεις
-
-Η ενότητα [Αποδεκτές απαντήσεις](https://webappngdsib.github.io/Masonic-Order-of-Pilgrim-Preceptors/#accepted-replies) δείχνει τις απαντήσεις στην πρόσκληση που έχουν την ετικέτα Gmail **Accepted replies**, με αναζήτηση, προεπισκόπηση του email, σύνδεσμο στο Gmail και λήψη CSV. Ζητά τον κωδικό 1966, που ελέγχεται από την πλευρά της Google πριν σταλεί οποιοδήποτε email.
-
-1. Με τον λογαριασμό Gmail που λαμβάνει τις απαντήσεις, δημιουργήστε νέο project στο https://script.google.com και επικολλήστε το [`application/google-apps-script/AcceptedReplies.gs`](application/google-apps-script/AcceptedReplies.gs).
-2. **Project Settings → Script Properties**: προσθέστε `ACCESS_CODE` = `1966`.
-3. Εκτελέστε μία φορά τη συνάρτηση **setup** και επιτρέψτε την πρόσβαση στο Gmail.
-4. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone**.
-5. Επικολλήστε το URL του web app στο `REPLIES_SCRIPT_URL` κοντά στο τέλος του `index.html`.
-
 ### Σύνδεση της Αίτησης με το Google Sheet
 
 1. Ανοίξτε το Google Sheet → **Extensions → Apps Script**.

@@ -356,7 +356,7 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
   nav.menu li:nth-child(5) { grid-column: 1 / -1; }
 }
 
-/* Accepted replies (Secretariat) */
+/* Secretariat panels (Founding members) */
 .replies-back { display:inline-flex; align-items:center; min-height:44px; font:600 14px system-ui,sans-serif; }
 .replies-gate, .replies-note { max-width:420px; margin:18px auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:22px; text-align:center; }
 .replies-note { max-width:640px; text-align:left; line-height:1.6; }
@@ -369,19 +369,6 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .replies-tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin:16px 0; font-family:system-ui,sans-serif; }
 .replies-tools input { flex:1 1 220px; }
 .replies-count { color:var(--muted); }
-.replies-layout { display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:16px; align-items:start; }
-@media (max-width:760px){ .replies-layout { grid-template-columns:1fr; } }
-.replies-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; max-height:70vh; overflow:auto; }
-.replies-list button { width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-left:4px solid #2e7d4f; border-radius:9px; padding:12px 14px; cursor:pointer; font:15px system-ui,sans-serif; color:var(--ink); }
-.replies-list button[aria-pressed="true"] { border-color:var(--purple); border-left-color:var(--purple); background:#f6eef8; }
-.replies-list b { display:block; }
-.replies-list small { color:var(--muted); display:block; margin-top:3px; overflow-wrap:anywhere; }
-.reply-preview { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; min-height:200px; font-family:system-ui,sans-serif; }
-.reply-preview h3 { margin:0 0 8px; font-family:Georgia,serif; color:var(--deep); overflow-wrap:anywhere; }
-.reply-preview dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0 0 14px; color:var(--muted); font-size:14px; }
-.reply-preview dd { margin:0; overflow-wrap:anywhere; }
-.reply-preview .body { white-space:pre-wrap; line-height:1.6; border-top:1px solid var(--line); padding-top:14px; overflow-wrap:anywhere; }
-.reply-badge { display:inline-block; background:#e3f3e8; color:#1f6a3e; border-radius:99px; padding:2px 10px; font-size:13px; font-weight:700; margin-bottom:8px; }
 
 
 /* Welcome from the Designated Regional Governor */
@@ -662,46 +649,8 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
       <li><a href="application/"><h3><span data-copy="el">Αίτηση Μέλους</span><span data-copy="en">Membership Application</span></h3><p><span data-copy="el">Αίτηση για εισδοχή, ένταξη ή επανένταξη, με υπογραφή στην οθόνη και εκτύπωση σε PDF Α4.</span><span data-copy="en">Application for admission, joining or re-joining, signed on screen and printed as an A4 PDF.</span></p></a></li>
       <li><a href="constitution/constitutions-2026.pdf" target="_blank" rel="noopener"><h3><span data-copy="el">Πρωτότυπο PDF Κανονισμών</span><span data-copy="en">Original Constitutions PDF</span></h3><p><span data-copy="el">Το επίσημο κείμενο των Κανονισμών 2026 για ανάγνωση, λήψη ή εκτύπωση.</span><span data-copy="en">The authoritative text of the 2026 Constitutions to read, download or print.</span></p></a></li>
       <li><a href="#invitation"><h3><span data-copy="el">Προσωπική πρόσκληση</span><span data-copy="en">Personal invitation</span></h3><p><span data-copy="el">Η επίσημη πρόσκληση ιδρυτικών μελών, στα ελληνικά και στα αγγλικά.</span><span data-copy="en">The official founding-member invitation in Greek and English.</span></p></a></li>
-      <li><a href="#accepted-replies"><h3><span data-copy="el">✔ Αποδεκτές απαντήσεις</span><span data-copy="en">✔ Accepted replies</span></h3><p><span data-copy="el">Οι απαντήσεις που αποδέχθηκαν την πρόσκληση, με προεπισκόπηση του email. Με κωδικό πρόσβασης.</span><span data-copy="en">Replies accepting the invitation, with a preview of each email. Access code required.</span></p></a></li>
       <li><a href="#founding-members"><h3><span data-copy="el">Ιδρυτικά μέλη</span><span data-copy="en">Founding members</span></h3><p><span data-copy="el">Όσοι αποδέχθηκαν την πρόσκληση, ανά Conclave. Ενημερώνεται αυτόματα από το φύλλο της Γραμματείας. Με κωδικό πρόσβασης.</span><span data-copy="en">Brethren who accepted the invitation, by Conclave. Updated automatically from the Secretariat sheet. With access code.</span></p></a></li>
     </ul>
-  </section>
-  <section class="view replies" id="view-replies" aria-labelledby="h-replies">
-    <a class="replies-back" href="#secretariat"><span data-copy="el">← Γραμματεία</span><span data-copy="en">← Secretariat</span></a>
-    <h2 class="title" id="h-replies"><span data-copy="el">Αποδεκτές απαντήσεις</span><span data-copy="en">Accepted replies</span></h2>
-    <div class="rule" aria-hidden="true">✦</div>
-    <p class="sub"><span data-copy="el">Οι απαντήσεις στην πρόσκληση που έχουν σημειωθεί ως αποδεκτές στο Gmail, με προεπισκόπηση του email.</span><span data-copy="en">Invitation replies marked as accepted in Gmail, with a preview of each email.</span></p>
-
-    <div class="replies-note" id="replies-setup" hidden>
-      <strong><span data-copy="el">Δεν έχει συνδεθεί ακόμη το Gmail.</span><span data-copy="en">Gmail is not connected yet.</span></strong>
-      <p><span data-copy="el">Ακολουθήστε τις οδηγίες στο αρχείο application/google-apps-script/AcceptedReplies.gs και επικολλήστε τη διεύθυνση της εφαρμογής στο REPLIES_SCRIPT_URL του index.html.</span><span data-copy="en">Follow the steps in application/google-apps-script/AcceptedReplies.gs and paste the web app URL into REPLIES_SCRIPT_URL in index.html.</span></p>
-    </div>
-
-    <form class="replies-gate" id="replies-gate" hidden>
-      <label for="replies-code"><span data-copy="el">Κωδικός πρόσβασης</span><span data-copy="en">Access code</span></label>
-      <input id="replies-code" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
-      <div><button class="replies-btn" type="submit"><span data-copy="el">Άνοιγμα</span><span data-copy="en">Open</span></button></div>
-      <p class="replies-error" id="replies-gate-error" role="alert"></p>
-    </form>
-
-    <div id="replies-panel" hidden>
-      <div class="replies-tools">
-        <input id="replies-search" type="search" placeholder="Αναζήτηση ονόματος ή email / Search name or email" aria-label="Search">
-        <span class="replies-count" id="replies-count" aria-live="polite"></span>
-        <span>
-          <button class="replies-btn ghost" type="button" id="replies-refresh"><span data-copy="el">Ανανέωση</span><span data-copy="en">Refresh</span></button>
-          <button class="replies-btn ghost" type="button" id="replies-csv"><span data-copy="el">Λήψη CSV</span><span data-copy="en">Download CSV</span></button>
-          <button class="replies-btn ghost" type="button" id="replies-lock"><span data-copy="el">Κλείδωμα</span><span data-copy="en">Lock</span></button>
-        </span>
-      </div>
-      <p class="replies-error" id="replies-error" role="alert"></p>
-      <div class="replies-layout">
-        <ul class="replies-list" id="replies-list" aria-label="Accepted replies"></ul>
-        <article class="reply-preview" id="reply-preview" aria-live="polite">
-          <p class="replies-count"><span data-copy="el">Επιλέξτε μια απάντηση για να δείτε το email.</span><span data-copy="en">Choose a reply to see its email.</span></p>
-        </article>
-      </div>
-    </div>
   </section>
   <section class="view replies members" id="view-members" aria-labelledby="h-members">
     <a class="replies-back" href="#secretariat"><span data-copy="el">← Γραμματεία</span><span data-copy="en">← Secretariat</span></a>
@@ -776,12 +725,12 @@ document.querySelectorAll('[data-language]').forEach(button => {
 });
 
 // Simple hash router
-const views=['home','invitation','banners','calendar','secretariat','replies','members'];
+const views=['home','invitation','banners','calendar','secretariat','members'];
 function route(){
   const hash = location.hash.slice(1);
-  const v = hash === 'accepted-replies' ? 'replies' : hash === 'founding-members' ? 'members' : views.includes(hash) ? hash : 'home';
+  const v = hash === 'founding-members' || hash === 'accepted-replies' ? 'members' : views.includes(hash) ? hash : 'home';
   views.forEach(n=>document.getElementById('view-'+n).classList.toggle('active',n===v));
-  const navView = v === 'replies' || v === 'members' ? 'secretariat' : v;
+  const navView = v === 'members' ? 'secretariat' : v;
   document.querySelectorAll('nav.menu a[data-view]').forEach(a=>{if(a.dataset.view===navView)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange', () => {
@@ -841,112 +790,6 @@ document.querySelectorAll('.ics').forEach(a=>a.addEventListener('click',()=>{
   const t=document.createElement('a');t.href=url;t.download='pilgrim-preceptors-'+date+'.ics';document.body.appendChild(t);t.click();t.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }));
-// Accepted replies (Secretariat) — reads the Gmail label through application/google-apps-script/AcceptedReplies.gs
-const REPLIES_SCRIPT_URL = '';   // paste the Apps Script web app URL here
-(() => {
-  const $ = id => document.getElementById(id);
-  const gate = $('replies-gate'), panel = $('replies-panel'), list = $('replies-list'), preview = $('reply-preview');
-  const el = () => document.documentElement.lang === 'el';
-  const t = (gr, en) => el() ? gr : en;
-  let code = '', replies = [], selected = null;
-  try { code = sessionStorage.getItem('replies-code') || ''; } catch {}
-
-  function show(which) {
-    $('replies-setup').hidden = which !== 'setup';
-    gate.hidden = which !== 'gate';
-    panel.hidden = which !== 'panel';
-  }
-  const fmtDate = iso => new Date(iso).toLocaleString(el() ? 'el-GR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-
-  async function load(c) {
-    const res = await fetch(REPLIES_SCRIPT_URL + '?code=' + encodeURIComponent(c), { cache: 'no-store' });
-    return res.json();
-  }
-
-  async function open(c, fromGate) {
-    $('replies-gate-error').textContent = ''; $('replies-error').textContent = '';
-    try {
-      const data = await load(c);
-      if (!data.ok && data.error === 'code') {
-        code = ''; try { sessionStorage.removeItem('replies-code'); } catch {}
-        show('gate'); if (fromGate) $('replies-gate-error').textContent = t('Λάθος κωδικός.', 'Wrong code.');
-        return;
-      }
-      code = c; try { sessionStorage.setItem('replies-code', c); } catch {}
-      show('panel');
-      if (!data.ok && data.error === 'label') {
-        replies = []; render();
-        $('replies-error').textContent = t('Η ετικέτα Gmail «' + data.label + '» δεν υπάρχει ακόμη.', 'The Gmail label "' + data.label + '" does not exist yet.');
-        return;
-      }
-      replies = data.replies || []; render();
-    } catch (err) {
-      show(fromGate ? 'gate' : 'panel');
-      $(fromGate ? 'replies-gate-error' : 'replies-error').textContent = t('Δεν ήταν δυνατή η σύνδεση με το Gmail. Δοκιμάστε ξανά.', 'Could not reach Gmail. Please try again.');
-    }
-  }
-
-  function filtered() {
-    const q = $('replies-search').value.trim().toLowerCase();
-    return replies.filter(r => !q || (r.name + ' ' + r.email + ' ' + r.subject).toLowerCase().includes(q));
-  }
-
-  function render() {
-    const rows = filtered();
-    $('replies-count').textContent = t(rows.length + ' αποδεκτές απαντήσεις', rows.length + ' accepted ' + (rows.length === 1 ? 'reply' : 'replies'));
-    list.replaceChildren(...rows.map(r => {
-      const li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('aria-pressed', String(selected === r.id));
-      const name = document.createElement('b'); name.textContent = r.name;
-      const meta = document.createElement('small'); meta.textContent = r.email + ' · ' + fmtDate(r.date);
-      b.append(name, meta);
-      b.addEventListener('click', () => { selected = r.id; render(); showPreview(r); });
-      li.append(b); return li;
-    }));
-    if (!rows.some(r => r.id === selected)) {
-      selected = null;
-      preview.replaceChildren(Object.assign(document.createElement('p'), { className: 'replies-count',
-        textContent: rows.length ? t('Επιλέξτε μια απάντηση για να δείτε το email.', 'Choose a reply to see its email.') : t('Δεν υπάρχουν αποδεκτές απαντήσεις.', 'No accepted replies.') }));
-    }
-  }
-
-  function showPreview(r) {
-    const badge = Object.assign(document.createElement('span'), { className: 'reply-badge', textContent: t('✔ Αποδεκτή', '✔ Accepted') });
-    const h = Object.assign(document.createElement('h3'), { textContent: r.subject || t('(χωρίς θέμα)', '(no subject)') });
-    const dl = document.createElement('dl');
-    [[t('Από', 'From'), r.name + ' <' + r.email + '>'], [t('Ημερομηνία', 'Date'), fmtDate(r.date)]].forEach(([k, v]) => {
-      dl.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v }));
-    });
-    const body = Object.assign(document.createElement('div'), { className: 'body', textContent: r.preview || '' });
-    const link = Object.assign(document.createElement('a'), { href: r.link, target: '_blank', rel: 'noopener', textContent: t('Άνοιγμα στο Gmail ↗', 'Open in Gmail ↗') });
-    const p = document.createElement('p'); p.append(link);
-    preview.replaceChildren(badge, h, dl, body, p);
-  }
-
-  function csv() {
-    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const lines = [['Name', 'Email', 'Date', 'Subject', 'Reply'].map(esc).join(',')]
-      .concat(filtered().map(r => [r.name, r.email, r.date, r.subject, r.preview].map(esc).join(',')));
-    const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'accepted-replies.csv' });
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  gate.addEventListener('submit', e => { e.preventDefault(); open($('replies-code').value.trim(), true); });
-  $('replies-search').addEventListener('input', render);
-  $('replies-refresh').addEventListener('click', () => open(code, false));
-  $('replies-csv').addEventListener('click', csv);
-  $('replies-lock').addEventListener('click', () => {
-    code = ''; replies = []; selected = null; try { sessionStorage.removeItem('replies-code'); } catch {}
-    $('replies-code').value = ''; show('gate');
-  });
-  document.querySelectorAll('[data-language]').forEach(b => b.addEventListener('click', () => { if (!panel.hidden) { render(); const r = replies.find(x => x.id === selected); if (r) showPreview(r); } }));
-
-  if (!REPLIES_SCRIPT_URL) show('setup');
-  else if (code) open(code, false);
-  else show('gate');
-})();
-
 // Founding members (Secretariat) — reads the published «Δημόσια» tab of the Secretariat sheet as CSV.
 // No Apps Script page: the sheet keeps the tab up to date (Invitations.gs), the site reads it on every visit.
 const MEMBERS_CSV_URL = '';   // paste the «Publish to web» CSV link of the «Δημόσια» tab here
