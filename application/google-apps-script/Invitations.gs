@@ -23,8 +23,8 @@ const CONFIG = {
 
 // Τα δύο στοιχεία που συμπληρώνει το μέλος στην απάντησή του.
 const FIELDS = {
-  lodge:   { label: 'Ήμουν Σεβάσμιος στη Στοά', hint: 'όνομα και αριθμός Στοάς', color: '#1d4ed8', bg: '#eff4ff', col: 'Στοά (Σεβάσμιος)' },
-  chapter: { label: 'Διετέλεσα Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
+  lodge:   { label: 'Ήμουν Σεβάσμιος στη Στοά', hint: 'όνομα και αριθμός Στοάς, έτος που διετέλεσες Σεβάσμιος', color: '#1d4ed8', bg: '#eff4ff', col: 'Στοά (Σεβάσμιος)' },
+  chapter: { label: 'Διετέλεσα Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διετέλεσες Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
 };
 
 const S = {
@@ -97,8 +97,11 @@ function buildEmail_(r) {
   const field = f => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;"><tr>' +
     '<td bgcolor="' + f.bg + '" style="background:' + f.bg + ';border:2px solid ' + f.color + ';border-radius:8px;padding:12px 16px;">' +
     '<div style="font-size:15px;font-weight:bold;color:' + f.color + ';">' + f.label + ':</div>' +
-    '<div style="margin-top:8px;border-bottom:1px dashed ' + f.color + ';height:22px;"></div>' +
-    '<div style="font-size:12px;color:#5e5265;margin-top:5px;">(' + f.hint + ')</div></td></tr></table>';
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:8px;"><tr>' +
+    '<td width="68%" style="border-bottom:1px dashed ' + f.color + ';height:22px;"></td><td width="4%"></td>' +
+    '<td width="28%" style="border-bottom:1px dashed ' + f.color + ';height:22px;"></td></tr><tr>' +
+    '<td style="font-size:12px;color:#5e5265;padding-top:5px;">Όνομα και αριθμός</td><td></td>' +
+    '<td style="font-size:12px;color:#5e5265;padding-top:5px;">Έτος</td></tr></table></td></tr></table>';
   const mailto = 'mailto:' + me_() + '?subject=' + encodeURIComponent(replySubject) + '&body=' + encodeURIComponent(replyBody);
   const row = (k, v) => '<tr><td style="padding:6px 14px 6px 0;color:#5e5265;font-size:14px;white-space:nowrap;">' + k +
     '</td><td style="padding:6px 0;font-size:14px;font-weight:bold;">' + esc_(v || '—') + '</td></tr>';
@@ -122,7 +125,7 @@ function buildEmail_(r) {
 '<div style="font-size:12px;color:#5e5265;margin-top:6px;">Αν κάποιο στοιχείο χρειάζεται διόρθωση, γράψε το στην απάντησή σου.</div>' +
 '</td></tr></table>' +
 '<div style="font-family:Georgia,serif;font-size:16px;color:#48145f;font-weight:bold;margin:22px 0 4px;">Συμπλήρωσε στην απάντησή σου</div>' +
-'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία υπάρχουν ήδη στην έτοιμη απάντηση του πράσινου κουμπιού. Γράψε δίπλα σε καθένα το όνομα και τον αριθμό.</p>' +
+'<p style="margin:0 0 12px;font-size:13px;color:#5e5265;line-height:1.5;">Τα δύο παρακάτω πεδία υπάρχουν ήδη στην έτοιμη απάντηση του πράσινου κουμπιού. Γράψε δίπλα σε καθένα το όνομα, τον αριθμό και το έτος.</p>' +
 field(FIELDS.lodge) + field(FIELDS.chapter) +
 '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center">' +
 '<a href="' + esc_(mailto) + '" style="display:inline-block;background:#1f7a3a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.4;padding:15px 22px;border-radius:6px;">✔ ΝΑΙ, ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΙΔΡΥΤΙΚΟ ΜΕΛΟΣ</a>' +
