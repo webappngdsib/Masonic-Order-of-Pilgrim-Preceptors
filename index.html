@@ -395,7 +395,25 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .welcome .signature .official-title { display: block; color: var(--purple); font-weight: 700; font-size: .9375rem; }
 .welcome-group { margin: 22px auto 0; max-width: 980px; }
 .welcome-group img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
-.welcome + .welcome-group + h2.title { margin-top: clamp(34px, 6vw, 60px); }
+.welcome-group figcaption { margin-top: 10px; text-align: center; color: var(--muted); font: 15px/1.5 system-ui, sans-serif; }
+.welcome-group figcaption b { color: var(--deep); }
+.rulers, .grand-conclave { margin: clamp(34px, 6vw, 56px) auto 0; max-width: 1060px; }
+.rulers .kicker, .grand-conclave .kicker { margin: 0 0 4px; text-align: center; font: 600 12px system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--purple); }
+.rulers h3, .grand-conclave h3 { margin: 0 0 20px; text-align: center; color: var(--deep); font-size: clamp(24px, 3vw, 32px); text-wrap: balance; }
+.rulers ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 3vw, 26px); }
+.rulers li { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.rulers img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.rulers .ruler-text { flex: 1; margin: 0; padding: 14px 16px 16px; text-align: center; background: var(--deep); color: #fff; font-family: system-ui, sans-serif; }
+.rulers .office { display: block; font-weight: 700; font-size: 1rem; color: var(--gold-l); }
+.rulers .office-el { display: block; font-size: .8125rem; color: #e6d3ec; margin-top: 2px; }
+.rulers .name { display: block; margin-top: 8px; font-size: .9375rem; line-height: 1.4; }
+@media (max-width: 720px) { .rulers ul { grid-template-columns: minmax(0, 1fr); max-width: 340px; margin-inline: auto; } }
+.grand-conclave .gc-card { max-width: 640px; margin: 0 auto; padding: clamp(20px, 4vw, 32px); text-align: center; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 12px; }
+.grand-conclave .gc-lead { margin: 0 0 12px; font-size: 1.0625rem; line-height: 1.6; text-align: center; }
+.grand-conclave address { font-style: normal; font-size: 1.25rem; line-height: 1.6; color: var(--deep); }
+.grand-conclave address strong { font-size: 1.375rem; }
+.grand-conclave .gc-map { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font: 600 15px system-ui, sans-serif; }
+.grand-conclave + h2.title, .welcome-group + h2.title { margin-top: clamp(34px, 6vw, 60px); }
 @media (max-width: 680px) { .welcome { grid-template-columns: minmax(0, 1fr); } .welcome-photo { max-width: 280px; } .welcome p { text-align: left; } }
 </style>
 </head>
@@ -436,7 +454,28 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
     </article>
     <figure class="welcome-group">
       <img src="assets/welcome/region-hellas-brethren.webp" width="1172" height="751" loading="lazy" alt="Τρεις Αδελφοί με τα διακριτικά τους, μπροστά σε έδρα και μπλε κουρτίνα" data-alt-el="Τρεις Αδελφοί με τα διακριτικά τους, μπροστά σε έδρα και μπλε κουρτίνα" data-alt-en="Three Brethren in regalia in front of a chair and a blue curtain">
+      <figcaption><span data-copy="el">Αριστερά: <b>Αδ. Αριστείδης Σάμιος</b> · Δεξιά: <b>Αδ. Ιωάννης Μπενετάτος</b></span><span data-copy="en">Left: <b>Bro. Aristidis Samios</b> · Right: <b>Bro. Ioannis Benetatos</b></span></figcaption>
     </figure>
+
+    <section class="rulers" aria-labelledby="h-rulers">
+      <p class="kicker">The Rulers</p>
+      <h3 id="h-rulers"><span data-copy="el">Η ηγεσία του Τάγματος</span><span data-copy="en">The Rulers of the Order</span></h3>
+      <ul>
+        <li><img src="assets/rulers/grand-master-david-john-boswell.webp" width="480" height="600" loading="lazy" alt="Grand Master Most Illustrious Brother David John Boswell"><p class="ruler-text" lang="en"><span class="office">Grand Master</span><span class="office-el" lang="el" data-copy="el">Μέγας Διδάσκαλος</span><span class="name">Most Illustrious Brother David John Boswell</span></p></li>
+        <li><img src="assets/rulers/deputy-grand-master-charles-aspinell.webp" width="480" height="600" loading="lazy" alt="Deputy Grand Master Right Illustrious Brother Charles Aspinell"><p class="ruler-text" lang="en"><span class="office">Deputy Grand Master</span><span class="office-el" lang="el" data-copy="el">Αναπληρωτής Μέγας Διδάσκαλος</span><span class="name">Right Illustrious Brother Charles Aspinell</span></p></li>
+        <li><img src="assets/rulers/assistant-grand-master-andrew-sweeney.webp" width="480" height="600" loading="lazy" alt="Assistant Grand Master Right Illustrious Brother Andrew Sweeney"><p class="ruler-text" lang="en"><span class="office">Assistant Grand Master</span><span class="office-el" lang="el" data-copy="el">Βοηθός Μέγας Διδάσκαλος</span><span class="name">Right Illustrious Brother Andrew Sweeney</span></p></li>
+      </ul>
+    </section>
+
+    <section class="grand-conclave" aria-labelledby="h-gc">
+      <p class="kicker">Grand Conclave</p>
+      <h3 id="h-gc">Grand Conclave of the Masonic Order of Pilgrim Preceptors</h3>
+      <div class="gc-card">
+        <p class="gc-lead"><span data-copy="el">Το Grand Conclave του Τάγματος θα πραγματοποιηθεί στο:</span><span data-copy="en">The Grand Conclave of the Masonic Order of Pilgrim Preceptors will be held at:</span></p>
+        <address lang="en"><strong>Mark Masons Hall</strong><br>86 St James’s Street<br>London SW1A 1PL</address>
+        <a class="gc-map" href="https://www.google.com/maps/search/?api=1&amp;query=Mark+Masons+Hall+86+St+James%27s+Street+London+SW1A+1PL" target="_blank" rel="noopener"><span data-copy="el">Άνοιγμα στον χάρτη ↗</span><span data-copy="en">Open in Maps ↗</span></a>
+      </div>
+    </section>
     <h2 class="title" id="h-home"><span data-copy="el">Τι διδάσκει το Τάγμα</span><span data-copy="en">What the Order teaches</span></h2>
     <div class="order-intro">
       <img class="order-journey" src="assets/story/pilgrim-journey.webp" width="960" height="1200"
