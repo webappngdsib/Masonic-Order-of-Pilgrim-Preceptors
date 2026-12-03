@@ -42,6 +42,10 @@ header h1{font-family:Georgia,serif;color:#fff;font-size:24px;margin:6px 0 0;let
 .note{font-size:13px;color:var(--muted);text-align:center;line-height:1.55;margin:0}
 .done{display:none;background:#eaf6ee;border:2px solid var(--green);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.55}
 .done.show{display:block}
+.fb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.fb-btn{flex:1 1 200px;text-align:center;display:block;padding:12px 10px;border-radius:8px;border:2px solid var(--green);color:var(--green);background:#fff;font:bold 14px Arial,Helvetica,sans-serif;text-decoration:none}
+.fb-btn.gmail{background:var(--green);color:#fff}
+.done details{margin-top:8px}.done summary{cursor:pointer;color:var(--muted);font-size:13px}
 .done pre{white-space:pre-wrap;background:#fff;border:1px solid #cfe6d6;border-radius:6px;padding:10px;font-size:13px;margin:8px 0 0}
 .done button{margin-top:8px;font:600 13px Arial,Helvetica,sans-serif;padding:8px 12px;border-radius:6px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
 
@@ -105,9 +109,17 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     <p class="note" id="note">Η αποδοχή σας καταχωρείται αμέσως και λαμβάνετε επιβεβαίωση με email.<br/>Your acceptance is recorded at once; you will receive a confirmation by email.</p>
 
     <div class="done" id="done">
-      <b>Άνοιξε το πρόγραμμα email;</b> Αν όχι, αντιγράψτε το παρακάτω κείμενο και στείλτε το στο <a id="done-to" href="#"></a>.
-      <pre id="done-text"></pre>
-      <button type="button" id="copy">Αντιγραφή κειμένου</button>
+      <b>Η απάντησή σας είναι έτοιμη.</b> Πατήστε «Αποστολή» στο email που άνοιξε.<br/>
+      Αν δεν άνοιξε τίποτα, πατήστε ένα από τα κουμπιά:
+      <div class="fb">
+        <a id="done-gmail" class="fb-btn gmail" target="_blank" rel="noopener">✉ Άνοιγμα στο Gmail</a>
+        <a id="done-to" class="fb-btn" href="#">✉ Άνοιγμα στο πρόγραμμα email</a>
+      </div>
+      <details><summary>Ή αντιγράψτε το κείμενο</summary>
+        <p style="margin:6px 0 0">Στείλτε το στο <b id="done-addr"></b>:</p>
+        <pre id="done-text"></pre>
+        <button type="button" id="copy">Αντιγραφή κειμένου</button>
+      </details>
     </div>
   </form>
   <div class="ok" id="ok">
@@ -161,6 +173,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     '<select id="who-conclave"><option value="">— επιλέξτε —</option>' + CONCLAVES.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>') + '</div>';
   if (id) who += '<div class="row"><b>Κωδικός:</b> <strong>' + esc(id) + '</strong></div>';
   $('#who').innerHTML = who;
+  if (!api) $('#note').innerHTML = 'Ανοίγει το email σας με την απάντηση έτοιμη· πατήστε «Αποστολή».<br/>Opens your email with the reply ready; press Send.';
 
   var thisYear = new Date().getFullYear() + 1;
   var okYear = function (v) { return /^\d{4}$/.test(v) && +v >= 1950 && +v <= thisYear; };
@@ -194,16 +207,24 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
     }
     var n = name || val('#who-name'), c = conclave || val('#who-conclave');
     if (api) return post(n, c);
+    sendByEmail(n, c);
+  });
+
+  // Εναλλακτικός δρόμος: έτοιμη απάντηση email (όταν δεν υπάρχει ή δεν απαντά το script).
+  function sendByEmail(n, c) {
     var subject = TAG + ' · ' + n + (id ? ' · [' + id + ']' : '');
     var body = YES + '\n\nΌνομα: ' + n + '\nConclave: ' + c + (id ? '\nΚωδικός: ' + id : '') + '\n\n' +
       LODGE + ':\nΌνομα και αριθμός: ' + val('#lodge-name') + '\nΈτος: ' + val('#lodge-year') + '\n\n' +
       CHAPTER + ':\nΌνομα και αριθμός: ' + val('#chapter-name') + '\nΈτος: ' + val('#chapter-year') + '\n';
     var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    $('#done-to').textContent = to; $('#done-to').href = href;
+    $('#done-to').href = href; $('#done-addr').textContent = to;
+    $('#done-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     $('#done-text').textContent = 'Θέμα: ' + subject + '\n\n' + body;
+    $('#note').style.display = 'none';
     $('#done').classList.add('show');
+    $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     location.href = href;
-  });
+  }
 
   function popup(title, text, list, en) {
     $('#pop-title').textContent = title; $('#pop-text').textContent = text;
@@ -235,8 +256,12 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
           popup('Μη έγκυρος σύνδεσμος', 'Ο σύνδεσμος δεν αντιστοιχεί σε πρόσκληση. Ανοίξτε τη φόρμα από το πράσινο κουμπί του email σας.', '', 'Please open this form from the green button in your invitation email.');
         else if (err && err.error === 'missing')
           popup('Λείπουν στοιχεία', 'Ελέγξτε ότι συμπληρώσατε όλα τα πεδία και ότι τα έτη έχουν 4 ψηφία.', '', 'Please check all fields.');
-        else
-          popup('Δεν ολοκληρώθηκε', 'Η σύνδεση απέτυχε. Ελέγξτε το internet σας και πατήστε ξανά «Αποστολή αποδοχής».', '', 'Connection failed. Please try again.');
+        else {
+          // Το script δεν απάντησε: η αποδοχή δεν χάνεται, φεύγει με email όπως παλιά.
+          if (window.console) console.warn('Acceptance form: web app did not answer', err);
+          btn.textContent = '✔ ΑΠΟΣΤΟΛΗ ΑΠΟΔΟΧΗΣ';
+          sendByEmail(n, c);
+        }
       });
   }
 
