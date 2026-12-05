@@ -1,8 +1,10 @@
+// ΕΚΔΟΣΗ 1 · 05/12/2026 · αυτόματος έλεγχος κάθε 2 ώρες
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
+const VERSION = 'ΕΚΔΟΣΗ 1';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -79,7 +81,12 @@ function onOpen() {
     .addItem('⑦β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
+    .addSeparator()
+    .addItem('Κώδικας: ' + VERSION, 'showVersion')
     .addToUi();
+}
+function showVersion() {
+  SpreadsheetApp.getUi().alert('Region Hellas', 'Εγκατεστημένος κώδικας: ' + VERSION, SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
 /* ---------- sheet helpers ---------- */
