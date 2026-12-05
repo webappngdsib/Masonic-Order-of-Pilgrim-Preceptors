@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 2 · 05/12/2026 · ⑧ ειδοποιήσεις WhatsApp
+// ΕΚΔΟΣΗ 3 · 05/12/2026 · WhatsApp: εικόνα και σύνδεσμος γενικών πληροφοριών
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 2';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 3';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -420,7 +420,8 @@ function waNumber_(phone) {
 }
 function waText_(r, kind) {
   const conclave = conclaveLabel_(r.conclave), email = String(r.email || '').trim();
-  const sign = '\n\nΜε αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE;
+  const sign = '\n\nΓενικές πληροφορίες:\n' + CONFIG.SITE + '#home' +
+    '\n\nΜε αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE;
   if (kind === 'details')
     return 'Αγαπητέ Αδελφέ ' + String(r.name).trim() + ',\n\nσας στείλαμε email' + (email ? ' στο ' + email : '') +
       ' με θέμα «' + DETAILS_SUBJECT + '», για να συμπληρώσετε Στοά, Περιστύλιο, ημερομηνία γέννησης και διεύθυνση.' +
