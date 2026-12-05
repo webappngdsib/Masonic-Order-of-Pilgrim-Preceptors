@@ -73,7 +73,7 @@ function onOpen() {
     .addItem('③ Έλεγχος απαντήσεων τώρα', 'checkReplies')
     .addItem('④ Σελίδα ιδρυτικών μελών (site)', 'showAcceptancePageLink')
     .addItem('⑤ Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
-    .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 5 λεπτά)', 'startAutoCheck')
+    .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 2 ώρες)', 'startAutoCheck')
     .addSeparator()
     .addItem('⑦α Ζήτηση στοιχείων μέλους: δοκιμαστικό σε εμένα', 'sendDetailsTestToMe')
     .addItem('⑦β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
@@ -319,7 +319,7 @@ function sendInvitations() {
   ui.alert('Ολοκληρώθηκε',
     'Στάλθηκαν ' + sent + ' προσκλήσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
     (left ? '\n\nΑπομένουν ' + left + '. Πατήστε ξανά «② Αποστολή προσκλήσεων» αύριο.' : '') +
-    '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 5 λεπτά).', ui.ButtonSet.OK);
+    '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 2 ώρες).', ui.ButtonSet.OK);
 }
 
 /* ⑦ ζήτηση στοιχείων Στοάς / Περιστυλίου από όσους αποδέχτηκαν χωρίς αυτά */
@@ -457,7 +457,7 @@ function fields_(text) {
 function label_(name) { return GmailApp.getUserLabelByName(name) || GmailApp.createLabel(name); }
 
 /**
- * Ο αυτόματος έλεγχος (κάθε 5 λεπτά) κοιτά μόνο τα νήματα με κίνηση τις τελευταίες 3 ημέρες, ώστε να μένει πολύ κάτω
+ * Ο αυτόματος έλεγχος (κάθε 2 ώρες) κοιτά μόνο τα νήματα με κίνηση τις τελευταίες 3 ημέρες, ώστε να μένει πολύ κάτω
  * από το ημερήσιο όριο ανάγνωσης του Gmail. Το ③ από το μενού (χωρίς e) κάνει πλήρη έλεγχο όλων των νημάτων.
  * Η καρτέλα «Δημόσια» ενημερώνεται πάντα στο τέλος, ακόμη κι αν το Gmail βγάλει σφάλμα.
  */
@@ -579,15 +579,15 @@ function updatePublicSheet_(list) {
   return rows.length;
 }
 
-/** Αυτόματος έλεγχος απαντήσεων κάθε 5 λεπτά: όποια απάντηση έρθει με email περνά μόνη της στο φύλλο. */
+/** Αυτόματος έλεγχος απαντήσεων κάθε 2 ώρες: όποια απάντηση έρθει με email περνά μόνη της στο φύλλο. */
 function ensureHourlyCheck_() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkReplies').forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('checkReplies').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('checkReplies').timeBased().everyHours(2).create();
 }
 function startAutoCheck() {
   ensureHourlyCheck_();
   checkReplies();
-  SpreadsheetApp.getUi().alert('Αυτόματη καταχώριση', 'Οι απαντήσεις που έρχονται με email ελέγχονται πλέον κάθε 5 λεπτά και τα στοιχεία τους (Στοά, Περιστύλιο, κατάσταση) περνούν αυτόματα στο φύλλο.', SpreadsheetApp.getUi().ButtonSet.OK);
+  SpreadsheetApp.getUi().alert('Αυτόματη καταχώριση', 'Οι απαντήσεις που έρχονται με email ελέγχονται πλέον κάθε 2 ώρες και τα στοιχεία τους (Στοά, Περιστύλιο, κατάσταση) περνούν αυτόματα στο φύλλο.', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function removeHourlyCheck() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkReplies').forEach(t => ScriptApp.deleteTrigger(t));

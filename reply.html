@@ -308,7 +308,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
           // Το script δεν απάντησε: η αποδοχή δεν χάνεται, φεύγει με email όπως παλιά.
           // 1) Ξαναστέλνει τα δεδομένα στο script χωρίς να περιμένει απάντηση (περνά και όταν ο browser
           //    δεν μπορεί να διαβάσει την απάντηση της Google), ώστε να καταχωρηθούν αυτόματα στο φύλλο.
-          // 2) Ανοίγει και την έτοιμη απάντηση email, που το script διαβάζει επίσης αυτόματα (κάθε 5 λεπτά).
+          // 2) Ανοίγει και την έτοιμη απάντηση email, που το script διαβάζει επίσης αυτόματα (κάθε 2 ώρες).
           if (window.console) console.warn('Acceptance form: web app did not answer', err);
           var payload = JSON.stringify(data);
           try { fetch(api, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload }); } catch (e) {}
