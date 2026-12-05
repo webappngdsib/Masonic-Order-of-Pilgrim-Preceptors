@@ -456,8 +456,32 @@ function fields_(text) {
 }
 function label_(name) { return GmailApp.getUserLabelByName(name) || GmailApp.createLabel(name); }
 
-function checkReplies() {
+/**
+ * Ο αυτόματος έλεγχος (κάθε 5 λεπτά) κοιτά μόνο τα νήματα με κίνηση τις τελευταίες 3 ημέρες, ώστε να μένει πολύ κάτω
+ * από το ημερήσιο όριο ανάγνωσης του Gmail. Το ③ από το μενού (χωρίς e) κάνει πλήρη έλεγχο όλων των νημάτων.
+ * Η καρτέλα «Δημόσια» ενημερώνεται πάντα στο τέλος, ακόμη κι αν το Gmail βγάλει σφάλμα.
+ */
+function checkReplies(e) {
+  const full = !(e && e.triggerUid);
   const { sh, col, list } = rows_();
+  let error = '';
+  try { checkReplies_(sh, col, list, full); } catch (err) { error = String(err && err.message || err); }
+  try { updatePublicSheet_(list); } catch (err) { error = error || String(err && err.message || err); }
+  logRun_(full ? 'Πλήρης (③)' : 'Αυτόματος', error);
+  if (error && full) throw new Error(error);
+}
+/** Καρτέλα «Έλεγχος»: πότε έτρεξε τελευταία φορά ο έλεγχος και αν βγήκε σφάλμα (μόνο για τη Γραμματεία). */
+function logRun_(kind, error) {
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const sh = ss.getSheetByName('Έλεγχος') || ss.insertSheet('Έλεγχος');
+    const now = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'dd/MM/yyyy HH:mm:ss');
+    sh.getRange(1, 1, 4, 2).setValues([
+      ['Τελευταίος έλεγχος', now], ['Είδος', kind], ['Αποτέλεσμα', error ? 'ΣΦΑΛΜΑ' : 'OK'], ['Μήνυμα', error || '']]);
+    if (error) sh.getRange(1, 4, 2, 2).setValues([['Τελευταίο σφάλμα', now], ['Μήνυμα σφάλματος', error]]);
+  } catch (err) {}
+}
+function checkReplies_(sh, col, list, full) {
   ensureFieldCols_(sh, col);   // οι στήλες Στοά / Περιστύλιο πρέπει να υπάρχουν για να γραφτούν τα στοιχεία από τα email
   const mine = norm_(me_());
   const byId = {}; list.forEach(r => byId[String(r.id).trim()] = r);
@@ -482,7 +506,8 @@ function checkReplies() {
   // Απαντήσεις από τη φόρμα/το κουμπί: θέμα «ΑΠΟΔΟΧΗ ΙΔΡΥΤΙΚΟΥ ΜΕΛΟΥΣ · … · [κωδικός]».
   // Μετράνε και όταν έρχονται από τον δικό σας λογαριασμό (π.χ. όταν απαντά κάποιος από τον υπολογιστή της Γραμματείας).
   // Οι δοκιμές («ΔΟΚΙΜΗ» στο θέμα) δεν καταχωρούνται.
-  GmailApp.search('subject:"' + CONFIG.ACCEPT_TAG + '" newer_than:120d', 0, 200).forEach(th => {
+  const days = full ? 120 : 3;
+  GmailApp.search('subject:"' + CONFIG.ACCEPT_TAG + '" newer_than:' + days + 'd', 0, full ? 200 : 50).forEach(th => {
     th.getMessages().forEach(m => {
       const subj = m.getSubject();
       if (norm_(subj).indexOf(norm_(CONFIG.ACCEPT_TAG)) < 0) return;
@@ -502,16 +527,24 @@ function checkReplies() {
       if (id && byId[id]) record(byId[id], classify_(m.getSubject() + '\n' + body), m.getDate(), th, body);
     });
   });
-  list.filter(r => r.thread_id).forEach(r => {
-    let th; try { th = GmailApp.getThreadById(String(r.thread_id)); } catch (e) { return; }
-    if (!th) return;
-    th.getMessages().slice(1).forEach(m => {
-      if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
-      const body = freshText_(m.getPlainBody());
-      record(r, classify_(body), m.getDate(), th, body);
-    });
+  // Απαντήσεις μέσα στο νήμα της πρόσκλησης. Αυτόματος έλεγχος: μόνο νήματα με νέο μήνυμα από άλλον τις τελευταίες 3 ημέρες.
+  const byThread = {}; list.forEach(r => { if (r.thread_id) byThread[String(r.thread_id).trim()] = r; });
+  const scan = (r, th) => th.getMessages().slice(1).forEach(m => {
+    if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
+    const body = freshText_(m.getPlainBody());
+    record(r, classify_(body), m.getDate(), th, body);
   });
-  updatePublicSheet_(list);
+  if (full) {
+    list.filter(r => r.thread_id).forEach(r => {
+      let th; try { th = GmailApp.getThreadById(String(r.thread_id)); } catch (e) { return; }
+      if (th) scan(r, th);
+    });
+  } else {
+    GmailApp.search('newer_than:' + days + 'd -from:me', 0, 100).forEach(th => {
+      const r = byThread[th.getId()];
+      if (r) scan(r, th);
+    });
+  }
   try { SpreadsheetApp.getActive().toast(changed ? changed + ' νέες απαντήσεις καταγράφηκαν.' : 'Καμία νέα απάντηση.', 'Region Hellas', 8); } catch (e) {}
 }
 
