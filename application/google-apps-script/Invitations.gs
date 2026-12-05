@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 4 · 05/12/2026 · WhatsApp: λίστα μετάδοσης (σε όλους μαζί) και γρήγορη σειρά
+// ΕΚΔΟΣΗ 5 · 05/12/2026 · ⑨ Λείπουν στοιχεία: στήλη, έξυπνο email/WhatsApp μόνο για τα κενά πεδία, αυτόματη καταχώριση
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 4';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 5';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -81,6 +81,11 @@ function onOpen() {
     .addItem('⑦β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
     .addItem('⑧ Ειδοποιήσεις WhatsApp', 'showWhatsApp')
     .addSeparator()
+    .addItem('⑨α Λείπουν στοιχεία: ενημέρωση στήλης', 'updateMissingColumn')
+    .addItem('⑨β Λείπουν στοιχεία: δοκιμαστικό email σε εμένα', 'sendMissingTestToMe')
+    .addItem('⑨γ Λείπουν στοιχεία: email σε όλους όσους λείπουν', 'sendMissingRequests')
+    .addItem('⑨δ Λείπουν στοιχεία: email μόνο στις επιλεγμένες γραμμές', 'sendMissingSelected')
+    .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addSeparator()
     .addItem('Κώδικας: ' + VERSION, 'showVersion')
@@ -105,6 +110,7 @@ function rows_() {
   // Προαιρετικές στήλες για τα δύο στοιχεία της απάντησης: αν υπάρχουν στο φύλλο, συμπληρώνονται αυτόματα.
   Object.keys(FIELDS).forEach(k => { const i = head.indexOf(FIELDS[k].col); if (i >= 0) col[k] = i; });
   Object.keys(PERSONAL).forEach(k => { const i = head.indexOf(PERSONAL[k].col); if (i >= 0) col[k] = i; });
+  { const i = head.indexOf(MISSING_COL); if (i >= 0) col.missing = i; }
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -253,7 +259,7 @@ function formUrl_(r, m) {
   const api = webAppUrl_();
   return CONFIG.SITE + 'reply.html?n=' + encodeURIComponent(String(r.name).trim()) + '&c=' + encodeURIComponent(conclaveLabel_(r.conclave)) +
     '&id=' + encodeURIComponent(r.id) + '&t=' + token_(r.id) + (api ? '&u=' + encodeURIComponent(api) : '') + (r._test ? '&x=1' : '') +
-    (m ? '&m=1' : '') + '&to=' + encodeURIComponent(me_());
+    (m === 2 ? '&m=2&need=' + (r._need || missing_(r)).join(',') : m ? '&m=1' : '') + '&to=' + encodeURIComponent(me_());
 }
 /** Μωβ πλαίσιο «Προσωπικά στοιχεία» για τα email (πρόσκληση ② και ⑦). */
 function personalBox_() {
@@ -427,6 +433,11 @@ function waSign_() {
 }
 function waText_(r, kind) {
   const conclave = conclaveLabel_(r.conclave), email = String(r.email || '').trim();
+  if (kind === 'missing') {
+    const need = missing_(r);
+    return 'Αγαπητέ Αδελφέ ' + String(r.name).trim() + ',\n\n' + missingIntro_(r, need) + '\n' + need.map(k => '• ' + MISSING_LABEL[k]).join('\n') +
+      '\n\nΣυμπληρώστε ' + (need.length > 1 ? 'τα' : 'το') + ' εδώ (1 λεπτό), καταχωρούνται αυτόματα:\n' + formUrl_(r, 2) + waSign_();
+  }
   if (kind === 'details')
     return 'Αγαπητέ Αδελφέ ' + String(r.name).trim() + ',\n\nσας στείλαμε email' + (email ? ' στο ' + email : '') +
       ' με θέμα «' + DETAILS_SUBJECT + '», για να συμπληρώσετε Στοά, Περιστύλιο, ημερομηνία γέννησης και διεύθυνση.' +
@@ -439,6 +450,10 @@ function waText_(r, kind) {
 }
 /** Κοινό μήνυμα για λίστα μετάδοσης: χωρίς προσωπικό σύνδεσμο, παραπέμπει στο κουμπί του email. */
 function waGroupText_(kind) {
+  if (kind === 'missing')
+    return 'Αγαπητέ Αδελφέ,\n\nστη δήλωση αποδοχής σας ως Ιδρυτικού Μέλους χρειάζεται ακόμη να συμπληρωθούν κάποια στοιχεία.' +
+      ' Σας στείλαμε email με θέμα «' + MISSING_SUBJECT + '», με μόνο τα πεδία που λείπουν. Αν δεν το βρίσκετε, δείτε και στα Ανεπιθύμητα (Spam) ή στις Προωθήσεις.' +
+      '\n\nΠατήστε «ΣΥΜΠΛΗΡΩΣΗ» μέσα στο email (1 λεπτό), τα στοιχεία καταχωρούνται αυτόματα.' + waSign_();
   if (kind === 'details')
     return 'Αγαπητέ Αδελφέ,\n\nσας στείλαμε email με θέμα «' + DETAILS_SUBJECT + '», για να συμπληρώσετε Στοά, Περιστύλιο,' +
       ' ημερομηνία γέννησης και διεύθυνση. Αν δεν το βρίσκετε, δείτε και στα Ανεπιθύμητα (Spam) ή στις Προωθήσεις.' +
@@ -456,7 +471,9 @@ function waGroups_(list) {
       items: list.filter(r => r.status === S.SENT).map(r => item(r, 'invite')) },
     { key: 'details', title: 'Ζήτηση στοιχείων (⑦): στάλθηκε, λείπουν στοιχεία', all: waGroupText_('details'),
       items: list.filter(r => r.status === S.ACC && String(r.notes || '').indexOf(DETAILS_NOTE) >= 0 &&
-        ['lodge', 'chapter', 'dob', 'street', 'city', 'postcode'].some(k => !String(r[k] || '').trim())).map(r => item(r, 'details')) }
+        ['lodge', 'chapter', 'dob', 'street', 'city', 'postcode'].some(k => !String(r[k] || '').trim())).map(r => item(r, 'details')) },
+    { key: 'missing', title: 'Λείπουν στοιχεία (⑨): μόνο τα κενά πεδία', all: waGroupText_('missing'),
+      items: list.filter(r => r.status === S.ACC && missing_(r).length).map(r => item(r, 'missing')) }
   ];
 }
 function showWhatsApp() {
@@ -566,10 +583,243 @@ function waContacts(ids, key) {
       'ORG:' + vc('Pilgrim Preceptors · ' + conclaveLabel_(r.conclave)), 'TEL;TYPE=CELL:+' + waNumber_(r.phone), 'END:VCARD'].join('\r\n');
   });
   if (!cards.length) throw new Error('Κανένα μέλος με σωστό κινητό.');
-  const name = 'Region Hellas WhatsApp ' + (key === 'details' ? 'στοιχεία' : 'πρόσκληση') + ' ' +
+  const name = 'Region Hellas WhatsApp ' + ({ details: 'στοιχεία', missing: 'λείπουν' }[key] || 'πρόσκληση') + ' ' +
     Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM HH.mm') + '.vcf';
   const file = DriveApp.createFile(name, cards.join('\r\n') + '\r\n', 'text/vcard');
   return { url: file.getUrl(), name: name, count: cards.length };
+}
+
+/* ⑨ Λείπουν στοιχεία: στήλη με ό,τι λείπει σε κάθε μέλος που αποδέχτηκε, και έξυπνο email / WhatsApp που ζητά
+ * ΜΟΝΟ αυτά τα πεδία. Η απάντηση (φόρμα ή απάντηση στο email) γράφεται αυτόματα στη γραμμή του μέλους. */
+const MISSING_COL = 'Λείπουν στοιχεία';
+const MISSING_NOTE = 'Συμπλήρωση στοιχείων';
+const MISSING_SUBJECT = 'Pilgrim Preceptors – Συμπλήρωση στοιχείων δήλωσης αποδοχής';
+const MISSING_KEYS = ['lodge', 'chapter', 'dob', 'street', 'city', 'postcode'];
+const MISSING_LABEL = {
+  lodge: 'Στοά όπου διατελέσατε Σεβάσμιος (όνομα, αριθμός, έτος)',
+  chapter: 'Περιστύλιο Βασιλικής Αψίδος όπου διατελέσατε/είστε Πρώτος Άρχων (όνομα, αριθμός, έτος)',
+  dob: 'Ημερομηνία γέννησης (ΗΗ/ΜΜ/ΕΕΕΕ)',
+  street: 'Οδός και αριθμός', city: 'Πόλη', postcode: 'Τ.Κ.'
+};
+const MISSING_SHORT = { lodge: 'Στοά', chapter: 'Περιστύλιο', dob: 'Ημ. γέννησης', street: 'Οδός', city: 'Πόλη', postcode: 'Τ.Κ.' };
+/** Ποια από τα απαιτούμενα πεδία λείπουν ή δεν είναι σωστά σε μια γραμμή. */
+function missing_(r) {
+  const s = k => String(r[k] == null ? '' : r[k]).trim();
+  const out = [];
+  ['lodge', 'chapter'].forEach(k => { if (!s(k) || !/\d{4}/.test(s(k))) out.push(k); });
+  if (!(r.dob instanceof Date) && !okDob_(s('dob'))) out.push('dob');
+  if (!s('street')) out.push('street');
+  if (!s('city')) out.push('city');
+  if (!okPostcode_(s('postcode'))) out.push('postcode');
+  return out;
+}
+/** Γράφει τη στήλη «Λείπουν στοιχεία» (μόνο για όσους «Αποδέχτηκε»). Επιστρέφει πόσοι έχουν κενά. */
+function refreshMissing_(sh, col, list) {
+  ensureFieldCols_(sh, col);
+  if (col.missing == null) {
+    const c = sh.getLastColumn() + 1;
+    sh.getRange(1, c).setValue(MISSING_COL).setFontWeight('bold').setFontColor('#c62828');
+    col.missing = c - 1;
+  }
+  const last = sh.getLastRow();
+  if (last < 2) return 0;
+  const vals = []; for (let i = 2; i <= last; i++) vals.push(['']);
+  let n = 0;
+  list.forEach(r => {
+    if (r.status !== S.ACC) return;
+    const m = missing_(r);
+    if (m.length) n++;
+    vals[r._row - 2] = [m.length ? m.map(k => MISSING_SHORT[k]).join(', ') : '✓ Πλήρη'];
+    r.missing = vals[r._row - 2][0];
+  });
+  sh.getRange(2, col.missing + 1, vals.length, 1).setValues(vals);
+  return n;
+}
+function needMissing_(list, all) {
+  const today = MISSING_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
+  return list.filter(r => r.status === S.ACC && String(r.email || '').trim() && missing_(r).length &&
+    (all || String(r.notes || '').indexOf(today) < 0));
+}
+/** Το κείμενο που ζητά μόνο τα πεδία που λείπουν. */
+function missingIntro_(r, need) {
+  return 'στη δήλωση αποδοχής σας ως Ιδρυτικού Μέλους του ' + conclaveLabel_(r.conclave) + ' χρειάζεται ακόμη να συμπληρωθ' +
+    (need.length > 1 ? 'ούν τα πεδία:' : 'εί το πεδίο:');
+}
+/** Πρότυπο για απάντηση με email: το script διαβάζει αυτές τις γραμμές και τις περνά στο φύλλο. */
+function missingTemplate_(need) {
+  return need.map(k => FIELDS[k] ? FIELDS[k].label + ':\n' + SUB.name + ': \n' + SUB.year + ': ' : PERSONAL[k].label + ': ').join('\n');
+}
+function buildMissingEmail_(r, need) {
+  const form = formUrl_(Object.assign({}, r, { _need: need }), 2), name = String(r.name).trim();
+  const pills = need.map(k => '<tr><td style="padding:9px 14px;border:2px solid ' + (FIELDS[k] ? FIELDS[k].color : '#470a6f') + ';border-radius:8px;font-size:15px;font-weight:bold;color:' +
+    (FIELDS[k] ? FIELDS[k].color : '#470a6f') + ';">• ' + esc_(MISSING_LABEL[k]) + '</td></tr><tr><td style="height:8px"></td></tr>').join('');
+  const html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f0f5;font-family:Arial,Helvetica,sans-serif;color:#292333;"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #e6dfeb;border-radius:8px;overflow:hidden;">' +
+    '<tr><td bgcolor="#470a6f" style="background:#470a6f;padding:22px;text-align:center;border-bottom:5px solid #c9a34a;">' +
+    '<img src="' + CONFIG.EMBLEM + '" width="110" alt="" style="display:block;margin:0 auto 10px;width:110px;">' +
+    '<div style="font-family:Georgia,serif;font-size:24px;font-weight:bold;color:#fff;">REGION HELLAS</div></td></tr>' +
+    '<tr><td style="padding:24px 28px;">' +
+    '<p style="font-size:16px;margin:0 0 12px;">Αγαπητέ Αδελφέ <strong>' + esc_(name) + '</strong>,</p>' +
+    '<p style="font-size:15px;line-height:1.6;margin:0 0 14px;">' + esc_(missingIntro_(r, need)) + '</p>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">' + pills + '</table>' +
+    '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:12px auto 16px;"><tr><td bgcolor="#1b7f3b" style="background:#1b7f3b;border-radius:10px;">' +
+    '<a href="' + form + '" target="_blank" style="display:inline-block;padding:15px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;letter-spacing:1px;">✔ ΣΥΜΠΛΗΡΩΣΗ</a></td></tr></table>' +
+    '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:0 0 10px;text-align:center;">Η φόρμα δείχνει μόνο ' + (need.length > 1 ? 'αυτά τα πεδία' : 'αυτό το πεδίο') + ' και τα καταχωρεί αμέσως.</p>' +
+    '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:0 0 6px;">Ή απαντήστε σε αυτό το email γράφοντας δίπλα σε κάθε γραμμή:</p>' +
+    '<pre style="font:13px Arial,Helvetica,sans-serif;background:#f7f3f8;border-radius:8px;padding:10px 12px;margin:0 0 16px;white-space:pre-wrap;">' + esc_(missingTemplate_(need)) + '</pre>' +
+    '<p style="font-size:14px;margin:0;">Με αδελφικούς χαιρετισμούς,<br><strong>' + esc_(CONFIG.SIGNATURE_NAME) + '</strong><br><span style="color:#5e5265;font-size:13px;">' + esc_(CONFIG.SIGNATURE_ROLE) + '</span></p>' +
+    '</td></tr></table></td></tr></table>';
+  const text = 'Αγαπητέ Αδελφέ ' + name + ',\n\n' + missingIntro_(r, need) + '\n' + need.map(k => '- ' + MISSING_LABEL[k]).join('\n') + '\n\n' +
+    'ΣΥΜΠΛΗΡΩΣΗ (ένα λεπτό, καταχωρείται αμέσως):\n' + form + '\n\n' +
+    'Ή απαντήστε σε αυτό το email γράφοντας δίπλα σε κάθε γραμμή:\n\n' + missingTemplate_(need) + '\n\n' +
+    'Με αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
+  return { html, text };
+}
+function sendMissing_(to, r, need) {
+  const m = buildMissingEmail_(r, need);
+  // Ο κωδικός στο θέμα: όταν το μέλος απαντήσει, η απάντηση ταιριάζει αυτόματα με τη γραμμή του.
+  GmailApp.sendEmail(to, (r._test ? 'ΔΟΚΙΜΗ · ' : '') + MISSING_SUBJECT + ' · [' + String(r.id).trim() + ']', m.text,
+    { htmlBody: m.html, name: CONFIG.SENDER_NAME });
+}
+function updateMissingColumn() {
+  const { sh, col, list } = rows_();
+  const n = refreshMissing_(sh, col, list);
+  const acc = list.filter(r => r.status === S.ACC);
+  const by = MISSING_KEYS.map(k => MISSING_SHORT[k] + ': ' + acc.filter(r => missing_(r).indexOf(k) >= 0).length).join('\n');
+  SpreadsheetApp.getUi().alert('⑨ Λείπουν στοιχεία', 'Ενημερώθηκε η στήλη «' + MISSING_COL + '».\n\nΑποδέχτηκαν: ' + acc.length +
+    '\nΜε πλήρη στοιχεία: ' + (acc.length - n) + '\nΜε κενά: ' + n + '\n\nΑνά πεδίο:\n' + by, SpreadsheetApp.getUi().ButtonSet.OK);
+}
+function sendMissingTestToMe() {
+  if (needWebApp_()) return;
+  const { sh, col, list } = rows_();
+  refreshMissing_(sh, col, list);
+  const todo = needMissing_(list, true);
+  const base = todo[0] || list.find(x => x.status === S.ACC) || list[0];
+  const r = Object.assign({}, base, { _test: true });
+  const need = missing_(r).length ? missing_(r) : MISSING_KEYS.slice();
+  sendMissing_(me_(), r, need);
+  SpreadsheetApp.getUi().alert('⑨β Δοκιμαστικό', 'Στάλθηκε στο ' + me_() + ' το email που θα λάβει ο ' + r.name + ', με ' + (need.length > 1 ? 'τα πεδία' : 'το πεδίο') +
+    ': ' + need.map(k => MISSING_SHORT[k]).join(', ') + '.\n\nΠατήστε «ΣΥΜΠΛΗΡΩΣΗ»: η δοκιμή γράφεται στην καρτέλα «Δοκιμές», όχι στη γραμμή του μέλους.\n\n' +
+    'Μέλη με κενά που θα λάβουν το ⑨γ: ' + todo.length + '. Τα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+function sendMissingRequests() { sendMissingTo_(null); }
+function sendMissingSelected() {
+  const rows = {};
+  (SpreadsheetApp.getActiveSheet().getActiveRangeList() || { getRanges: () => [] }).getRanges().forEach(g => {
+    for (let i = g.getRow(); i < g.getRow() + g.getNumRows(); i++) rows[i] = 1;
+  });
+  if (SpreadsheetApp.getActiveSheet().getName() !== CONFIG.SHEET || !Object.keys(rows).length) {
+    SpreadsheetApp.getUi().alert('Επιλέξτε πρώτα στην καρτέλα «' + CONFIG.SHEET + '» τις γραμμές των μελών (κλικ στους αριθμούς των γραμμών, με Ctrl για πολλές).');
+    return;
+  }
+  sendMissingTo_(rows);
+}
+function sendMissingTo_(onlyRows) {
+  const ui = SpreadsheetApp.getUi();
+  if (needWebApp_()) return;
+  const { sh, col, list } = rows_();
+  refreshMissing_(sh, col, list);
+  const todo = needMissing_(list, !!onlyRows).filter(r => !onlyRows || onlyRows[r._row]);
+  if (!todo.length) {
+    ui.alert(onlyRows ? 'Στις επιλεγμένες γραμμές δεν υπάρχει μέλος με «Αποδέχτηκε», email και κενά στοιχεία.' :
+      'Κανένα μέλος για αποστολή: όσοι αποδέχτηκαν έχουν πλήρη στοιχεία ή έλαβαν ήδη σήμερα το email.'); return;
+  }
+  const n = Math.min(todo.length, CONFIG.MAX_PER_RUN, Math.max(0, MailApp.getRemainingDailyQuota() - 2));
+  if (n === 0) { ui.alert('Το σημερινό όριο αποστολών του Gmail εξαντλήθηκε. Δοκιμάστε ξανά αύριο.'); return; }
+  const preview = todo.slice(0, 12).map(r => '• ' + String(r.name).trim() + ': ' + missing_(r).map(k => MISSING_SHORT[k]).join(', ')).join('\n') +
+    (todo.length > 12 ? '\n… και ' + (todo.length - 12) + ' ακόμη' : '');
+  const ok = ui.alert('⑨ Email «Λείπουν στοιχεία»', 'Θα σταλεί email σε ' + n + ' μέλη' + (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') +
+    ', στο καθένα μόνο με τα πεδία που του λείπουν:\n\n' + preview + '\n\nΣυνέχεια;', ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  const stamp = MISSING_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
+  let sent = 0, failed = 0;
+  for (const r of todo.slice(0, n)) {
+    try { sendMissing_(String(r.email).trim(), r, missing_(r)); sent++;
+      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), stamp].filter(Boolean).join(' · '));
+    } catch (e) {
+      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), MISSING_NOTE + ': σφάλμα ' + (e.message || e)].filter(Boolean).join(' · '));
+      failed++;
+    }
+    SpreadsheetApp.flush();
+    Utilities.sleep(CONFIG.PAUSE_MS);
+  }
+  ensureHourlyCheck_();
+  ui.alert('Ολοκληρώθηκε', 'Στάλθηκαν ' + sent + ' email.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
+    '\n\nΌ,τι συμπληρώνουν (φόρμα ή απάντηση στο email) γράφεται αυτόματα στη γραμμή τους και η στήλη «' + MISSING_COL + '» ενημερώνεται μόνη της.' +
+    '\nΓια WhatsApp: ⑧ → ομάδα «Λείπουν στοιχεία (⑨)».', ui.ButtonSet.OK);
+}
+/** Απαντήσεις στα email ⑦ και ⑨: συμπληρώνει μόνο τα πεδία που έλειπαν. */
+function checkMissingReplies_(sh, col, list, days, mine) {
+  const byId = {}, byEmail = {};
+  list.forEach(r => { byId[String(r.id).trim()] = r; if (r.email) byEmail[norm_(String(r.email).trim())] = r; });
+  let changed = 0;
+  GmailApp.search('(subject:"' + MISSING_NOTE + '" OR subject:"' + DETAILS_SUBJECT + '") newer_than:' + days + 'd', 0, 100).forEach(th => {
+    th.getMessages().forEach(m => {
+      const from = norm_(m.getFrom());
+      if (from.indexOf(mine) >= 0) return;
+      const id = (m.getSubject().match(/\[([^\]]+)\]/) || [])[1];
+      let r = id && byId[id.trim()];
+      if (!r) { const e = (from.match(/[^\s<>]+@[^\s<>]+/) || [])[0]; r = e && byEmail[e]; }
+      if (!r) return;
+      const need = missing_(r);
+      if (!need.length) return;
+      const raw = String(m.getPlainBody() || '');
+      let f = Object.assign(fields_(freshText_(raw)), personal_(freshText_(raw)));
+      if (!need.some(k => f[k])) {   // έγραψε μέσα στο παραθεμένο κείμενο του email
+        const unq = raw.split(/\r?\n/).map(l => l.replace(/^\s*(>\s*)+/, '')).join('\n');
+        f = Object.assign(fields_(unq), personal_(unq));
+      }
+      const got = need.filter(k => f[k] && (k === 'postcode' ? okPostcode_(f[k]) : true));
+      if (!got.length) return;
+      got.forEach(k => set_(sh, col, r, k, f[k]));
+      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Στοιχεία από email ' +
+        Utilities.formatDate(m.getDate(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ' (' + got.map(k => MISSING_SHORT[k]).join(', ') + ')'].join(' · '));
+      changed++;
+      try { notify_(r, rowFields_(r), 'Συμπλήρωση στοιχείων (email)'); } catch (e) {}
+    });
+  });
+  return changed;
+}
+function rowFields_(r) { const pair = k => String(r[k] || '').split(' · '); return { lodge: pair('lodge'), chapter: pair('chapter') }; }
+function rowPersonal_(r) {
+  const p = {};
+  Object.keys(PERSONAL).forEach(k => { const v = r[k] instanceof Date ? Utilities.formatDate(r[k], Session.getScriptTimeZone(), 'dd/MM/yyyy') : String(r[k] || '').trim(); if (v) p[k] = v; });
+  return p;
+}
+/** Φόρμα σε λειτουργία ⑨ (m=2): δέχεται και γράφει μόνο τα πεδία που λείπουν. */
+function saveMissing_(d, clean, okYear) {
+  const { sh, col, list } = rows_();
+  ensureFieldCols_(sh, col);
+  const id = clean(d.id);
+  const r = list.find(x => String(x.id).trim() === id);
+  if (!id || !r || clean(d.t) !== token_(id)) return { ok: false, error: 'link' };
+  const asked = String(d.need || '').split(',').map(s => s.trim()).filter(k => MISSING_KEYS.indexOf(k) >= 0);
+  const need = d.x ? (asked.length ? asked : MISSING_KEYS.slice()) : missing_(r);
+  if (!need.length) return { ok: true, already: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) };
+  const v = {}, bad = [];
+  need.forEach(k => {
+    if (FIELDS[k]) {
+      const a = [clean(d[k + '_name']), clean(d[k + '_year'])];
+      if (!a[0] || !okYear(a[1])) bad.push(k); else v[k] = a.join(' · ');
+    } else {
+      const x = clean(d[k]);
+      if (!x || (k === 'dob' && !okDob_(x)) || (k === 'postcode' && !okPostcode_(x))) bad.push(k); else v[k] = x;
+    }
+  });
+  if (bad.length) return { ok: false, error: 'missing', fields: bad };
+  if (d.x) {
+    logTest_('Φόρμα ⑨', r.name, conclaveLabel_(r.conclave), v.lodge || '', v.chapter || '', '',
+      personalText_(v));
+    return { ok: true, test: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) };
+  }
+  Object.keys(v).forEach(k => set_(sh, col, r, k, v[k]));
+  set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Συμπλήρωση από φόρμα ' +
+    Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ' (' + Object.keys(v).map(k => MISSING_SHORT[k]).join(', ') + ')'].join(' · '));
+  SpreadsheetApp.flush();
+  try { refreshMissing_(sh, col, list); } catch (e) {}
+  try { confirm_(r, rowFields_(r), rowPersonal_(r)); } catch (e) {}
+  try { notify_(r, rowFields_(r), 'Συμπλήρωση στοιχείων (φόρμα)'); } catch (e) {}
+  return { ok: true, name: String(r.name), conclave: conclaveLabel_(r.conclave), left: missing_(r) };
 }
 
 /* ③ replies */
@@ -637,6 +887,8 @@ function checkReplies(e) {
   const { sh, col, list } = rows_();
   let error = '';
   try { checkReplies_(sh, col, list, full); } catch (err) { error = String(err && err.message || err); }
+  try { checkMissingReplies_(sh, col, list, full ? 120 : 3, norm_(me_())); } catch (err) { error = error || String(err && err.message || err); }
+  try { refreshMissing_(sh, col, list); } catch (err) { error = error || String(err && err.message || err); }
   try { updatePublicSheet_(list); } catch (err) { error = error || String(err && err.message || err); }
   logRun_(full ? 'Πλήρης (③)' : 'Αυτόματος', error);
   if (error && full) throw new Error(error);
@@ -796,6 +1048,7 @@ function doPost(e) {
     const f = { lodge: [clean(d.lodge_name), clean(d.lodge_year)], chapter: [clean(d.chapter_name), clean(d.chapter_year)] };
     const okYear = y => /^\d{4}$/.test(y) && +y >= 1950 && +y <= new Date().getFullYear() + 1;
     if (clean(d.website)) return json_({ ok: true });                       // παγίδα για bots
+    if (String(d.m) === '2') return json_(saveMissing_(d, clean, okYear));   // ⑨ μόνο τα πεδία που λείπουν
     if (!f.lodge[0] || !f.chapter[0] || !okYear(f.lodge[1]) || !okYear(f.chapter[1]))
       return json_({ ok: false, error: 'missing' });
     const p = {};   // προσωπικά στοιχεία: υποχρεωτικά (πρόσκληση ② και ⑦)
@@ -834,6 +1087,7 @@ function doPost(e) {
     set_(sh, col, r, 'notes', [String(r.notes || '').trim(), (wasAcc ? 'Στοιχεία από φόρμα ' : 'Φόρμα αποδοχής ') + Utilities.formatDate(now, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm')].filter(Boolean).join(' · '));
     SpreadsheetApp.flush();
     try { updatePublicSheet_(rows_().list); } catch (err) {}
+    try { refreshMissing_(sh, col, list); } catch (err) {}
     try { confirm_(r, f, p); } catch (err) {}
     try { notify_(r, f, wasAcc ? 'Στοιχεία μέλους' : status); } catch (err) {}
     return json_({ ok: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) });
