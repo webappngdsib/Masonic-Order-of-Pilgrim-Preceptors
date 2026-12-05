@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 1 · 05/12/2026 · αυτόματος έλεγχος κάθε 2 ώρες
+// ΕΚΔΟΣΗ 2 · 05/12/2026 · ⑧ ειδοποιήσεις WhatsApp
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 1';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 2';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -79,6 +79,7 @@ function onOpen() {
     .addSeparator()
     .addItem('⑦α Ζήτηση στοιχείων μέλους: δοκιμαστικό σε εμένα', 'sendDetailsTestToMe')
     .addItem('⑦β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
+    .addItem('⑧ Ειδοποιήσεις WhatsApp', 'showWhatsApp')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addSeparator()
@@ -406,6 +407,76 @@ function sendDetailsRequests() {
   ensureHourlyCheck_();
   ui.alert('Ολοκληρώθηκε', 'Στάλθηκαν ' + sent + ' email.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
     '\n\nΌ,τι συμπληρώνουν γράφεται αυτόματα στις στήλες Στοά, Περιστύλιο, Ημερομηνία γέννησης, Οδός και αριθμός, Πόλη, Τ.Κ. Όσοι έλαβαν ήδη το email δεν ξαναστέλνονται.', ui.ButtonSet.OK);
+}
+
+/* ⑧ ειδοποιήσεις WhatsApp: ένα κουμπί ανά μέλος ανοίγει το WhatsApp με έτοιμο μήνυμα (πατάτε μόνο «Αποστολή»).
+ * Δεν χρησιμοποιεί το Gmail. Στις Σημειώσεις γράφεται «WhatsApp …» ώστε να φαίνεται σε ποιους στάλθηκε. */
+const WA_NOTE = 'WhatsApp';
+function waNumber_(phone) {
+  let d = String(phone || '').replace(/[^\d+]/g, '');
+  if (d.indexOf('+') === 0) d = d.slice(1); else if (d.indexOf('00') === 0) d = d.slice(2);
+  else if (/^69\d{8}$/.test(d) || /^2\d{9}$/.test(d)) d = '30' + d;
+  return /^\d{10,15}$/.test(d) ? d : '';
+}
+function waText_(r, kind) {
+  const conclave = conclaveLabel_(r.conclave), email = String(r.email || '').trim();
+  const sign = '\n\nΜε αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE;
+  if (kind === 'details')
+    return 'Αγαπητέ Αδελφέ ' + String(r.name).trim() + ',\n\nσας στείλαμε email' + (email ? ' στο ' + email : '') +
+      ' με θέμα «' + DETAILS_SUBJECT + '», για να συμπληρώσετε Στοά, Περιστύλιο, ημερομηνία γέννησης και διεύθυνση.' +
+      ' Αν δεν το βρίσκετε, δείτε και στα Ανεπιθύμητα ή στις Προωθήσεις.\n\nΜπορείτε να τα συμπληρώσετε και απευθείας εδώ (1 λεπτό):\n' +
+      formUrl_(r, true) + sign;
+  return 'Αγαπητέ Αδελφέ ' + String(r.name).trim() + ',\n\nσας στείλαμε email' + (email ? ' στο ' + email : '') +
+    ' με θέμα «' + CONFIG.SUBJECT + '»: την προσωπική πρόσκληση να γίνετε Ιδρυτικό Μέλος του ' + conclave + '.' +
+    ' Αν δεν το βρίσκετε, δείτε και στα Ανεπιθύμητα ή στις Προωθήσεις.\n\nΜπορείτε να απαντήσετε και απευθείας εδώ (1 λεπτό):\n' +
+    formUrl_(r) + sign;
+}
+function showWhatsApp() {
+  const list = rows_().list;
+  const waDate = r => (String(r.notes || '').match(/WhatsApp (\d{2}\/\d{2}(?:\/\d{4})? \d{2}:\d{2})/) || [])[1] || '';
+  const item = (r, kind) => ({ id: String(r.id), name: String(r.name).trim(), conclave: conclaveLabel_(r.conclave),
+    phone: String(r.phone || ''), wa: waNumber_(r.phone), text: waText_(r, kind), done: waDate(r) });
+  const groups = [
+    { key: 'invite', title: 'Πρόσκληση: στάλθηκε, χωρίς απάντηση', items: list.filter(r => r.status === S.SENT).map(r => item(r, 'invite')) },
+    { key: 'details', title: 'Ζήτηση στοιχείων (⑦): στάλθηκε, λείπουν στοιχεία', items: list.filter(r => r.status === S.ACC &&
+        String(r.notes || '').indexOf(DETAILS_NOTE) >= 0 &&
+        ['lodge', 'chapter', 'dob', 'street', 'city', 'postcode'].some(k => !String(r[k] || '').trim())).map(r => item(r, 'details')) }
+  ];
+  const html = '<!doctype html><html><head><meta charset="utf-8"><style>' +
+    'body{font:14px Arial,sans-serif;color:#292333;margin:0}h3{margin:0 0 6px;color:#470a6f}' +
+    '.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}select,input{font:14px Arial;padding:6px;border:1px solid #cdbfa8;border-radius:6px}' +
+    '.row{display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #eee}.row .n{flex:1}.row small{color:#6e6375}' +
+    'a.wa{background:#25d366;color:#fff;text-decoration:none;font-weight:bold;padding:7px 12px;border-radius:6px;white-space:nowrap}' +
+    '.row.done a.wa{background:#9ad7b0}.ok{color:#1f7a3a;font-size:12px;white-space:nowrap}.bad{color:#c62828;font-size:12px}' +
+    'details{margin:6px 0 10px;color:#5e5265}pre{white-space:pre-wrap;background:#f7f3f8;padding:8px;border-radius:6px;font:12px Arial}' +
+    '</style></head><body><div class="top"><select id="g"></select><input id="q" placeholder="Αναζήτηση ονόματος" style="flex:1">' +
+    '<label><input type="checkbox" id="hide"> κρύψε όσους ειδοποιήθηκαν</label></div>' +
+    '<div id="count" style="color:#6e6375;margin-bottom:4px"></div><details><summary>Δείγμα μηνύματος</summary><pre id="sample"></pre></details><div id="list"></div>' +
+    '<script>var G=' + JSON.stringify(groups).replace(/</g, '\\u003c') + ';' +
+    'var $=function(i){return document.getElementById(i)};' +
+    'G.forEach(function(g,i){var o=document.createElement("option");o.value=i;o.textContent=g.title+" ("+g.items.length+")";$("g").appendChild(o)});' +
+    'function fold(s){return s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase()}' +
+    'function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c]})}' +
+    'function draw(){var g=G[$("g").value],q=fold($("q").value.trim()),h=$("hide").checked;' +
+    'var it=g.items.filter(function(x){return(!q||fold(x.name).indexOf(q)>=0)&&!(h&&x.done)});' +
+    '$("count").textContent=it.length+" μέλη · ειδοποιήθηκαν ήδη: "+g.items.filter(function(x){return x.done}).length;' +
+    '$("sample").textContent=g.items.length?g.items[0].text:"—";' +
+    '$("list").innerHTML=it.map(function(x){var i=g.items.indexOf(x);return "<div class=\\"row"+(x.done?" done":"")+"\\"><div class=n><b>"+esc(x.name)+"</b><br><small>"+esc(x.conclave)+" · "+esc(x.phone)+"</small></div>"+' +
+    '(x.done?"<span class=ok>✓ "+esc(x.done)+"</span>":"")+' +
+    '(x.wa?"<a class=wa target=_blank href=\\"https://wa.me/"+x.wa+"?text="+encodeURIComponent(x.text)+"\\" data-i=\\""+i+"\\">WhatsApp</a>":"<span class=bad>χωρίς σωστό κινητό</span>")+"</div>"}).join("")||"<p>Κανένα μέλος σε αυτή την ομάδα.</p>"}' +
+    'document.addEventListener("click",function(e){var a=e.target.closest("a.wa");if(!a)return;var g=G[$("g").value],x=g.items[+a.dataset.i];' +
+    'google.script.run.withSuccessHandler(function(d){x.done=d;draw()}).markWhatsApp(x.id)});' +
+    '["g","q","hide"].forEach(function(i){$(i).addEventListener(i==="q"?"input":"change",draw)});draw();</script></body></html>';
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(720).setHeight(560), '⑧ Ειδοποιήσεις WhatsApp');
+}
+/** Καλείται από το παράθυρο ⑧ όταν πατηθεί το κουμπί WhatsApp ενός μέλους. */
+function markWhatsApp(id) {
+  const { sh, col, list } = rows_();
+  const r = list.find(x => String(x.id).trim() === String(id).trim());
+  if (!r) return '';
+  const when = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM HH:mm');
+  set_(sh, col, r, 'notes', [String(r.notes || '').trim(), WA_NOTE + ' ' + when].filter(Boolean).join(' · '));
+  return when;
 }
 
 /* ③ replies */
