@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 5 · 05/12/2026 · ⑨ Λείπουν στοιχεία: στήλη, έξυπνο email/WhatsApp μόνο για τα κενά πεδία, αυτόματη καταχώριση
+// ΕΚΔΟΣΗ 6 · 06/12/2026 · ⑩ Μητρώο: νέα μέλη και επεξεργασία από το site, έξυπνη αναζήτηση στον ιδιωτικό κατάλογο
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 5';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 6';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -85,6 +85,9 @@ function onOpen() {
     .addItem('⑨β Λείπουν στοιχεία: δοκιμαστικό email σε εμένα', 'sendMissingTestToMe')
     .addItem('⑨γ Λείπουν στοιχεία: email σε όλους όσους λείπουν', 'sendMissingRequests')
     .addItem('⑨δ Λείπουν στοιχεία: email μόνο στις επιλεγμένες γραμμές', 'sendMissingSelected')
+    .addSeparator()
+    .addItem('⑩ Μητρώο: κωδικός διαχείρισης (σελίδα site)', 'setAdminKey')
+    .addItem('⑩ Μητρώο: ιδιωτικός κατάλογος μελών', 'showDirectoryLink')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addSeparator()
@@ -822,6 +825,160 @@ function saveMissing_(d, clean, okYear) {
   return { ok: true, name: String(r.name), conclave: conclaveLabel_(r.conclave), left: missing_(r) };
 }
 
+/* ⑩ Μητρώο: προσθήκη νέων μελών και επεξεργασία, από τη σελίδα «Μητρώο μελών» της Γραμματείας στο site (#registry).
+ * Η έξυπνη αναζήτηση διαβάζει τον ΙΔΙΩΤΙΚΟ κατάλογο ενεργών Διδασκάλων (ξεχωριστό Google Sheet, μόνο για τον ιδιοκτήτη)
+ * και συμπληρώνει μόνη της κινητό, email και Στοά. Ο κατάλογος δεν βρίσκεται ποτέ στο site ούτε στο φύλλο «Προσκλήσεις».
+ * Κάθε κλήση από το site χρειάζεται τον κωδικό διαχείρισης (μενού ⑩), που φυλάσσεται μόνο στο script. */
+const DIRECTORY_ID = '1UpOSq5plg6mgXSHHmPKh5ml9d2kkyxiHMCzflxYXCSE';   // «Region Hellas – Κατάλογος μελών (ιδιωτικό)»
+const REGISTRY_PAGE = CONFIG.SITE + '#registry';
+// Επαρχία του καταλόγου → προτεινόμενο Conclave (μπορεί να αλλάξει στη φόρμα).
+const PROVINCE_CONCLAVE = [[/ΑΘΗΝ/, 'dionysius'], [/ΠΕΙΡΑ/, 'haven'], [/ΙΟΝΙ/, 'jason'], [/ΚΕΝΤΡΙΚ|ΒΟΡΕΙ/, 'via']];
+const EDIT_KEYS = ['name', 'conclave', 'email', 'phone', 'status', 'lodge', 'chapter', 'dob', 'street', 'city', 'postcode', 'notes'];
+
+function setAdminKey() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('⑩ Κωδικός διαχείρισης μητρώου',
+    'Ορίστε έναν κωδικό (τουλάχιστον 6 χαρακτήρες). Θα τον ζητά η σελίδα «Μητρώο μελών» του site για αναζήτηση στον κατάλογο,\nπροσθήκη και επεξεργασία μελών. Φυλάσσεται μόνο στο script, όχι στο site.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const k = r.getResponseText().trim();
+  if (k.length < 6) { ui.alert('Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.'); return; }
+  PropertiesService.getScriptProperties().setProperty('ADMIN_KEY', k);
+  ui.alert('⑩ Μητρώο', 'Ο κωδικός αποθηκεύτηκε.\n\nΣελίδα: ' + REGISTRY_PAGE + '\n(πρώτα ο κωδικός 1966 της σελίδας και μετά αυτός ο κωδικός διαχείρισης).\n\n' +
+    'Θυμηθείτε: μετά από αλλαγή του κώδικα χρειάζεται Ανάπτυξη → Διαχείριση αναπτύξεων → ✏ → Νέα έκδοση.', ui.ButtonSet.OK);
+}
+function showDirectoryLink() {
+  SpreadsheetApp.getUi().alert('⑩ Κατάλογος μελών (ιδιωτικό)', 'https://docs.google.com/spreadsheets/d/' + DIRECTORY_ID + '/edit\n\n' +
+    'Μόνο εσείς έχετε πρόσβαση. Για νέα έκδοση του καταλόγου, αντικαταστήστε τις γραμμές με τις ίδιες στήλες:\n' +
+    'Α/Α · Όνομα · Επώνυμο · Κινητό · Email · 1η (κύρια) Στοά · Αριθμός Στοάς · Επαρχία\n\nΣελίδα μητρώου στο site: ' + REGISTRY_PAGE,
+    SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+/** Κλήσεις της σελίδας «Μητρώο μελών»: { action:'admin', key, op:'check'|'search'|'list'|'save', … } */
+function admin_(d) {
+  const props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
+  const fails = +(cache.get('adm_fail') || 0);
+  if (fails >= 10) return { ok: false, error: 'locked' };
+  const k = props.getProperty('ADMIN_KEY');
+  if (!k) return { ok: false, error: 'nokey' };
+  if (String(d.key || '') !== k) { cache.put('adm_fail', String(fails + 1), 900); return { ok: false, error: 'key' }; }
+  if (d.op === 'check') return { ok: true };
+  if (d.op === 'search') return { ok: true, results: dirSearch_(String(d.q || ''), rows_().list) };
+  if (d.op === 'list') return { ok: true, members: rows_().list.map(memberOut_), conclaves: conclaveList_(), statuses: statusList_() };
+  if (d.op === 'save') return saveMember_(d.member || {});
+  return { ok: false, error: 'op' };
+}
+function conclaveList_() { return Object.keys(CONCLAVES).map(k => ({ key: k, label: conclaveLabel_(k) })); }
+function statusList_() { return ['', S.READY, S.SENT, S.ACC, S.DEC, S.CHECK, S.FIX, S.ERR]; }
+function fmtCell_(v, withTime) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), withTime ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy');
+  return String(v == null ? '' : v).trim();
+}
+function memberOut_(r) {
+  const o = { id: String(r.id).trim(), conclaveKey: conclaveKey_(r.conclave), sent_at: fmtCell_(r.sent_at, true), reply_at: fmtCell_(r.reply_at, true),
+    missing: r.status === S.ACC ? missing_(r).map(k => MISSING_SHORT[k]).join(', ') : '' };
+  EDIT_KEYS.forEach(k => o[k] = fmtCell_(r[k]));
+  return o;
+}
+function foldKey_(s) { return norm_(s).replace(/Σ|ς/g, 'Σ').replace(/\s+/g, ' ').trim(); }
+function digits_(s) { return String(s || '').replace(/\D/g, ''); }
+function phoneFmt_(p) {
+  const d = waNumber_(p);
+  if (!d) return String(p || '').trim();
+  return d.indexOf('30') === 0 && d.length === 12 ? '+30 ' + d.slice(2) : '+' + d;
+}
+function directory_() {
+  const c = CacheService.getScriptCache(), hit = c.get('dir_v1');
+  if (hit) return JSON.parse(hit);
+  const v = SpreadsheetApp.openById(DIRECTORY_ID).getSheets()[0].getDataRange().getValues();
+  const h = v[0].map(x => foldKey_(x));
+  const at = name => h.findIndex(x => x.indexOf(foldKey_(name)) >= 0);
+  const i = { first: at('Όνομα'), last: at('Επώνυμο'), phone: at('Κινητό'), email: at('Email'), lodge: at('Στοά'), no: at('Αριθμός'), prov: at('Επαρχία') };
+  const out = v.slice(1).map(r => {
+    const g = k => i[k] >= 0 ? String(r[i[k]] == null ? '' : r[i[k]]).trim() : '';
+    return [g('last'), g('first'), g('phone'), g('email'), g('lodge'), g('no'), g('prov')];
+  }).filter(r => r[0] || r[1]);
+  try { c.put('dir_v1', JSON.stringify(out), 600); } catch (e) {}   // >100KB δεν χωρά στην cache: απλώς διαβάζεται κάθε φορά
+  return out;
+}
+/** Έξυπνη αναζήτηση: κάθε λέξη πρέπει να ταιριάζει σε επώνυμο, όνομα, email, κινητό ή Στοά (χωρίς τόνους/πεζά). */
+function dirSearch_(q, list) {
+  const words = foldKey_(q).split(' ').filter(Boolean);
+  if (!words.length || q.trim().length < 2) return [];
+  const byEmail = {}, byPhone = {}, byName = {};
+  list.forEach(r => {
+    const e = String(r.email || '').trim().toLowerCase(); if (e) byEmail[e] = r;
+    const p = digits_(r.phone).slice(-10); if (p.length === 10) byPhone[p] = r;
+    byName[foldKey_(r.name)] = r;
+  });
+  const hits = [];
+  directory_().forEach(d => {
+    const name = foldKey_(d[0] + ' ' + d[1]), hay = name + ' ' + foldKey_(d[3]) + ' ' + foldKey_(d[4] + ' ' + d[5]) + ' ' + digits_(d[2]);
+    if (!words.every(w => hay.indexOf(w) >= 0)) return;
+    const full = (d[0] + ' ' + d[1]).trim();
+    const lodge = d[4] ? d[4] + (d[5] ? ' αρ. ' + d[5] : '') : '';
+    const pc = PROVINCE_CONCLAVE.find(x => x[0].test(foldKey_(d[6])));
+    const existing = byEmail[d[3].toLowerCase()] || (digits_(d[2]).length >= 10 && byPhone[digits_(d[2]).slice(-10)]) || byName[foldKey_(full)];
+    hits.push({ name: foldKey_(full), display: full, phone: phoneFmt_(d[2]), email: d[3], lodge: lodge, province: d[6],
+      conclave: pc ? pc[1] : '', existing: existing ? String(existing.id).trim() : '',
+      score: (name.indexOf(words[0]) === 0 ? 0 : 1) });
+  });
+  hits.sort((a, b) => a.score - b.score || a.name.localeCompare(b.name, 'el'));
+  return hits.slice(0, 20);
+}
+/** Νέο μέλος (χωρίς id) ή αλλαγή υπάρχοντος (με id). Γράφει μόνο στην καρτέλα «Μέλη». */
+function saveMember_(m) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const { sh, col, list } = rows_();
+    ensureFieldCols_(sh, col);
+    const clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
+    const v = {}; EDIT_KEYS.forEach(k => { if (m[k] != null) v[k] = clean(m[k]); });
+    if ('name' in v) v.name = foldKey_(v.name);
+    if ('email' in v) v.email = v.email.toLowerCase();
+    if ('phone' in v && v.phone) v.phone = phoneFmt_(v.phone);
+    if ('conclave' in v) { if (!CONCLAVES[conclaveKey_(v.conclave)]) return { ok: false, error: 'conclave' }; v.conclave = conclaveLabel_(conclaveKey_(v.conclave)); }
+    if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return { ok: false, error: 'email' };
+    if (v.dob && !okDob_(v.dob)) return { ok: false, error: 'dob' };
+    if ('status' in v && statusList_().indexOf(v.status) < 0) return { ok: false, error: 'status' };
+    const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
+    let r, created = false;
+    if (m.id) {
+      r = list.find(x => String(x.id).trim() === String(m.id).trim());
+      if (!r) return { ok: false, error: 'notfound' };
+      if ('name' in v && !v.name) return { ok: false, error: 'name' };
+      const changed = EDIT_KEYS.filter(k => k in v && k !== 'notes' && fmtCell_(r[k]) !== v[k] && col[k] != null);
+      changed.forEach(k => set_(sh, col, r, k, v[k]));
+      const notes = 'notes' in v ? v.notes : fmtCell_(r.notes);
+      set_(sh, col, r, 'notes', changed.length ? [notes, 'Μητρώο: αλλαγή ' + stamp + ' (' + changed.map(k => FIELD_TITLE_[k] || k).join(', ') + ')'].filter(Boolean).join(' · ') : notes);
+    } else {
+      if (!v.name) return { ok: false, error: 'name' };
+      if (!v.conclave) return { ok: false, error: 'conclave' };
+      const dup = list.find(x => (v.email && String(x.email || '').trim().toLowerCase() === v.email) || foldKey_(x.name) === v.name);
+      if (dup && !m.force) return { ok: false, error: 'duplicate', id: String(dup.id).trim(), name: String(dup.name) };
+      const key = conclaveKey_(v.conclave);
+      const max = list.reduce((n, x) => { const mm = String(x.id).match(new RegExp('^' + key + '-(\\d+)$')); return mm ? Math.max(n, +mm[1]) : n; }, 0);
+      const row = new Array(sh.getLastColumn()).fill('');
+      row[col.id] = key + '-' + (max + 1);
+      sh.appendRow(row);
+      r = { _row: sh.getLastRow(), id: row[col.id] };
+      if (!('status' in v)) v.status = v.email ? S.READY : '';
+      EDIT_KEYS.filter(k => k in v && k !== 'notes' && col[k] != null).forEach(k => set_(sh, col, r, k, v[k]));
+      set_(sh, col, r, 'notes', [v.notes, 'Μητρώο: νέο μέλος ' + stamp].filter(Boolean).join(' · '));
+      if (col.dob != null) sh.getRange(r._row, col.dob + 1).setNumberFormat('@');
+      if (col.postcode != null) sh.getRange(r._row, col.postcode + 1).setNumberFormat('@');
+      list.push(r); created = true;
+    }
+    SpreadsheetApp.flush();
+    try { refreshMissing_(sh, col, rows_().list); } catch (e) {}
+    try { updatePublicSheet_(rows_().list); } catch (e) {}
+    const fresh = rows_().list.find(x => String(x.id).trim() === String(r.id).trim());
+    return { ok: true, created: created, member: memberOut_(fresh || r) };
+  } finally { lock.releaseLock(); }
+}
+const FIELD_TITLE_ = { name: 'Όνομα', conclave: 'Conclave', email: 'Email', phone: 'Κινητό', status: 'Κατάσταση', lodge: 'Στοά', chapter: 'Περιστύλιο',
+  dob: 'Ημ. γέννησης', street: 'Οδός', city: 'Πόλη', postcode: 'Τ.Κ.' };
+
 /* ③ replies */
 function norm_(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); }
 function freshText_(body) {
@@ -1040,6 +1197,9 @@ function webAppUrl_() {
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function doPost(e) {
+  // ⑩ Μητρώο (σελίδα Γραμματείας): έχει δικό του κλείδωμα μόνο στην αποθήκευση, ώστε η αναζήτηση να είναι γρήγορη.
+  try { const a = JSON.parse((e && e.postData && e.postData.contents) || '{}'); if (a && a.action === 'admin') return json_(admin_(a)); }
+  catch (err) { return json_({ ok: false, error: 'server', detail: String(err && err.message || err) }); }
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);

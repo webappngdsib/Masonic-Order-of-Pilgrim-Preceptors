@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ΕΚΔΟΣΗ 2 · 05/12/2026 · εικόνα κοινοποίησης (WhatsApp) -->
+<!-- ΕΚΔΟΣΗ 3 · 06/12/2026 · Γραμματεία: Μητρώο μελών (νέα μέλη με έξυπνη αναζήτηση, επεξεργασία) -->
 <html lang="el">
 <head>
 <meta charset="utf-8"/>
@@ -451,6 +451,38 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .members-filter label { display:block; font:600 13px system-ui,sans-serif; color:var(--muted); margin-bottom:4px; }
 .members-match { font:14px system-ui,sans-serif; color:var(--muted); margin:6px 0 0; min-height:1.4em; }
 .members-card li mark { background:#ffe7a3; color:inherit; border-radius:3px; padding:0 1px; }
+.reg-hint { color:var(--muted); font:13px system-ui,sans-serif; margin:10px 0 0; }
+.reg-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+.reg-tabs button { font:700 15px system-ui,sans-serif; min-height:44px; padding:8px 14px; border-radius:7px; border:1px solid var(--purple); background:transparent; color:var(--purple); cursor:pointer; }
+.reg-tabs button.on { background:var(--purple); color:#fff; }
+.reg-label { display:block; font:600 14px system-ui,sans-serif; color:var(--muted); margin:6px 0; }
+.reg-input { width:100%; font:17px system-ui,sans-serif; padding:12px 14px; border:2px solid var(--purple); border-radius:8px; min-height:48px; background:var(--surface); color:inherit; }
+.reg-results { display:grid; gap:8px; margin:6px 0 12px; font-family:system-ui,sans-serif; }
+.reg-hit { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--gold,#c9a34a); border-radius:9px; padding:10px 14px; }
+.reg-hit b { font-size:16px; }
+.reg-hit small { display:block; color:var(--muted); font-size:13px; line-height:1.5; }
+.reg-hit .in { display:inline-block; background:#e8f4ec; color:#1f7a3a; border-radius:20px; padding:1px 8px; font-size:12px; font-weight:700; margin-left:6px; }
+.reg-hit mark { background:#ffe7a3; color:inherit; border-radius:3px; }
+.registry .members-filter { grid-template-columns:1fr minmax(160px,230px) minmax(150px,200px); }
+@media (max-width:640px){ .registry .members-filter { grid-template-columns:1fr; } }
+.reg-table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
+.reg-table { width:100%; border-collapse:collapse; font:14px system-ui,sans-serif; }
+.reg-table th { text-align:left; background:#f3eef6; color:var(--purple); padding:8px 10px; position:sticky; top:0; }
+.reg-table td { padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; }
+.reg-table tr { cursor:pointer; } .reg-table tbody tr:hover { background:#fff8e6; }
+.reg-table .miss { color:#a3232b; font-size:12.5px; } .reg-table .full { color:#1f7a3a; font-size:12.5px; }
+.reg-form { background:var(--surface); border:2px solid var(--purple); border-radius:12px; padding:18px; margin:16px 0; font-family:system-ui,sans-serif; scroll-margin-top:16px; }
+.reg-form h3 { margin:0 0 12px; color:var(--purple); }
+.reg-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; }
+.reg-grid .wide { grid-column:1/-1; }
+@media (max-width:560px){ .reg-grid { grid-template-columns:1fr; } }
+.reg-grid label { display:block; font:600 13px system-ui,sans-serif; color:var(--muted); margin-bottom:4px; }
+.reg-grid small { font-weight:400; }
+.reg-grid input, .reg-grid select, .reg-grid textarea { width:100%; font:16px system-ui,sans-serif; padding:9px 11px; border:1px solid #cdbfa8; border-radius:7px; min-height:44px; background:#fff; color:#292333; }
+.reg-grid input.filled { background:#eef8f1; border-color:#7cc49a; }
+.reg-grid input.bad { background:#fff7d6; border-color:#c99a00; }
+.reg-meta { color:var(--muted); font-size:13px; margin:10px 0 0; }
+.reg-ok { color:#1f7a3a; font-weight:700; min-height:1.4em; margin:8px 0 0; }
 .members-updated { text-align:center; color:var(--muted); font:13px system-ui,sans-serif; margin:18px 0 0; }
 </style>
 </head>
@@ -670,6 +702,13 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
         <a href="#founding-members"><span data-copy="el">Ιδρυτικά μέλη (ΝΑΙ)</span><span data-copy="en">Founding members (YES)</span></a>
       </div>
     </article>
+    <article class="feature" style="margin-top:20px">
+      <h3><span data-copy="el">Μητρώο μελών · Νέα μέλη &amp; επεξεργασία</span><span data-copy="en">Members register · New members &amp; editing</span></h3>
+      <p><span data-copy="el">Προσθήκη νέου μέλους με έξυπνη αναζήτηση στον κατάλογο ενεργών μελών: κινητό, email και Στοά συμπληρώνονται αυτόματα. Επεξεργασία όλων των στοιχείων των μελών. Με κωδικό πρόσβασης και κωδικό διαχείρισης.</span><span data-copy="en">Add a new member with a smart search of the active members directory: mobile, email and Lodge fill in automatically. Edit every member's details. With access code and admin key.</span></p>
+      <div class="secretariat-access">
+        <a href="#registry"><span data-copy="el">Μητρώο μελών</span><span data-copy="en">Members register</span></a>
+      </div>
+    </article>
     <ul class="portal-actions">
       <li><a href="constitution/"><h3><span data-copy="el">Κανονισμοί &amp; Διατάξεις 2026</span><span data-copy="en">Constitutions &amp; Regulations 2026</span></h3><p><span data-copy="el">Και οι 46 κανόνες και τα δύο παραρτήματα, με αναζήτηση στο πλήρες κείμενο και ευρετήριο θεμάτων.</span><span data-copy="en">All 46 rules and both appendices, with full-text search and a topic index.</span></p></a></li>
       <li><a href="application/"><h3><span data-copy="el">Αίτηση Μέλους</span><span data-copy="en">Membership Application</span></h3><p><span data-copy="el">Αίτηση για εισδοχή, ένταξη ή επανένταξη, με υπογραφή στην οθόνη και εκτύπωση σε PDF Α4.</span><span data-copy="en">Application for admission, joining or re-joining, signed on screen and printed as an A4 PDF.</span></p></a></li>
@@ -717,6 +756,72 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
       <p class="members-updated" id="members-updated"></p>
     </div>
   </section>
+  <section class="view replies registry" id="view-registry" aria-labelledby="h-registry">
+    <a class="replies-back" href="#secretariat"><span data-copy="el">← Γραμματεία</span><span data-copy="en">← Secretariat</span></a>
+    <h2 class="title" id="h-registry"><span data-copy="el">Μητρώο μελών</span><span data-copy="en">Members register</span></h2>
+    <div class="rule" aria-hidden="true">✦</div>
+    <p class="sub"><span data-copy="el">Προσθήκη νέων μελών με έξυπνη αναζήτηση στον κατάλογο και επεξεργασία των στοιχείων τους.</span><span data-copy="en">Add new members with a smart directory search and edit their details.</span></p>
+
+    <form class="replies-gate" id="reg-gate" hidden>
+      <label for="reg-code"><span data-copy="el">Κωδικός πρόσβασης</span><span data-copy="en">Access code</span></label>
+      <input id="reg-code" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <label for="reg-key" style="margin-top:14px"><span data-copy="el">Κωδικός διαχείρισης</span><span data-copy="en">Admin key</span></label>
+      <input id="reg-key" type="password" autocomplete="off" style="width:14em;letter-spacing:.1em">
+      <div><button class="replies-btn" type="submit"><span data-copy="el">Άνοιγμα</span><span data-copy="en">Open</span></button></div>
+      <p class="replies-error" id="reg-gate-error" role="alert"></p>
+      <p class="reg-hint"><span data-copy="el">Ο κωδικός διαχείρισης ορίζεται στο φύλλο: Region Hellas → ⑩ Μητρώο: κωδικός διαχείρισης.</span><span data-copy="en">Set the admin key in the sheet: Region Hellas → ⑩.</span></p>
+    </form>
+
+    <div id="reg-panel" hidden>
+      <div class="replies-tools">
+        <div class="reg-tabs" role="tablist">
+          <button type="button" class="on" data-tab="new">➕ <span data-copy="el">Νέο μέλος</span><span data-copy="en">New member</span></button>
+          <button type="button" data-tab="edit">✏ <span data-copy="el">Επεξεργασία μελών</span><span data-copy="en">Edit members</span></button>
+        </div>
+        <button class="replies-btn ghost" type="button" id="reg-lock"><span data-copy="el">Κλείδωμα</span><span data-copy="en">Lock</span></button>
+      </div>
+      <p class="replies-error" id="reg-error" role="alert"></p>
+
+      <div id="reg-new">
+        <label class="reg-label" for="reg-search"><span data-copy="el">Αναζήτηση στον κατάλογο ενεργών μελών (επώνυμο, όνομα, κινητό, email ή Στοά)</span><span data-copy="en">Search the directory (surname, name, mobile, email or Lodge)</span></label>
+        <input class="reg-input" id="reg-search" type="search" autocomplete="off" placeholder="π.χ. Παπαδόπουλος Γιώργος">
+        <p class="members-match" id="reg-search-info"></p>
+        <div class="reg-results" id="reg-results"></div>
+        <button class="replies-btn ghost" type="button" id="reg-blank"><span data-copy="el">Κενή φόρμα (χωρίς κατάλογο)</span><span data-copy="en">Blank form</span></button>
+      </div>
+
+      <div id="reg-edit" hidden>
+        <div class="members-filter" role="search">
+          <div><label for="reg-q"><span data-copy="el">Αναζήτηση μέλους</span><span data-copy="en">Search member</span></label><input id="reg-q" type="search" autocomplete="off" placeholder="όνομα, email, κινητό, κωδικός"></div>
+          <div><label for="reg-fc">Conclave</label><select id="reg-fc"></select></div>
+          <div><label for="reg-fs"><span data-copy="el">Κατάσταση</span><span data-copy="en">Status</span></label><select id="reg-fs"></select></div>
+        </div>
+        <p class="members-match" id="reg-list-info"></p>
+        <div class="reg-table-wrap"><table class="reg-table"><thead><tr><th>Κωδικός</th><th>Ονοματεπώνυμο</th><th>Conclave</th><th>Κατάσταση</th><th>Λείπουν</th></tr></thead><tbody id="reg-list"></tbody></table></div>
+      </div>
+
+      <form class="reg-form" id="reg-form" hidden novalidate>
+        <h3 id="reg-form-title"></h3>
+        <div class="reg-grid">
+          <div class="wide"><label for="f-name">Ονοματεπώνυμο <small>(ΕΠΩΝΥΜΟ ΟΝΟΜΑ)</small></label><input id="f-name" required></div>
+          <div><label for="f-conclave">Conclave</label><select id="f-conclave" required></select></div>
+          <div><label for="f-status">Κατάσταση</label><select id="f-status"></select></div>
+          <div><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="off"></div>
+          <div><label for="f-phone">Κινητό</label><input id="f-phone" inputmode="tel" autocomplete="off"></div>
+          <div class="wide"><label for="f-lodge">Στοά όπου διατέλεσε Σεβάσμιος <small>(όνομα αρ. · έτος)</small></label><input id="f-lodge"></div>
+          <div class="wide"><label for="f-chapter">Περιστύλιο όπου διατέλεσε Πρώτος Άρχων <small>(όνομα αρ. · έτος)</small></label><input id="f-chapter"></div>
+          <div><label for="f-dob">Ημ. γέννησης <small>(ΗΗ/ΜΜ/ΕΕΕΕ)</small></label><input id="f-dob" inputmode="numeric" maxlength="10"></div>
+          <div><label for="f-street">Οδός και αριθμός</label><input id="f-street"></div>
+          <div><label for="f-city">Πόλη</label><input id="f-city"></div>
+          <div><label for="f-postcode">Τ.Κ.</label><input id="f-postcode" maxlength="10"></div>
+          <div class="wide"><label for="f-notes">Σημειώσεις</label><textarea id="f-notes" rows="2"></textarea></div>
+        </div>
+        <p class="reg-meta" id="reg-meta"></p>
+        <div><button class="replies-btn" type="submit" id="reg-save">💾 Αποθήκευση</button> <button class="replies-btn ghost" type="button" id="reg-cancel">Άκυρο</button></div>
+        <p class="reg-ok" id="reg-ok" role="status"></p>
+      </form>
+    </div>
+  </section>
 </main>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Προβολή λαβάρου" data-aria-label-en="Banner preview" data-aria-label-el="Προβολή λαβάρου"><button class="x" aria-label="Κλείσιμο" data-aria-label-en="Close" data-aria-label-el="Κλείσιμο">×</button><img alt=""/><p></p></div>
@@ -758,12 +863,12 @@ document.querySelectorAll('[data-language]').forEach(button => {
 });
 
 // Simple hash router
-const views=['home','invitation','banners','calendar','secretariat','members'];
+const views=['home','invitation','banners','calendar','secretariat','members','registry'];
 function route(){
   const hash = location.hash.slice(1);
   const v = hash === 'founding-members' || hash === 'accepted-replies' ? 'members' : views.includes(hash) ? hash : 'home';
   views.forEach(n=>document.getElementById('view-'+n).classList.toggle('active',n===v));
-  const navView = v === 'members' ? 'secretariat' : v;
+  const navView = v === 'members' || v === 'registry' ? 'secretariat' : v;
   document.querySelectorAll('nav.menu a[data-view]').forEach(a=>{if(a.dataset.view===navView)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange', () => {
@@ -950,6 +1055,151 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
 
   function open() { if (!MEMBERS_CSV_URL) show('setup'); else { show('panel'); load(); } }
   if (unlocked) open(); else show('gate');
+})();
+// Μητρώο μελών (Γραμματεία): προσθήκη νέων μελών και επεξεργασία. Όλα τα δεδομένα έρχονται από το Apps Script
+// με κωδικό διαχείρισης· ο ιδιωτικός κατάλογος μελών δεν υπάρχει στον κώδικα του site.
+const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbz7aTFLYcztViq8eIw7MncfE5wK5WkaV3Z6l489R1isuJFgjNO3VxCACvV8Hi98-C1k/exec';
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const CONCL = [['dionysius', 'Dionysius the Areopagite Conclave · Αθήνα'], ['haven', 'Pilgrim’s Haven Conclave · Πειραιάς'],
+    ['jason', 'Jason and Sosipater Conclave · Κέρκυρα'], ['via', 'Via Egnatia Conclave · Θεσσαλονίκη']];
+  const STATUS = ['', 'Έτοιμο για αποστολή', 'Στάλθηκε', 'Αποδέχτηκε', 'Αρνήθηκε', 'Απάντηση για έλεγχο', 'Διόρθωση email', 'Σφάλμα αποστολής'];
+  const F = ['name', 'conclave', 'status', 'email', 'phone', 'lodge', 'chapter', 'dob', 'street', 'city', 'postcode', 'notes'];
+  let key = ''; try { key = sessionStorage.getItem('reg-key') || ''; } catch {}
+  let members = null, current = null, force = false;
+
+  const opts = (sel, list, all) => { $(sel).innerHTML = (all ? '<option value="">' + all + '</option>' : '') + list.map(x => '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>').join(''); };
+  opts('f-conclave', CONCL); opts('reg-fc', CONCL, 'Όλα τα Conclaves');
+  opts('f-status', STATUS.map(s => [s, s || '— χωρίς κατάσταση —'])); opts('reg-fs', STATUS.filter(Boolean).map(s => [s, s]), 'Όλες οι καταστάσεις');
+
+  async function api(op, extra) {
+    const res = await fetch(REGISTRY_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: 'admin', key: key, op: op }, extra || {})) });
+    const j = await res.json();
+    if (!j.ok && (j.error === 'key' || j.error === 'locked' || j.error === 'nokey')) { lock(MSG[j.error]); throw j; }
+    return j;
+  }
+  const MSG = { key: 'Λάθος κωδικός διαχείρισης.', locked: 'Πολλές λάθος προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά.',
+    nokey: 'Δεν έχει οριστεί κωδικός διαχείρισης. Στο φύλλο: Region Hellas → ⑩ Μητρώο: κωδικός διαχείρισης.',
+    email: 'Το email δεν είναι σωστό.', dob: 'Η ημερομηνία γέννησης πρέπει να είναι ΗΗ/ΜΜ/ΕΕΕΕ.', name: 'Συμπληρώστε το ονοματεπώνυμο.',
+    conclave: 'Επιλέξτε Conclave.', notfound: 'Το μέλος δεν βρέθηκε (ίσως άλλαξε το φύλλο). Ανανεώστε.', status: 'Μη έγκυρη κατάσταση.' };
+  const netErr = () => { $('reg-error').textContent = 'Η σύνδεση με το φύλλο δεν απάντησε. Δοκιμάστε ξανά σε λίγο.'; };
+
+  function show(w) { $('reg-gate').hidden = w !== 'gate'; $('reg-panel').hidden = w !== 'panel'; }
+  function lock(msg) {
+    key = ''; members = null; try { sessionStorage.removeItem('reg-key'); } catch {}
+    $('reg-key').value = ''; $('reg-gate-error').textContent = msg || ''; show('gate');
+    $('reg-code').value = (sessionStorage.getItem('members-open') === '1') ? '1966' : '';
+  }
+  $('reg-gate').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('reg-code').value !== '1966') { $('reg-gate-error').textContent = 'Λάθος κωδικός πρόσβασης.'; return; }
+    key = $('reg-key').value.trim(); $('reg-gate-error').textContent = 'Έλεγχος…';
+    try { const j = await api('check'); if (j.ok) { try { sessionStorage.setItem('reg-key', key); sessionStorage.setItem('members-open', '1'); } catch {} $('reg-gate-error').textContent = ''; show('panel'); } }
+    catch (err) { if (!err || !err.error) $('reg-gate-error').textContent = 'Η σύνδεση με το φύλλο δεν απάντησε. Δοκιμάστε ξανά.'; }
+  });
+  $('reg-lock').addEventListener('click', () => lock(''));
+
+  // καρτέλες
+  document.querySelectorAll('.reg-tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.reg-tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('reg-new').hidden = b.dataset.tab !== 'new'; $('reg-edit').hidden = b.dataset.tab !== 'edit';
+    $('reg-form').hidden = true;
+    if (b.dataset.tab === 'edit') loadList();
+  }));
+
+  // έξυπνη αναζήτηση στον κατάλογο
+  let timer = 0, seq = 0;
+  $('reg-search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 350); });
+  async function search() {
+    const q = $('reg-search').value.trim(), my = ++seq;
+    if (q.length < 2) { $('reg-results').innerHTML = ''; $('reg-search-info').textContent = ''; return; }
+    $('reg-search-info').textContent = 'Αναζήτηση…'; $('reg-error').textContent = '';
+    try {
+      const j = await api('search', { q });
+      if (my !== seq) return;
+      const words = fold(q).split(/\s+/).filter(Boolean);
+      const hl = s => { let out = esc(s); words.forEach(w => { const f = fold(s), i = f.indexOf(w); if (i >= 0) out = esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + w.length)) + '</mark>' + esc(s.slice(i + w.length)); }); return out; };
+      $('reg-search-info').textContent = j.results.length ? (j.results.length >= 20 ? 'Πρώτα 20 αποτελέσματα· γράψτε περισσότερα.' : j.results.length + ' αποτελέσματα') : 'Δεν βρέθηκε στον κατάλογο. Πατήστε «Κενή φόρμα».';
+      $('reg-results').innerHTML = j.results.map((r, i) => '<div class="reg-hit"><div><b>' + hl(r.name) + '</b>' + (r.existing ? '<span class="in">✓ ήδη στα Μέλη · ' + esc(r.existing) + '</span>' : '') +
+        '<small>' + esc(r.lodge || '') + (r.province ? ' · ' + esc(r.province) : '') + '</small><small>' + esc(r.phone || 'χωρίς κινητό') + ' · ' + esc(r.email || 'χωρίς email') + '</small></div>' +
+        (r.existing ? '<button class="replies-btn ghost" type="button" data-open="' + esc(r.existing) + '">✏ Άνοιγμα</button>' : '<button class="replies-btn" type="button" data-pick="' + i + '">➕ Επιλογή</button>') + '</div>').join('');
+      $('reg-results').dataset.hits = JSON.stringify(j.results);
+    } catch (err) { if (!err || !err.error) netErr(); $('reg-search-info').textContent = ''; }
+  }
+  $('reg-results').addEventListener('click', async e => {
+    const p = e.target.closest('[data-pick]'), o = e.target.closest('[data-open]');
+    if (p) {
+      const r = JSON.parse($('reg-results').dataset.hits)[+p.dataset.pick];
+      openForm(null, { name: r.name, email: r.email, phone: r.phone, conclave: r.conclave, lodge: r.lodge, status: r.email ? 'Έτοιμο για αποστολή' : '',
+        notes: 'Από κατάλογο: ' + [r.lodge, r.province].filter(Boolean).join(' · ') }, true);
+    }
+    if (o) { await loadList(true); const m = members.find(x => x.id === o.dataset.open); if (m) openForm(m); }
+  });
+  $('reg-blank').addEventListener('click', () => openForm(null, { status: '' }));
+
+  // λίστα μελών για επεξεργασία
+  async function loadList(quiet) {
+    if (members && quiet) return;
+    $('reg-list-info').textContent = 'Φόρτωση…'; $('reg-error').textContent = '';
+    try { const j = await api('list'); members = j.members; drawList(); } catch (err) { if (!err || !err.error) netErr(); $('reg-list-info').textContent = ''; }
+  }
+  function drawList() {
+    if (!members) return;
+    const w = fold($('reg-q').value).split(/\s+/).filter(Boolean), c = $('reg-fc').value, s = $('reg-fs').value;
+    const it = members.filter(m => (!c || m.conclaveKey === c) && (!s || m.status === s) &&
+      w.every(x => fold(m.name + ' ' + m.email + ' ' + m.phone.replace(/\D/g, '') + ' ' + m.id).indexOf(x) >= 0));
+    $('reg-list-info').textContent = it.length + ' από ' + members.length + ' μέλη';
+    $('reg-list').innerHTML = it.map(m => '<tr data-id="' + esc(m.id) + '"><td>' + esc(m.id.length > 14 ? m.id.slice(0, 8) + '…' : m.id) + '</td><td><b>' + esc(m.name) + '</b><br><small>' + esc(m.email) + ' ' + esc(m.phone) + '</small></td><td>' +
+      esc((CONCL.find(x => x[0] === m.conclaveKey) || ['', m.conclave])[1].split(' · ')[1] || m.conclave) + '</td><td>' + esc(m.status) + '</td><td>' +
+      (m.status === 'Αποδέχτηκε' ? (m.missing ? '<span class="miss">' + esc(m.missing) + '</span>' : '<span class="full">✓ Πλήρη</span>') : '') + '</td></tr>').join('');
+  }
+  ['reg-q', 'reg-fc', 'reg-fs'].forEach(i => $(i).addEventListener(i === 'reg-q' ? 'input' : 'change', drawList));
+  $('reg-list').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openForm(members.find(m => m.id === tr.dataset.id)); });
+
+  // φόρμα
+  function openForm(m, pre, fromDir) {
+    current = m; force = false;
+    const v = m || pre || {};
+    $('reg-form-title').textContent = m ? '✏ ' + m.name + ' (' + m.id + ')' : '➕ Νέο μέλος';
+    F.forEach(k => { const el = $('f-' + k); el.value = k === 'conclave' ? (m ? m.conclaveKey : v.conclave || '') : (v[k] || ''); el.classList.toggle('filled', !!(fromDir && ['name', 'email', 'phone', 'lodge'].includes(k) && v[k])); el.classList.remove('bad'); });
+    if (!m && !v.conclave) $('f-conclave').value = '';
+    $('reg-meta').textContent = m ? [m.sent_at && 'Αποστολή: ' + m.sent_at, m.reply_at && 'Απάντηση: ' + m.reply_at, m.status === 'Αποδέχτηκε' && (m.missing ? 'Λείπουν: ' + m.missing : '✓ Πλήρη στοιχεία')].filter(Boolean).join(' · ')
+      : (fromDir ? 'Κινητό, email και Στοά συμπληρώθηκαν από τον κατάλογο (πράσινα). Η Στοά του καταλόγου είναι η κύρια Στοά· διορθώστε τη αν διατέλεσε Σεβάσμιος σε άλλη και προσθέστε « · έτος».' : '');
+    $('reg-ok').textContent = ''; $('reg-save').textContent = '💾 Αποθήκευση';
+    $('reg-form').hidden = false; $('reg-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('reg-cancel').addEventListener('click', () => { $('reg-form').hidden = true; });
+  $('f-dob').addEventListener('input', function () { const d = this.value.replace(/\D/g, '').slice(0, 8); this.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; });
+  $('reg-form').addEventListener('input', e => e.target.classList && e.target.classList.remove('bad'));
+  $('reg-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const m = {}; F.forEach(k => m[k] = $('f-' + k).value.trim());
+    const bad = [];
+    if (!m.name) bad.push('name'); if (!m.conclave) bad.push('conclave');
+    if (m.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email)) bad.push('email');
+    if (m.dob && !/^\d{2}\/\d{2}\/\d{4}$/.test(m.dob)) bad.push('dob');
+    if (bad.length) { bad.forEach(k => $('f-' + k).classList.add('bad')); $('reg-ok').textContent = ''; $('reg-error').textContent = MSG[bad[0]]; return; }
+    if (current) m.id = current.id; if (force) m.force = true;
+    $('reg-save').disabled = true; $('reg-save').textContent = 'Αποθήκευση…'; $('reg-error').textContent = '';
+    try {
+      const j = await api('save', { member: m });
+      if (!j.ok && j.error === 'duplicate') {
+        $('reg-error').textContent = 'Υπάρχει ήδη μέλος «' + j.name + '» (' + j.id + ') με το ίδιο όνομα ή email. Πατήστε ξανά «Αποθήκευση» για να προστεθεί παρ’ όλα αυτά.';
+        force = true; return;
+      }
+      if (!j.ok) { $('reg-error').textContent = MSG[j.error] || ('Σφάλμα: ' + (j.detail || j.error)); return; }
+      if (members) { const i = members.findIndex(x => x.id === j.member.id); if (i >= 0) members[i] = j.member; else members.push(j.member); drawList(); }
+      openForm(j.member);
+      $('reg-ok').textContent = (j.created ? '✓ Προστέθηκε ως ' + j.member.id + '.' + (j.member.status === 'Έτοιμο για αποστολή' ? ' Θα λάβει πρόσκληση με το ② του φύλλου.' : '') : '✓ Αποθηκεύτηκε.');
+    } catch (err) { if (!err || !err.error) netErr(); }
+    finally { $('reg-save').disabled = false; if ($('reg-save').textContent === 'Αποθήκευση…') $('reg-save').textContent = '💾 Αποθήκευση'; }
+  });
+
+  window.addEventListener('hashchange', () => { if (location.hash === '#registry' && key && $('reg-panel').hidden) show('panel'); });
+  if (key) show('panel'); else lock('');
 })();
 </script>
 </body>
