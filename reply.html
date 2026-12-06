@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ΕΚΔΟΣΗ 3 · 05/12/2026 · ⑨ μόνο τα πεδία που λείπουν (m=2) -->
+<!-- ΕΚΔΟΣΗ 4 · 06/12/2026 · η εναλλακτική απάντηση email πηγαίνει πάντα στο Gmail της Γραμματείας (dskiad@gmail.com) -->
 <html lang="el">
 <head>
 <meta charset="utf-8"/>
@@ -178,7 +178,8 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
 (function () {
   var YES = 'ΝΑΙ ΘΕΛΩ ΝΑ ΕΙΜΑΙ ΣΤΑ ΙΔΡΥΤΙΚΑ ΜΕΛΗ ΤΟΥ CONCLAVE ΣΤΟ PILGRIM PRECEPTORS';
   var TAG = 'ΑΠΟΔΟΧΗ ΙΔΡΥΤΙΚΟΥ ΜΕΛΟΥΣ';
-  var DEFAULT_TO = 'grand.secretary@nglgreece.gr';
+  // Η εναλλακτική απάντηση με email πηγαίνει ΠΑΝΤΑ στο Gmail όπου τρέχει το script, ώστε να καταχωρείται αυτόματα.
+  var DEFAULT_TO = 'dskiad@gmail.com';
   // Διεύθυνση της εφαρμογής ιστού του Apps Script (…/exec) για τη γενική φόρμα χωρίς προσωπικό σύνδεσμο.
   // Ο προσωπικός σύνδεσμος του email τη φέρνει μόνος του (παράμετρος u).
   var API_URL = 'https://script.google.com/macros/s/AKfycbz7aTFLYcztViq8eIw7MncfE5wK5WkaV3Z6l489R1isuJFgjNO3VxCACvV8Hi98-C1k/exec';
@@ -192,7 +193,7 @@ dialog .act button{background:var(--purple);color:var(--gold-l);border:2px solid
   var to = (q.get('to') || '').trim(), tok = (q.get('t') || '').trim();
   var api = (q.get('u') || API_URL || '').trim();
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(api)) api = '';
-  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(to)) to = DEFAULT_TO;
+  to = DEFAULT_TO;
 
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
