@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ΕΚΔΟΣΗ 3 · 06/12/2026 · Γραμματεία: Μητρώο μελών (νέα μέλη με έξυπνη αναζήτηση, επεξεργασία) -->
+<!-- ΕΚΔΟΣΗ 4 · 07/12/2026 · Μητρώο: νέα διεύθυνση web app (πρόσβαση: Οποιοσδήποτε) -->
 <html lang="el">
 <head>
 <meta charset="utf-8"/>
@@ -1058,7 +1058,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
 })();
 // Μητρώο μελών (Γραμματεία): προσθήκη νέων μελών και επεξεργασία. Όλα τα δεδομένα έρχονται από το Apps Script
 // με κωδικό διαχείρισης· ο ιδιωτικός κατάλογος μελών δεν υπάρχει στον κώδικα του site.
-const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbz7aTFLYcztViq8eIw7MncfE5wK5WkaV3Z6l489R1isuJFgjNO3VxCACvV8Hi98-C1k/exec';
+const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQFBiEOegCr0jp0SqKA8eJe1eO4Z6ufYvbg4vPrEfJ7hpfZjbo8/exec';
 (() => {
   const $ = id => document.getElementById(id);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
