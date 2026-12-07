@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 6 · 06/12/2026 · ⑩ Μητρώο: νέα μέλη και επεξεργασία από το site, έξυπνη αναζήτηση στον ιδιωτικό κατάλογο
+// ΕΚΔΟΣΗ 7 · 08/12/2026 · Email αποδοχής: τα στοιχεία περνούν μόνα τους στο Excel (και όταν το κείμενο έρθει «κολλημένο» ή με συνδέσμους), έλεγχος κάθε 30 λεπτά
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 6';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 7';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -75,7 +75,7 @@ function onOpen() {
     .addItem('③ Έλεγχος απαντήσεων τώρα', 'checkReplies')
     .addItem('④ Σελίδα ιδρυτικών μελών (site)', 'showAcceptancePageLink')
     .addItem('⑤ Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
-    .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 2 ώρες)', 'startAutoCheck')
+    .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 30 λεπτά)', 'startAutoCheck')
     .addSeparator()
     .addItem('⑦α Ζήτηση στοιχείων μέλους: δοκιμαστικό σε εμένα', 'sendDetailsTestToMe')
     .addItem('⑦β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
@@ -336,7 +336,7 @@ function sendInvitations() {
   ui.alert('Ολοκληρώθηκε',
     'Στάλθηκαν ' + sent + ' προσκλήσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
     (left ? '\n\nΑπομένουν ' + left + '. Πατήστε ξανά «② Αποστολή προσκλήσεων» αύριο.' : '') +
-    '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 2 ώρες).', ui.ButtonSet.OK);
+    '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 30 λεπτά).', ui.ButtonSet.OK);
 }
 
 /* ⑦ ζήτηση στοιχείων Στοάς / Περιστυλίου από όσους αποδέχτηκαν χωρίς αυτά */
@@ -766,7 +766,7 @@ function checkMissingReplies_(sh, col, list, days, mine) {
       if (!r) return;
       const need = missing_(r);
       if (!need.length) return;
-      const raw = String(m.getPlainBody() || '');
+      const raw = cleanBody_(m.getPlainBody());
       let f = Object.assign(fields_(freshText_(raw)), personal_(freshText_(raw)));
       if (!need.some(k => f[k])) {   // έγραψε μέσα στο παραθεμένο κείμενο του email
         const unq = raw.split(/\r?\n/).map(l => l.replace(/^\s*(>\s*)+/, '')).join('\n');
@@ -990,6 +990,31 @@ function freshText_(body) {
   }
   return out.join('\n');
 }
+/**
+ * ΕΚΔΟΣΗ 7: καθαρίζει το κείμενο του email πριν διαβαστούν τα πεδία.
+ * Βγάζει τους συνδέσμους που προσθέτει το Gmail (π.χ. χάρτες στη διεύθυνση) και, όταν όλο το κείμενο
+ * έρθει σε μία γραμμή, ξαναβάζει αλλαγή γραμμής πριν από κάθε πεδίο. Οι παραθεμένες γραμμές («>») μένουν ως έχουν.
+ */
+const BODY_LABELS_ = ['Όνομα και αριθμός:', 'Έτος:', 'Ημερομηνία γέννησης:', 'Οδός και αριθμός:', 'Πόλη:', 'Τ.Κ.:', 'Conclave:', 'Κωδικός:', 'Ήμουν Σεβάσμιος', 'Διετέλεσα', 'Όνομα:'];
+function cleanBody_(raw) {
+  const re = new RegExp('\\s*(' + BODY_LABELS_.map(x => x.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|') + ')', 'g');
+  return String(raw || '').split(/\r?\n/).map(l => {
+    if (/^\s*>/.test(l)) return l;
+    l = l.replace(/\[([^\]]*)\]\(https?:[^)]*\)/g, '$1').replace(/<https?:[^>]*>/g, '').replace(/ /g, ' ');
+    return l.replace(re, (m, lab, off) => (off === 0 ? '' : '\n') + lab);
+  }).join('\n');
+}
+/** Από 08/12/2026, ένα νέο email με στοιχεία αντικαθιστά τα παλιά στοιχεία της γραμμής (μία φορά ανά μήνυμα). */
+const OVERWRITE_FROM = new Date(2026, 11, 8);
+function seenMail_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('_Email');
+  if (!sh) { sh = ss.insertSheet('_Email'); try { sh.hideSheet(); } catch (e) {} sh.getRange(1, 1, 1, 2).setValues([['Μήνυμα', 'Καταχώριση']]); }
+  const ids = {}, add = [];
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(v => { if (v[0]) ids[v[0]] = 1; });
+  return { has: id => !!ids[id], add: id => { if (id && !ids[id]) { ids[id] = 1; add.push([id, new Date()]); } },
+    save: () => { if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 2).setValues(add); } };
+}
 function classify_(text) {
   // Οι γραμμές των δύο πεδίων δεν μετράνε (π.χ. «Lodge No 12» δεν σημαίνει «όχι»).
   const labels = Object.keys(FIELDS).map(k => norm_(FIELDS[k].key));
@@ -1035,7 +1060,7 @@ function fields_(text) {
 function label_(name) { return GmailApp.getUserLabelByName(name) || GmailApp.createLabel(name); }
 
 /**
- * Ο αυτόματος έλεγχος (κάθε 2 ώρες) κοιτά μόνο τα νήματα με κίνηση τις τελευταίες 3 ημέρες, ώστε να μένει πολύ κάτω
+ * Ο αυτόματος έλεγχος (κάθε 30 λεπτά) κοιτά μόνο τα νήματα με κίνηση τις τελευταίες 3 ημέρες, ώστε να μένει πολύ κάτω
  * από το ημερήσιο όριο ανάγνωσης του Gmail. Το ③ από το μενού (χωρίς e) κάνει πλήρη έλεγχο όλων των νημάτων.
  * Η καρτέλα «Δημόσια» ενημερώνεται πάντα στο τέλος, ακόμη κι αν το Gmail βγάλει σφάλμα.
  */
@@ -1067,9 +1092,21 @@ function checkReplies_(sh, col, list, full) {
   const byId = {}; list.forEach(r => byId[String(r.id).trim()] = r);
   const accepted = label_(CONFIG.LABEL_ACCEPTED), check = label_(CONFIG.LABEL_CHECK);
   let changed = 0;
-  const record = (r, answer, when, thread, text) => {
+  const seen = seenMail_();
+  const record = (r, answer, when, thread, text, msgId) => {
     const f = Object.assign(fields_(text), personal_(text));
-    Object.keys(f).forEach(k => { if (col[k] != null && !String(r[k] || '').trim()) { set_(sh, col, r, k, f[k]); changed++; } });
+    if (f.postcode && !okPostcode_(f.postcode)) delete f.postcode;
+    // Νέο μήνυμα (από 08/12/2026, που δεν έχει ξαναδιαβαστεί): τα στοιχεία του αντικαθιστούν τα παλιά. Αλλιώς γεμίζουν μόνο τα κενά.
+    const fresh = !!msgId && !seen.has(msgId) && when >= OVERWRITE_FROM;
+    const wrote = [];
+    Object.keys(f).forEach(k => {
+      if (col[k] == null || !f[k]) return;
+      const cur = fmtCell_(r[k]);
+      if (!cur || (fresh && cur !== f[k])) { set_(sh, col, r, k, f[k]); wrote.push(k); changed++; }
+    });
+    if (wrote.length) set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Στοιχεία από email ' +
+      Utilities.formatDate(when, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ' (' + wrote.map(k => MISSING_SHORT[k] || k).join(', ') + ')'].filter(Boolean).join(' · '));
+    seen.add(msgId);
     if (r.status === S.ACC || r.status === answer) return;   // μια καταγεγραμμένη αποδοχή δεν αλλάζει
     set_(sh, col, r, 'status', answer);
     set_(sh, col, r, 'reply_at', when);
@@ -1103,16 +1140,16 @@ function checkReplies_(sh, col, list, full) {
       }
       if (norm_(m.getFrom()).indexOf(mine) >= 0 && norm_(m.getPlainBody()).indexOf(norm_(CONFIG.YES)) < 0) return;
       const id = (subj.match(/\[([a-z]+-\d+)\]/) || [])[1];
-      const body = freshText_(m.getPlainBody());
-      if (id && byId[id]) record(byId[id], classify_(m.getSubject() + '\n' + body), m.getDate(), th, body);
+      const body = freshText_(cleanBody_(m.getPlainBody()));
+      if (id && byId[id]) record(byId[id], classify_(m.getSubject() + '\n' + body), m.getDate(), th, body, m.getId());
     });
   });
   // Απαντήσεις μέσα στο νήμα της πρόσκλησης. Αυτόματος έλεγχος: μόνο νήματα με νέο μήνυμα από άλλον τις τελευταίες 3 ημέρες.
   const byThread = {}; list.forEach(r => { if (r.thread_id) byThread[String(r.thread_id).trim()] = r; });
   const scan = (r, th) => th.getMessages().slice(1).forEach(m => {
     if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
-    const body = freshText_(m.getPlainBody());
-    record(r, classify_(body), m.getDate(), th, body);
+    const body = freshText_(cleanBody_(m.getPlainBody()));
+    record(r, classify_(body), m.getDate(), th, body, m.getId());
   });
   if (full) {
     list.filter(r => r.thread_id).forEach(r => {
@@ -1125,6 +1162,7 @@ function checkReplies_(sh, col, list, full) {
       if (r) scan(r, th);
     });
   }
+  seen.save();
   try { SpreadsheetApp.getActive().toast(changed ? changed + ' νέες απαντήσεις καταγράφηκαν.' : 'Καμία νέα απάντηση.', 'Region Hellas', 8); } catch (e) {}
 }
 
@@ -1159,15 +1197,15 @@ function updatePublicSheet_(list) {
   return rows.length;
 }
 
-/** Αυτόματος έλεγχος απαντήσεων κάθε 2 ώρες: όποια απάντηση έρθει με email περνά μόνη της στο φύλλο. */
+/** Αυτόματος έλεγχος απαντήσεων κάθε 30 λεπτά: όποια απάντηση έρθει με email περνά μόνη της στο φύλλο. */
 function ensureHourlyCheck_() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkReplies').forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('checkReplies').timeBased().everyHours(2).create();
+  ScriptApp.newTrigger('checkReplies').timeBased().everyMinutes(30).create();
 }
 function startAutoCheck() {
   ensureHourlyCheck_();
   checkReplies();
-  SpreadsheetApp.getUi().alert('Αυτόματη καταχώριση', 'Οι απαντήσεις που έρχονται με email ελέγχονται πλέον κάθε 2 ώρες και τα στοιχεία τους (Στοά, Περιστύλιο, κατάσταση) περνούν αυτόματα στο φύλλο.', SpreadsheetApp.getUi().ButtonSet.OK);
+  SpreadsheetApp.getUi().alert('Αυτόματη καταχώριση', 'Οι απαντήσεις που έρχονται με email ελέγχονται πλέον κάθε 30 λεπτά και τα στοιχεία τους (Στοά, Περιστύλιο, ημ. γέννησης, διεύθυνση, κατάσταση) περνούν αυτόματα στο φύλλο.', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function removeHourlyCheck() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkReplies').forEach(t => ScriptApp.deleteTrigger(t));
