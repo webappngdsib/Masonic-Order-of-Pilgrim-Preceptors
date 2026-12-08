@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 12 · 08/12/2026 · Ημερομηνία γέννησης: καθαρίζονται κρυφοί χαρακτήρες και γίνονται δεκτές μορφές 11.06.1951, 11-6-1951, 11/6/51· η παύλα «-» μετρά ως κενό
+// ΕΚΔΟΣΗ 13 · 08/12/2026 · ΚΟΥΜΠΙ 11Α/11Β: υπενθύμιση σε όσους δεν απάντησαν (η πρόσκληση ξανά, με τη φόρμα για όλα τα στοιχεία)
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 12';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 13';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -103,6 +103,9 @@ function onOpen() {
     .addSeparator()
     .addItem('ΚΟΥΜΠΙ 10Α Μητρώο: κωδικός διαχείρισης (σελίδα site)', 'setAdminKey')
     .addItem('ΚΟΥΜΠΙ 10Β Μητρώο: ιδιωτικός κατάλογος μελών', 'showDirectoryLink')
+    .addSeparator()
+    .addItem('ΚΟΥΜΠΙ 11Α Υπενθύμιση σε όσους δεν απάντησαν: δοκιμαστικό σε εμένα', 'sendReminderTestToMe')
+    .addItem('ΚΟΥΜΠΙ 11Β Υπενθύμιση σε όσους δεν απάντησαν: αποστολή', 'sendReminders')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addSeparator()
@@ -352,6 +355,67 @@ function sendInvitations() {
   ui.alert('Ολοκληρώθηκε',
     'Στάλθηκαν ' + sent + ' προσκλήσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
     (left ? '\n\nΑπομένουν ' + left + '. Πατήστε ξανά «ΚΟΥΜΠΙ 2 Αποστολή προσκλήσεων» αύριο.' : '') +
+    '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 30 λεπτά).', ui.ButtonSet.OK);
+}
+
+/* ΚΟΥΜΠΙ 11 υπενθύμιση (ΕΚΔΟΣΗ 13): η ίδια προσωπική πρόσκληση με τη φόρμα αποδοχής (Στοά, Περιστύλιο,
+ * ημερομηνία γέννησης, διεύθυνση), σε όσους έχουν κατάσταση «Στάλθηκε» (δεν απάντησαν ακόμη). */
+const REMIND_NOTE = 'Υπενθύμιση';
+const REMIND_SUBJECT = 'Υπενθύμιση · ' + CONFIG.SUBJECT;
+/** Όλα τα νήματα Gmail ενός μέλους (πρόσκληση + υπενθυμίσεις), χωρισμένα με κόμμα στη στήλη «Thread». */
+function threads_(r) { return String(r.thread_id || '').split(/[,\s]+/).map(x => x.trim()).filter(Boolean); }
+function needRemind_(list) {
+  const today = REMIND_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
+  return list.filter(r => r.status === S.SENT && String(r.email || '').trim() && String(r.notes || '').indexOf(today) < 0);
+}
+function sendRemind_(to, r, pdf) {
+  const m = buildEmail_(r), name = String(r.name).trim();
+  const lead = 'Αγαπητέ Αδελφέ ' + name + ', σας υπενθυμίζουμε με αγάπη την παρακάτω πρόσκληση. Αν δεν έχετε απαντήσει ακόμη, πατήστε το πράσινο κουμπί: ' +
+    'στη φόρμα δηλώνετε την απάντησή σας και, αν αποδέχεστε, συμπληρώνετε μαζί και όλα τα στοιχεία (Στοά, Περιστύλιο, ημερομηνία γέννησης, διεύθυνση).';
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto 12px;padding:14px 18px;background:#fff8e1;border:2px solid #c9a34a;border-radius:8px;color:#292333;font-size:15px;line-height:1.55;">' +
+    '<strong>🔔 Υπενθύμιση</strong><br>' + esc_(lead) + '</div>' + m.html;
+  return GmailApp.createDraft(to, (r._test ? 'ΔΟΚΙΜΗ · ' : '') + REMIND_SUBJECT, '🔔 ΥΠΕΝΘΥΜΙΣΗ\n' + lead + '\n\n' + m.text,
+    { htmlBody: html, attachments: [pdf], name: CONFIG.SENDER_NAME }).send();
+}
+function sendReminderTestToMe() {
+  if (needWebApp_()) return;
+  const list = rows_().list, todo = needRemind_(list);
+  const r = Object.assign({}, todo[0] || list.find(x => x.email), { _test: true });
+  sendRemind_(me_(), r, letter_());
+  SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 11Α Δοκιμαστικό υπενθύμισης',
+    'Στάλθηκε στο ' + me_() + ' με τα στοιχεία του ' + r.name + '.\n\nΜέλη που δεν απάντησαν (κατάσταση «' + S.SENT + '») και θα λάβουν την υπενθύμιση με το ΚΟΥΜΠΙ 11Β: ' +
+    todo.length + '.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+function sendReminders() {
+  const ui = SpreadsheetApp.getUi();
+  if (needWebApp_()) return;
+  const { sh, col, list } = rows_();
+  const todo = needRemind_(list);
+  if (!todo.length) { ui.alert('Δεν υπάρχουν μέλη χωρίς απάντηση (ή έχουν ήδη λάβει υπενθύμιση σήμερα).'); return; }
+  const n = Math.min(todo.length, CONFIG.MAX_PER_RUN, Math.max(0, MailApp.getRemainingDailyQuota() - 2));
+  if (n === 0) { ui.alert('Το σημερινό όριο αποστολών του Gmail εξαντλήθηκε. Δοκιμάστε ξανά αύριο.'); return; }
+  const ok = ui.alert('ΚΟΥΜΠΙ 11Β Υπενθύμιση',
+    'Θα σταλεί τώρα υπενθύμιση σε ' + n + ' μέλη που δεν έχουν απαντήσει' + (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') + ':\n\n' +
+    todo.slice(0, n).map(r => '• ' + String(r.name).trim()).join('\n') + '\n\nΈχετε δει το δοκιμαστικό (ΚΟΥΜΠΙ 11Α); Συνέχεια;', ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  const pdf = letter_(), stamp = REMIND_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
+  let sent = 0, failed = 0;
+  for (const r of todo.slice(0, n)) {
+    try {
+      const msg = sendRemind_(String(r.email).trim(), r, pdf);
+      set_(sh, col, r, 'thread_id', threads_(r).concat(msg.getThread().getId()).filter((x, i, a) => a.indexOf(x) === i).join(','));
+      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), stamp].filter(Boolean).join(' · '));
+      sent++;
+    } catch (e) {
+      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), stamp + ' ΑΠΕΤΥΧΕ: ' + (e.message || e)].filter(Boolean).join(' · '));
+      failed++;
+    }
+    SpreadsheetApp.flush();
+    Utilities.sleep(CONFIG.PAUSE_MS);
+  }
+  ensureHourlyCheck_();
+  ui.alert('ΚΟΥΜΠΙ 11Β Ολοκληρώθηκε', 'Στάλθηκαν ' + sent + ' υπενθυμίσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
+    (todo.length - sent - failed > 0 ? '\n\nΑπομένουν ' + (todo.length - sent - failed) + '. Πατήστε ξανά ΚΟΥΜΠΙ 11Β αύριο.' : '') +
     '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 30 λεπτά).', ui.ButtonSet.OK);
 }
 
@@ -1254,17 +1318,17 @@ function checkReplies_(sh, col, list, full) {
     });
   });
   // Απαντήσεις μέσα στο νήμα της πρόσκλησης. Αυτόματος έλεγχος: μόνο νήματα με νέο μήνυμα από άλλον τις τελευταίες 3 ημέρες.
-  const byThread = {}; list.forEach(r => { if (r.thread_id) byThread[String(r.thread_id).trim()] = r; });
+  const byThread = {}; list.forEach(r => threads_(r).forEach(t => { byThread[t] = r; }));   // ΕΚΔΟΣΗ 13: πρόσκληση + υπενθυμίσεις
   const scan = (r, th) => { handled[th.getId()] = 1; th.getMessages().slice(1).forEach(m => {
     if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
     const body = freshText_(cleanBody_(m.getPlainBody()));
     record(r, classify_(body), m.getDate(), th, body, m.getId());
   }); };
   if (full) {
-    list.filter(r => r.thread_id).forEach(r => {
-      let th; try { th = GmailApp.getThreadById(String(r.thread_id)); } catch (e) { return; }
+    list.forEach(r => threads_(r).forEach(t => {
+      let th; try { th = GmailApp.getThreadById(t); } catch (e) { return; }
       if (th) scan(r, th);
-    });
+    }));
   } else {
     GmailApp.search('newer_than:' + days + 'd -from:me', 0, 100).forEach(th => {
       const r = byThread[th.getId()];
