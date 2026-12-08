@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 11 · 08/12/2026 · Μενού «Region Hellas» με απλά ονόματα: ΚΟΥΜΠΙ 1 … ΚΟΥΜΠΙ 10Β (αντί για ①…⑩)
+// ΕΚΔΟΣΗ 12 · 08/12/2026 · Ημερομηνία γέννησης: καθαρίζονται κρυφοί χαρακτήρες και γίνονται δεκτές μορφές 11.06.1951, 11-6-1951, 11/6/51· η παύλα «-» μετρά ως κενό
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 11';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 12';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -44,13 +44,28 @@ const PERSONAL = {
   city:     { label: 'Πόλη', en: 'City', col: 'Πόλη' },
   postcode: { label: 'Τ.Κ.', en: 'Post code', col: 'Τ.Κ.' }
 };
-function okDob_(v) {
-  const m = String(v || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (!m) return false;
-  const d = new Date(+m[3], +m[2] - 1, +m[1]), y = new Date().getFullYear();
-  return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 && +m[3] >= 1920 && +m[3] <= y - 18;
+/** ΕΚΔΟΣΗ 12: αφαιρεί κρυφούς χαρακτήρες (από αντιγραφή-επικόλληση) και κενά στις άκρες. */
+function tidy_(v) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u00a0\u00ad\u200b-\u200f\u2028-\u202f\u205f-\u2064\ufeff]/g, ' ').replace(/\s+/g, ' ').trim(); }
+/** Κενό ή μόνο παύλες/τελείες (π.χ. «-», «--», «…») = δεν έχει συμπληρωθεί. */
+function blank_(v) { return !/[0-9A-Za-z\u0370-\u03ff\u1f00-\u1fff]/.test(tidy_(v)); }
+/** ΕΚΔΟΣΗ 12: ημερομηνία γέννησης σε μορφή ΗΗ/ΜΜ/ΕΕΕΕ, ή '' αν δεν είναι έγκυρη.
+ *  Δέχεται Date του φύλλου και κείμενο 11/06/1951, 11.06.1951, 11-6-1951, 11 / 6 / 51. */
+function normDob_(v) {
+  let d, mo, y;
+  if (v instanceof Date && !isNaN(v)) {
+    [d, mo, y] = Utilities.formatDate(v, Session.getScriptTimeZone(), 'dd/MM/yyyy').split('/').map(Number);
+  } else {
+    const m = tidy_(v).match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4}|\d{2})\.?$/);
+    if (!m) return '';
+    d = +m[1]; mo = +m[2]; y = +m[3];
+    if (m[3].length === 2) y += (y > (new Date().getFullYear() - 18) % 100 ? 1900 : 2000);
+  }
+  const t = new Date(y, mo - 1, d), now = new Date().getFullYear();
+  if (t.getDate() !== d || t.getMonth() !== mo - 1 || y < 1920 || y > now - 18) return '';
+  return ('0' + d).slice(-2) + '/' + ('0' + mo).slice(-2) + '/' + y;
 }
-function okPostcode_(v) { return /^[0-9A-Za-z][0-9A-Za-z \-]{2,9}$/.test(String(v || '').trim()); }
+function okDob_(v) { return !!normDob_(v); }
+function okPostcode_(v) { return /^[0-9A-Za-z][0-9A-Za-z \-]{2,9}$/.test(tidy_(v)); }
 
 const S = {
   READY: 'Έτοιμο για αποστολή', SENT: 'Στάλθηκε', ACC: 'Αποδέχτηκε', DEC: 'Αρνήθηκε',
@@ -608,12 +623,12 @@ const MISSING_LABEL = {
 const MISSING_SHORT = { lodge: 'Στοά', chapter: 'Περιστύλιο', dob: 'Ημ. γέννησης', street: 'Οδός', city: 'Πόλη', postcode: 'Τ.Κ.' };
 /** Ποια από τα απαιτούμενα πεδία λείπουν ή δεν είναι σωστά σε μια γραμμή. */
 function missing_(r) {
-  const s = k => String(r[k] == null ? '' : r[k]).trim();
+  const s = k => tidy_(r[k]);
   const out = [];
-  ['lodge', 'chapter'].forEach(k => { if (!s(k) || !/\d{4}/.test(s(k))) out.push(k); });
-  if (!(r.dob instanceof Date) && !okDob_(s('dob'))) out.push('dob');
-  if (!s('street')) out.push('street');
-  if (!s('city')) out.push('city');
+  ['lodge', 'chapter'].forEach(k => { if (blank_(r[k]) || !/\d{4}/.test(s(k))) out.push(k); });
+  if (!okDob_(r.dob)) out.push('dob');
+  if (blank_(r.street)) out.push('street');
+  if (blank_(r.city)) out.push('city');
   if (!okPostcode_(s('postcode'))) out.push('postcode');
   return out;
 }
@@ -628,15 +643,21 @@ function refreshMissing_(sh, col, list) {
   const last = sh.getLastRow();
   if (last < 2) return 0;
   const vals = []; for (let i = 2; i <= last; i++) vals.push(['']);
-  let n = 0;
+  let n = 0, fixed = 0;
   list.forEach(r => {
     if (r.status !== S.ACC) return;
+    // ΕΚΔΟΣΗ 12: ημερομηνία γραμμένη ως κείμενο σε άλλη μορφή (ή με κρυφούς χαρακτήρες) → γράφεται καθαρά ΗΗ/ΜΜ/ΕΕΕΕ.
+    if (col.dob != null && !(r.dob instanceof Date) && String(r.dob || '') !== '') {
+      const nd = normDob_(r.dob);
+      if (nd && nd !== String(r.dob)) { sh.getRange(r._row, col.dob + 1).setNumberFormat('@').setValue(nd); r.dob = nd; fixed++; }
+    }
     const m = missing_(r);
     if (m.length) n++;
     vals[r._row - 2] = [m.length ? m.map(k => MISSING_SHORT[k]).join(', ') : '✓ Πλήρη'];
     r.missing = vals[r._row - 2][0];
   });
   sh.getRange(2, col.missing + 1, vals.length, 1).setValues(vals);
+  list.fixedDob = fixed;
   return n;
 }
 function needMissing_(list, all) {
@@ -691,7 +712,8 @@ function updateMissingColumn() {
   const acc = list.filter(r => r.status === S.ACC);
   const by = MISSING_KEYS.map(k => MISSING_SHORT[k] + ': ' + acc.filter(r => missing_(r).indexOf(k) >= 0).length).join('\n');
   SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 9 Λείπουν στοιχεία', 'Ενημερώθηκε η στήλη «' + MISSING_COL + '».\n\nΑποδέχτηκαν: ' + acc.length +
-    '\nΜε πλήρη στοιχεία: ' + (acc.length - n) + '\nΜε κενά: ' + n + '\n\nΑνά πεδίο:\n' + by, SpreadsheetApp.getUi().ButtonSet.OK);
+    '\nΜε πλήρη στοιχεία: ' + (acc.length - n) + '\nΜε κενά: ' + n +
+    (list.fixedDob ? '\nΔιορθώθηκε η μορφή ημερομηνίας γέννησης σε ' + list.fixedDob + ' γραμμές (ΗΗ/ΜΜ/ΕΕΕΕ).' : '') + '\n\nΑνά πεδίο:\n' + by, SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function sendMissingTestToMe() {
   if (needWebApp_()) return;
@@ -807,7 +829,7 @@ function saveMissing_(d, clean, okYear) {
       if (!a[0] || !okYear(a[1])) bad.push(k); else v[k] = a.join(' · ');
     } else {
       const x = clean(d[k]);
-      if (!x || (k === 'dob' && !okDob_(x)) || (k === 'postcode' && !okPostcode_(x))) bad.push(k); else v[k] = x;
+      if (!x || (k === 'dob' && !okDob_(x)) || (k === 'postcode' && !okPostcode_(x))) bad.push(k); else v[k] = k === 'dob' ? normDob_(x) : x;
     }
   });
   if (bad.length) return { ok: false, error: 'missing', fields: bad };
@@ -956,7 +978,7 @@ function saveMember_(m) {
     if ('phone' in v && v.phone) v.phone = phoneFmt_(v.phone);
     if ('conclave' in v) { if (!CONCLAVES[conclaveKey_(v.conclave)]) return { ok: false, error: 'conclave' }; v.conclave = conclaveLabel_(conclaveKey_(v.conclave)); }
     if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return { ok: false, error: 'email' };
-    if (v.dob && !okDob_(v.dob)) return { ok: false, error: 'dob' };
+    if (v.dob) { const nd = normDob_(v.dob); if (!nd) return { ok: false, error: 'dob' }; v.dob = nd; }
     if ('status' in v && statusList_().indexOf(v.status) < 0) return { ok: false, error: 'status' };
     const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
     let r, created = false;
@@ -1365,6 +1387,7 @@ function doPost(e) {
     Object.keys(PERSONAL).forEach(k => { const v = clean(d[k]); if (v) p[k] = v; });
     if (!okDob_(p.dob) || !p.street || !p.city || !okPostcode_(p.postcode))
       return json_({ ok: false, error: 'missing' });
+    p.dob = normDob_(p.dob);
 
     const { sh, col, list } = rows_();
     ensureFieldCols_(sh, col);
@@ -1431,7 +1454,7 @@ function personal_(text) {
     const k = Object.keys(PERSONAL).find(x => norm_(PERSONAL[x].label) === norm_(m[1]).trim());
     if (k && !out[k]) out[k] = m[2].replace(/_+/g, '').trim().slice(0, 120);
   });
-  if (out.dob && !okDob_(out.dob)) delete out.dob;
+  if (out.dob) { const nd = normDob_(out.dob); if (nd) out.dob = nd; else delete out.dob; }
   return out;
 }
 function testIds_() {
