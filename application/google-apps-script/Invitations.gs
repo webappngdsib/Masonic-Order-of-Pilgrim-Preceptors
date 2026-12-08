@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 14 · 08/12/2026 · Έλεγχος στοιχείων: Στοά και Περιστύλιο μετρούν πλήρη όταν έχουν όνομα (το έτος δεν είναι πλέον υποχρεωτικό)
+// ΕΚΔΟΣΗ 15 · 08/12/2026 · Στήλη «Τελευταίο email για στοιχεία»: πότε στάλθηκε τελευταία φορά email ζήτησης στοιχείων σε κάθε μέλος
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 14';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 15';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -133,6 +133,7 @@ function rows_() {
   Object.keys(PERSONAL).forEach(k => { const i = head.indexOf(PERSONAL[k].col); if (i >= 0) col[k] = i; });
   { const i = head.indexOf(MISSING_COL); if (i >= 0) col.missing = i; }
   { const i = head.indexOf(CHECK_COL); if (i >= 0) col.checkLink = i; }
+  { const i = head.indexOf(LASTMAIL_COL); if (i >= 0) col.lastMail = i; }
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -486,6 +487,7 @@ function sendDetailsRequests() {
   for (const r of todo.slice(0, n)) {
     try { sendDetails_(String(r.email).trim(), r); sent++;
       set_(sh, col, r, 'notes', [String(r.notes || '').trim(), stamp].filter(Boolean).join(' · '));
+      setLastMail_(sh, col, r, stamp.slice(DETAILS_NOTE.length + 1));
     } catch (e) {
       set_(sh, col, r, 'notes', [String(r.notes || '').trim(), DETAILS_NOTE + ': σφάλμα ' + (e.message || e)].filter(Boolean).join(' · '));
       failed++;
@@ -676,6 +678,37 @@ function waContacts(ids, key) {
  * ΜΟΝΟ αυτά τα πεδία. Η απάντηση (φόρμα ή απάντηση στο email) γράφεται αυτόματα στη γραμμή του μέλους. */
 const MISSING_COL = 'Λείπουν στοιχεία';
 const MISSING_NOTE = 'Συμπλήρωση στοιχείων';
+/* ΕΚΔΟΣΗ 15: στήλη με την ΤΕΛΕΥΤΑΙΑ φορά που στάλθηκε email για στοιχεία (ΚΟΥΜΠΙ 7Β «Ζήτηση στοιχείων» ή ΚΟΥΜΠΙ 9Γ/9Δ «Συμπλήρωση στοιχείων»). */
+const LASTMAIL_COL = 'Τελευταίο email για στοιχεία';
+const LASTMAIL_RE = /(?:Ζήτηση στοιχείων|Συμπλήρωση στοιχείων) (\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/g;
+/** «ηη/μμ/εεεε ωω:λλ» → αριθμός για σύγκριση (0 αν δεν είναι ημερομηνία). */
+function stampKey_(v) {
+  if (v instanceof Date) return +Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyyMMddHHmm');
+  const m = String(v || '').match(/(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
+  return m ? +(m[3] + m[2] + m[1] + (m[4] || '00') + (m[5] || '00')) : 0;
+}
+/** Η τελευταία αποστολή email για στοιχεία, όπως φαίνεται στις Σημειώσεις. */
+function lastMailFromNotes_(notes) {
+  let best = '', key = 0, m;
+  LASTMAIL_RE.lastIndex = 0;
+  while ((m = LASTMAIL_RE.exec(String(notes || '')))) {
+    const v = m[1] + '/' + m[2] + '/' + m[3] + (m[4] ? ' ' + m[4] + ':' + m[5] : ''), k = stampKey_(v);
+    if (k > key) { key = k; best = v; }
+  }
+  return best;
+}
+function ensureLastMailCol_(sh, col) {
+  if (col.lastMail != null) return;
+  const c = sh.getLastColumn() + 1;
+  sh.getRange(1, c).setValue(LASTMAIL_COL).setFontWeight('bold').setFontColor('#e65100');
+  sh.getRange(1, c, Math.max(sh.getMaxRows(), 2), 1).setNumberFormat('@');
+  col.lastMail = c - 1;
+}
+/** Γράφει την ημερομηνία αποστολής (κρατά πάντα την πιο πρόσφατη). */
+function setLastMail_(sh, col, r, stamp) {
+  ensureLastMailCol_(sh, col);
+  if (stampKey_(stamp) >= stampKey_(r.lastMail)) set_(sh, col, r, 'lastMail', stamp);
+}
 const MISSING_SUBJECT = 'Pilgrim Preceptors – Συμπλήρωση στοιχείων δήλωσης αποδοχής';
 const MISSING_KEYS = ['lodge', 'chapter', 'dob', 'street', 'city', 'postcode'];
 const MISSING_LABEL = {
@@ -723,6 +756,16 @@ function refreshMissing_(sh, col, list) {
   });
   sh.getRange(2, col.missing + 1, vals.length, 1).setValues(vals);
   list.fixedDob = fixed;
+  // ΕΚΔΟΣΗ 15: συμπλήρωση της στήλης «Τελευταίο email για στοιχεία» από τις Σημειώσεις (κρατά την πιο πρόσφατη ημερομηνία).
+  ensureLastMailCol_(sh, col);
+  const lm = []; for (let i = 2; i <= last; i++) lm.push(['']);
+  list.forEach(r => {
+    const fromNotes = lastMailFromNotes_(r.notes), cur = r.lastMail instanceof Date ?
+      Utilities.formatDate(r.lastMail, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') : String(r.lastMail || '').trim();
+    r.lastMail = stampKey_(fromNotes) > stampKey_(cur) ? fromNotes : cur;
+    lm[r._row - 2] = [r.lastMail];
+  });
+  sh.getRange(2, col.lastMail + 1, lm.length, 1).setValues(lm);
   return n;
 }
 function needMissing_(list, all) {
@@ -827,6 +870,7 @@ function sendMissingTo_(onlyRows) {
   for (const r of todo.slice(0, n)) {
     try { sendMissing_(String(r.email).trim(), r, missing_(r)); sent++;
       set_(sh, col, r, 'notes', [String(r.notes || '').trim(), stamp].filter(Boolean).join(' · '));
+      setLastMail_(sh, col, r, stamp.slice(MISSING_NOTE.length + 1));
     } catch (e) {
       set_(sh, col, r, 'notes', [String(r.notes || '').trim(), MISSING_NOTE + ': σφάλμα ' + (e.message || e)].filter(Boolean).join(' · '));
       failed++;
