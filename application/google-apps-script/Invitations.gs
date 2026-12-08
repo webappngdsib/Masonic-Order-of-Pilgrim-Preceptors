@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 16 · 08/12/2026 · ΚΟΥΜΠΙ 12Α / 12Β: με ένα πάτημα φεύγει email-λίστα (ονοματεπώνυμο, email, κινητό) στον i.benetatos@gmail.com με όσους δεν απάντησαν / όσους αρνήθηκαν
+// ΕΚΔΟΣΗ 17 · 08/12/2026 · ΚΟΥΜΠΙ 13Α / 13Β: email ΕΠΙΒΕΒΑΙΩΣΗΣ σε όσους έχουν πλήρη στοιχεία (για την αγγλική αίτηση) · φεύγει μία μόνο φορά ανά μέλος
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 16';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 17';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -110,6 +110,9 @@ function onOpen() {
     .addItem('ΚΟΥΜΠΙ 12Α Λίστα «ΔΕΝ ΕΧΟΥΝ ΑΠΑΝΤΗΣΕΙ» → email σε ' + REPORT_TO, 'sendNoReplyReport')
     .addItem('ΚΟΥΜΠΙ 12Β Λίστα «ΑΡΝΗΘΗΚΑΝ» → email σε ' + REPORT_TO, 'sendDeclinedReport')
     .addSeparator()
+    .addItem('ΚΟΥΜΠΙ 13Α Επιβεβαίωση πλήρων στοιχείων: δοκιμαστικό σε εμένα', 'sendFullConfTestToMe')
+    .addItem('ΚΟΥΜΠΙ 13Β Επιβεβαίωση πλήρων στοιχείων: αποστολή (μία φορά ανά μέλος)', 'sendFullConfirmations')
+    .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addSeparator()
     .addItem('Κώδικας: ' + VERSION, 'showVersion')
@@ -137,6 +140,7 @@ function rows_() {
   { const i = head.indexOf(MISSING_COL); if (i >= 0) col.missing = i; }
   { const i = head.indexOf(CHECK_COL); if (i >= 0) col.checkLink = i; }
   { const i = head.indexOf(LASTMAIL_COL); if (i >= 0) col.lastMail = i; }
+  { const i = head.indexOf(FULLCONF_COL); if (i >= 0) col.fullConf = i; }
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -468,6 +472,112 @@ function sendDeclinedReport() {
   // Σημείωση δίπλα στο όνομα όταν οι Σημειώσεις αναφέρουν ότι δεν είναι ακόμη Α’ Άρχων / μελλοντικό μέλος.
   sendReport_('ΚΟΥΜΠΙ 12Β', S.DEC, 'ΟΣΟΙ ΑΡΝΗΘΗΚΑΝ ΓΙΑ PILGRIM', '#c62828', 'Αδελφοί που αρνήθηκαν την πρόσκληση',
     r => /Άρχων|ΑΡΧΩΝ|ΜΕΛΛΟΝΤΙΚΟ/i.test(String(r.notes || '')) ? 'Δεν ήταν Α΄ Άρχων — μελλοντικό μέλος' : '');
+}
+
+/* ΚΟΥΜΠΙ 13 (ΕΚΔΟΣΗ 17): επιβεβαίωση προς όσους αποδέχτηκαν και έχουν ΠΛΗΡΗ στοιχεία, ότι τα λάβαμε όλα
+ * και θα συμπληρωθεί η αγγλική αίτηση. Φεύγει ΜΙΑ φορά: η ημερομηνία γράφεται στη στήλη «Επιβεβαίωση στοιχείων»
+ * (και στις Σημειώσεις) και όποιος την έχει δεν ξαναλαμβάνει. Θέμα: «ΟΝΟΜΑΤΕΠΩΝΥΜΟ · Pilgrim Preceptors – ΕΠΙΒΕΒΑΙΩΣΗ – confirmation». */
+const FULLCONF_COL = 'Επιβεβαίωση στοιχείων';
+const FULLCONF_NOTE = 'Επιβεβαίωση στοιχείων';
+const FULLCONF_SUBJECT = 'Pilgrim Preceptors – ΕΠΙΒΕΒΑΙΩΣΗ – confirmation';
+const FULLCONF_IMG = CONFIG.SITE + 'assets/emblem/pilgrim-preceptors-confirmation.png';
+function fullConfDone_(r) {
+  return !!String(r.fullConf || '').trim() || String(r.notes || '').indexOf(FULLCONF_NOTE) >= 0;
+}
+function needFullConf_(list) {
+  return list.filter(r => r.status === S.ACC && String(r.email || '').trim() && !missing_(r).length && !fullConfDone_(r));
+}
+function ensureFullConfCol_(sh, col) {
+  if (col.fullConf != null) return;
+  const c = sh.getLastColumn() + 1;
+  sh.getRange(1, c).setValue(FULLCONF_COL).setFontWeight('bold').setFontColor('#1b5e20');
+  sh.getRange(1, c, Math.max(sh.getMaxRows(), 2), 1).setNumberFormat('@');
+  col.fullConf = c - 1;
+}
+function buildFullConf_(r) {
+  const name = String(r.name).trim(), conclave = conclaveLabel_(r.conclave);
+  const dob = normDob_(r.dob) || tidy_(r.dob);
+  const addr = [tidy_(r.street), tidy_(r.city), tidy_(r.postcode)].filter(Boolean).join(', ');
+  const items = [
+    ['Στοά (Σεβάσμιος)', 'Lodge (Worshipful Master)', tidy_(r.lodge)],
+    ['Περιστύλιο (Πρώτος Άρχων)', 'Royal Arch Chapter (First Principal)', tidy_(r.chapter)],
+    ['Ημερομηνία γέννησης', 'Date of birth', dob],
+    ['Διεύθυνση', 'Address', addr]
+  ];
+  const rows = items.map(x => '<tr><td style="padding:9px 12px;border-bottom:1px solid #eee8f0;font-size:13px;color:#5e5265;width:42%;">' + esc_(x[0]) +
+    '<br><span style="font-size:11px;color:#8a7f90;">' + esc_(x[1]) + '</span></td>' +
+    '<td style="padding:9px 12px;border-bottom:1px solid #eee8f0;font-size:15px;font-weight:bold;color:#292333;">' + esc_(x[2]) + '</td></tr>').join('');
+  const html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f0f5;font-family:Arial,Helvetica,sans-serif;color:#292333;"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #e6dfeb;border-radius:8px;overflow:hidden;">' +
+    '<tr><td bgcolor="#470a6f" style="background:#470a6f;padding:22px;text-align:center;border-bottom:5px solid #c9a34a;">' +
+    '<img src="' + FULLCONF_IMG + '" width="180" alt="Pilgrim Preceptors" style="display:block;margin:0 auto 10px;width:180px;max-width:100%;">' +
+    '<div style="font-family:Georgia,serif;font-size:24px;font-weight:bold;color:#fff;">REGION HELLAS</div>' +
+    '<div style="font-size:15px;font-weight:bold;letter-spacing:2px;color:#f2c94c;margin-top:6px;">ΕΠΙΒΕΒΑΙΩΣΗ · CONFIRMATION</div></td></tr>' +
+    '<tr><td style="padding:24px 28px;">' +
+    '<p style="font-size:16px;margin:0 0 12px;">Αγαπητέ Αδελφέ <strong>' + esc_(name) + '</strong>,</p>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 14px;"><tr><td bgcolor="#e8f5e9" style="background:#e8f5e9;border:2px solid #1b7f3b;border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.55;color:#1b5e20;">' +
+    '<strong>✔ Λάβαμε όλα τα στοιχεία σας.</strong><br>Με αυτά θα συμπληρωθεί η <strong>αγγλική αίτηση</strong> ως Ιδρυτικού Μέλους του <strong>' + esc_(conclave) + '</strong>. Δεν χρειάζεται να στείλετε κάτι άλλο.</td></tr></table>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e6dfeb;border-radius:8px;margin:0 0 14px;">' + rows + '</table>' +
+    '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:0 0 14px;">Αν κάποιο στοιχείο δεν είναι σωστό, απαντήστε σε αυτό το email με τη διόρθωση.</p>' +
+    '<p style="font-size:13px;color:#5e5265;line-height:1.55;margin:0 0 16px;font-style:italic;">Dear Brother, we have received all your details. They will be used to complete your English application as a Founding Member. ' +
+    'If anything above is incorrect, please reply to this email.</p>' +
+    '<p style="font-size:14px;margin:0;">Με αδελφικούς χαιρετισμούς,<br><strong>' + esc_(CONFIG.SIGNATURE_NAME) + '</strong><br><span style="color:#5e5265;font-size:13px;">' + esc_(CONFIG.SIGNATURE_ROLE) + '</span></p>' +
+    '</td></tr></table></td></tr></table>';
+  const text = 'Αγαπητέ Αδελφέ ' + name + ',\n\n✔ Λάβαμε όλα τα στοιχεία σας. Με αυτά θα συμπληρωθεί η αγγλική αίτηση ως Ιδρυτικού Μέλους του ' + conclave +
+    '. Δεν χρειάζεται να στείλετε κάτι άλλο.\n\n' + items.map(x => x[0] + ': ' + x[2]).join('\n') +
+    '\n\nΑν κάποιο στοιχείο δεν είναι σωστό, απαντήστε σε αυτό το email με τη διόρθωση.\n\n' +
+    'Dear Brother, we have received all your details. They will be used to complete your English application as a Founding Member.\n\n' +
+    'Με αδελφικούς χαιρετισμούς,\n' + CONFIG.SIGNATURE_NAME + '\n' + CONFIG.SIGNATURE_ROLE + '\n';
+  return { html, text };
+}
+function fullConfSubject_(r) { return String(r.name).trim() + ' · ' + FULLCONF_SUBJECT; }
+function sendFullConf_(to, r) {
+  const m = buildFullConf_(r);
+  GmailApp.sendEmail(to, (r._test ? 'ΔΟΚΙΜΗ · ' : '') + fullConfSubject_(r), m.text, { htmlBody: m.html, name: CONFIG.SENDER_NAME });
+}
+function sendFullConfTestToMe() {
+  const { sh, col, list } = rows_();
+  refreshMissing_(sh, col, list);
+  const todo = needFullConf_(list);
+  const base = todo[0] || list.find(x => x.status === S.ACC && !missing_(x).length);
+  if (!base) { SpreadsheetApp.getUi().alert('Δεν υπάρχει μέλος με πλήρη στοιχεία.'); return; }
+  const r = Object.assign({}, base, { _test: true });
+  sendFullConf_(me_(), r);
+  SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 13Α Δοκιμαστικό επιβεβαίωσης', 'Στάλθηκε στο ' + me_() + ' το email που θα λάβει ο ' + r.name + '.\n\n' +
+    'Μέλη με πλήρη στοιχεία που ΔΕΝ έχουν λάβει ακόμη επιβεβαίωση (θα τη λάβουν με το ΚΟΥΜΠΙ 13Β): ' + todo.length +
+    '.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+function sendFullConfirmations() {
+  const ui = SpreadsheetApp.getUi();
+  const { sh, col, list } = rows_();
+  refreshMissing_(sh, col, list);
+  const todo = needFullConf_(list);
+  if (!todo.length) { ui.alert('ΚΟΥΜΠΙ 13Β', 'Δεν υπάρχει νέο μέλος με πλήρη στοιχεία. Όσοι έχουν πλήρη στοιχεία έχουν ήδη λάβει επιβεβαίωση.', ui.ButtonSet.OK); return; }
+  const n = Math.min(todo.length, CONFIG.MAX_PER_RUN, Math.max(0, MailApp.getRemainingDailyQuota() - 2));
+  if (n === 0) { ui.alert('Το σημερινό όριο αποστολών του Gmail εξαντλήθηκε. Δοκιμάστε ξανά αύριο.'); return; }
+  const ok = ui.alert('ΚΟΥΜΠΙ 13Β Επιβεβαίωση πλήρων στοιχείων',
+    'Θα σταλεί επιβεβαίωση σε ' + n + ' μέλη με πλήρη στοιχεία' + (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') + ':\n\n' +
+    todo.slice(0, n).map(r => '• ' + String(r.name).trim()).join('\n') + '\n\nΚάθε μέλος τη λαμβάνει μία μόνο φορά. Συνέχεια;', ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  ensureFullConfCol_(sh, col);
+  const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
+  let sent = 0, failed = 0;
+  for (const r of todo.slice(0, n)) {
+    try {
+      sendFullConf_(String(r.email).trim(), r);
+      set_(sh, col, r, 'fullConf', stamp);
+      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), FULLCONF_NOTE + ' ' + stamp].filter(Boolean).join(' · '));
+      sent++;
+    } catch (e) {
+      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Επιβεβαίωση ΑΠΕΤΥΧΕ ' + stamp + ': ' + (e.message || e)].filter(Boolean).join(' · '));
+      failed++;
+    }
+    SpreadsheetApp.flush();
+    Utilities.sleep(CONFIG.PAUSE_MS);
+  }
+  ui.alert('ΚΟΥΜΠΙ 13Β Ολοκληρώθηκε', 'Στάλθηκαν ' + sent + ' επιβεβαιώσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
+    (todo.length - sent - failed > 0 ? '\n\nΑπομένουν ' + (todo.length - sent - failed) + '. Πατήστε ξανά ΚΟΥΜΠΙ 13Β αύριο.' : '') +
+    '\n\nΗ ημερομηνία γράφτηκε στη στήλη «' + FULLCONF_COL + '». Όποιος την έχει δεν ξαναλαμβάνει.', ui.ButtonSet.OK);
 }
 
 /* ΚΟΥΜΠΙ 7 ζήτηση στοιχείων Στοάς / Περιστυλίου από όσους αποδέχτηκαν χωρίς αυτά */
