@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 15 · 08/12/2026 · Στήλη «Τελευταίο email για στοιχεία»: πότε στάλθηκε τελευταία φορά email ζήτησης στοιχείων σε κάθε μέλος
+// ΕΚΔΟΣΗ 16 · 08/12/2026 · ΚΟΥΜΠΙ 12Α / 12Β: με ένα πάτημα φεύγει email-λίστα (ονοματεπώνυμο, email, κινητό) στον i.benetatos@gmail.com με όσους δεν απάντησαν / όσους αρνήθηκαν
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 15';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 16';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -106,6 +106,9 @@ function onOpen() {
     .addSeparator()
     .addItem('ΚΟΥΜΠΙ 11Α Υπενθύμιση σε όσους δεν απάντησαν: δοκιμαστικό σε εμένα', 'sendReminderTestToMe')
     .addItem('ΚΟΥΜΠΙ 11Β Υπενθύμιση σε όσους δεν απάντησαν: αποστολή', 'sendReminders')
+    .addSeparator()
+    .addItem('ΚΟΥΜΠΙ 12Α Λίστα «ΔΕΝ ΕΧΟΥΝ ΑΠΑΝΤΗΣΕΙ» → email σε ' + REPORT_TO, 'sendNoReplyReport')
+    .addItem('ΚΟΥΜΠΙ 12Β Λίστα «ΑΡΝΗΘΗΚΑΝ» → email σε ' + REPORT_TO, 'sendDeclinedReport')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addSeparator()
@@ -418,6 +421,53 @@ function sendReminders() {
   ui.alert('ΚΟΥΜΠΙ 11Β Ολοκληρώθηκε', 'Στάλθηκαν ' + sent + ' υπενθυμίσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
     (todo.length - sent - failed > 0 ? '\n\nΑπομένουν ' + (todo.length - sent - failed) + '. Πατήστε ξανά ΚΟΥΜΠΙ 11Β αύριο.' : '') +
     '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 30 λεπτά).', ui.ButtonSet.OK);
+}
+
+/* ΚΟΥΜΠΙ 12 (ΕΚΔΟΣΗ 16): εσωτερική λίστα προς τη Γραμματεία, με ένα πάτημα, χωρίς ερώτηση επιβεβαίωσης.
+ * Πηγαίνει ΜΟΝΟ στο REPORT_TO (όχι στα μέλη). 12Α: κατάσταση «Στάλθηκε» (δεν απάντησαν) · 12Β: «Αρνήθηκε». */
+const REPORT_TO = 'i.benetatos@gmail.com';
+function reportHtml_(title, color, intro, list) {
+  const td = 'padding:10px 8px;', th = (t, f) => '<th style="' + td + 'font-size:' + (f || 18) + 'px;text-align:left;">' + t + '</th>';
+  const rows = list.map((r, i) => {
+    const phone = String(r.phone || '').trim(), mail = String(r.email || '').trim();
+    return '<tr style="background:' + (i % 2 ? '#f6f2f8' : '#ffffff') + '">' +
+      '<td style="' + td + 'font-size:18px;color:#777;">' + (i + 1) + '</td>' +
+      '<td style="' + td + 'font-size:20px;font-weight:bold;color:' + color + ';">' + esc_(String(r.name).trim()) +
+        '<div style="font-size:14px;font-weight:normal;color:#5e5265;">' + esc_(conclaveLabel_(r.conclave)) + '</div>' +
+        (r._note ? '<div style="font-size:15px;font-weight:bold;color:#e65100;">' + esc_(r._note) + '</div>' : '') + '</td>' +
+      '<td style="' + td + 'font-size:18px;"><a href="mailto:' + esc_(mail) + '" style="color:#1a4fa0;">' + esc_(mail) + '</a></td>' +
+      '<td style="' + td + 'font-size:20px;font-weight:bold;white-space:nowrap;"><a href="tel:' + esc_(phone.replace(/\s+/g, '')) + '" style="color:#1b5e20;text-decoration:none;">' + esc_(phone) + '</a></td></tr>';
+  }).join('');
+  return '<div style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;max-width:900px;">' +
+    '<h1 style="font-size:28px;color:' + color + ';margin:0 0 8px;">' + esc_(title) + '</h1>' +
+    '<p style="font-size:18px;margin:0 0 14px;">' + intro + ': <b>' + list.length + '</b></p>' +
+    '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;border:1px solid #e6dfeb;">' +
+    '<tr style="background:' + color + ';color:#fff;">' + th('#', 16) + th('Ονοματεπώνυμο') + th('Email') + th('Κινητό') + '</tr>' + rows + '</table>' +
+    '<p style="font-size:15px;margin:16px 0 0;">Με αδελφικούς χαιρετισμούς,<br>' + esc_(CONFIG.SENDER_NAME) + '</p></div>';
+}
+function reportText_(title, intro, list) {
+  return title + '\n\n' + intro + ': ' + list.length + '\n\n' + list.map((r, i) => (i + 1) + '. ' + String(r.name).trim() + ' (' + conclaveLabel_(r.conclave) + ')\n' +
+    '   Email: ' + String(r.email || '').trim() + '\n   Κινητό: ' + String(r.phone || '').trim() + (r._note ? '\n   Σημείωση: ' + r._note : '')).join('\n\n') +
+    '\n\nΜε αδελφικούς χαιρετισμούς,\n' + CONFIG.SENDER_NAME;
+}
+function sendReport_(button, status, title, color, intro, noteOf) {
+  const ui = SpreadsheetApp.getUi();
+  const list = rows_().list.filter(r => r.status === status)
+    .sort((a, b) => String(a.name).trim().localeCompare(String(b.name).trim(), 'el'))
+    .map(r => Object.assign({}, r, { _note: noteOf ? noteOf(r) : '' }));
+  if (!list.length) { ui.alert(button, 'Δεν υπάρχει κανείς με κατάσταση «' + status + '». Δεν στάλθηκε email.', ui.ButtonSet.OK); return; }
+  GmailApp.sendEmail(REPORT_TO, title, reportText_(title, intro, list),
+    { htmlBody: reportHtml_(title, color, intro, list), name: CONFIG.SENDER_NAME });
+  ui.alert(button, 'Στάλθηκε στο ' + REPORT_TO + ' με θέμα «' + title + '».\nΆτομα στη λίστα: ' + list.length + '.', ui.ButtonSet.OK);
+}
+function sendNoReplyReport() {
+  sendReport_('ΚΟΥΜΠΙ 12Α', S.SENT, 'ΔΕΝ ΕΧΟΥΝ ΑΠΑΝΤΗΣΕΙ ΓΙΑ ΤΟ PILGRIM', '#470a6f',
+    'Αδελφοί που έλαβαν την πρόσκληση αλλά δεν έχουν απαντήσει ακόμη');
+}
+function sendDeclinedReport() {
+  // Σημείωση δίπλα στο όνομα όταν οι Σημειώσεις αναφέρουν ότι δεν είναι ακόμη Α’ Άρχων / μελλοντικό μέλος.
+  sendReport_('ΚΟΥΜΠΙ 12Β', S.DEC, 'ΟΣΟΙ ΑΡΝΗΘΗΚΑΝ ΓΙΑ PILGRIM', '#c62828', 'Αδελφοί που αρνήθηκαν την πρόσκληση',
+    r => /Άρχων|ΑΡΧΩΝ|ΜΕΛΛΟΝΤΙΚΟ/i.test(String(r.notes || '')) ? 'Δεν ήταν Α΄ Άρχων — μελλοντικό μέλος' : '');
 }
 
 /* ΚΟΥΜΠΙ 7 ζήτηση στοιχείων Στοάς / Περιστυλίου από όσους αποδέχτηκαν χωρίς αυτά */
