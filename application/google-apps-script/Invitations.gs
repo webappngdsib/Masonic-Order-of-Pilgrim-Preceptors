@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 21 · 08/12/2026 · Διόρθωση ένδειξης έκδοσης στο μενού · ΕΚΔΟΣΗ 20: Νέα στήλη «WhatsApp στοιχεία»: σε όσους λείπουν στοιχεία, σύνδεσμος WhatsApp με έτοιμο προσωπικό κείμενο (ΚΟΥΜΠΙ 9Α)
+// ΕΚΔΟΣΗ 22 · 09/12/2026 · Site «Ιδρυτικά μέλη»: από την καρτέλα του μέλους που του λείπουν στοιχεία φεύγει το ειδικό email (ή WhatsApp) με ένα πάτημα
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 21';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 22';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -1222,7 +1222,39 @@ function admin_(d) {
     return { ok: true, members: rows_().list.map(r => Object.assign(memberOut_(r), { home_lodge: home(r) })), conclaves: conclaveList_(), statuses: statusList_() };
   }
   if (d.op === 'save') return saveMember_(d.member || {});
+  if (d.op === 'missmail') return missMail_(String(d.id || ''));   // ΕΚΔΟΣΗ 22
+  if (d.op === 'wamark') return waMark_(String(d.id || ''));
   return { ok: false, error: 'op' };
+}
+/* ΕΚΔΟΣΗ 22: από το site (καρτέλα μέλους με «λείπουν στοιχεία»).
+ *  missmail: στέλνει στο μέλος το ειδικό email «Συμπλήρωση στοιχείων» (μόνο τα πεδία που λείπουν), όπως το ΚΟΥΜΠΙ 9Δ.
+ *  wamark: γράφει «WhatsApp ηη/μμ ωω:λλ» στις Σημειώσεις όταν πατηθεί το WhatsApp. */
+function missMail_(id) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { sh, col, list } = rows_();
+    const r = list.find(x => String(x.id).trim() === id);
+    if (!r) return { ok: false, error: 'notfound' };
+    if (r.status !== S.ACC) return { ok: false, error: 'notacc' };
+    const need = missing_(r);
+    if (!need.length) return { ok: false, error: 'complete' };
+    const to = String(r.email || '').trim();
+    if (!to) return { ok: false, error: 'noemail' };
+    if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, error: 'quota' };
+    sendMissing_(to, r, need);
+    const when = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'), stamp = MISSING_NOTE + ' ' + when;
+    set_(sh, col, r, 'notes', [String(r.notes || '').trim(), stamp].filter(Boolean).join(' · '));
+    setLastMail_(sh, col, r, when);
+    try { ensureHourlyCheck_(); } catch (e) {}
+    return { ok: true, to: to, need: need.map(k => MISSING_SHORT[k]), member: memberOut_(r) };
+  } finally { lock.releaseLock(); }
+}
+function waMark_(id) {
+  const { sh, col, list } = rows_();
+  const r = list.find(x => String(x.id).trim() === id);
+  if (!r) return { ok: false, error: 'notfound' };
+  set_(sh, col, r, 'notes', [String(r.notes || '').trim(), WA_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM HH:mm')].filter(Boolean).join(' · '));
+  return { ok: true, member: memberOut_(r) };
 }
 function conclaveList_() { return Object.keys(CONCLAVES).map(k => ({ key: k, label: conclaveLabel_(k) })); }
 function statusList_() { return ['', S.READY, S.SENT, S.ACC, S.DEC, S.CHECK, S.FIX, S.ERR]; }

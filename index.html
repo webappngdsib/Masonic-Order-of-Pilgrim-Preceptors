@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ΕΚΔΟΣΗ 9 · 08/12/2026 · Οδηγίες με τα νέα ονόματα του μενού του Excel (ΚΟΥΜΠΙ 5, ΚΟΥΜΠΙ 10Α κ.λπ.) -->
+<!-- ΕΚΔΟΣΗ 10 · 09/12/2026 · Ιδρυτικά μέλη: πάτημα στο «λείπουν στοιχεία» ανοίγει την καρτέλα του μέλους με τι λείπει + WhatsApp και email με το ειδικό κείμενο συμπλήρωσης -->
 <html lang="el">
 <head>
 <meta charset="utf-8"/>
@@ -453,7 +453,16 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .fm-app small { display:block; margin-top:6px; color:var(--muted); font-size:13px; }
 .members-card .app-n { display:block; font:600 12px system-ui,sans-serif; color:#1f7a3d; text-align:right; margin-top:2px; }
 .members-card li .ok-mark { color:#1f7a3d; font-weight:700; }
-.members-card li .miss-mark { color:#1d4ed8; font-size:12px; white-space:nowrap; }
+.members-card li .miss-mark { color:#1d4ed8; font-size:12px; white-space:nowrap; background:#eef3ff; border:1px solid #bcd0fb; border-radius:12px; padding:2px 8px; cursor:pointer; font-family:inherit; }
+.members-card li .miss-mark:hover { background:#dbe6ff; }
+.fm-need { margin:0 16px 12px; padding:12px 14px; border:2px solid #1d4ed8; border-radius:10px; background:#f5f8ff; }
+.fm-need h4 { margin:0 0 6px; color:#1d4ed8; font:700 15px system-ui,sans-serif; }
+.fm-need ul { margin:0 0 10px; padding-left:20px; } .fm-need li { margin:2px 0; font-weight:600; }
+.fm-need .acts { display:flex; gap:8px; flex-wrap:wrap; }
+.fm-need .acts a, .fm-need .acts button { border:0; border-radius:8px; padding:10px 14px; font:700 14px system-ui,sans-serif; cursor:pointer; text-decoration:none; color:#fff; }
+.fm-need .wa { background:#25d366; } .fm-need .em { background:#470a6f; } .fm-need .em:disabled { opacity:.55; cursor:default; }
+.fm-need .res { display:block; margin-top:8px; font-size:13px; } .fm-need .res.ok { color:#1f7a3d; } .fm-need .res.bad { color:#b3261e; }
+.fm-need small.last { display:block; color:#6b5d70; margin-top:6px; font-size:12px; }
 .members-filter { display:grid; grid-template-columns:1fr minmax(180px,260px); gap:10px; margin:6px 0 4px; font-family:system-ui,sans-serif; }
 @media (max-width:560px){ .members-filter { grid-template-columns:1fr; } }
 .members-filter input, .members-filter select { font:16px system-ui,sans-serif; padding:10px 12px; border:1px solid #cdbfa8; border-radius:7px; min-height:44px; background:var(--surface); color:inherit; width:100%; }
@@ -1052,6 +1061,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
     } catch (e) { $('fm-key-err').textContent = t('Η σύνδεση με το Excel δεν απάντησε.', 'The sheet did not answer.'); }
     fmShow(); render();
     if (detail && tblWanted) { tblWanted = false; openTable(); }
+    if (detail && missWanted) { const n = missWanted; missWanted = ''; openByName(n); }
   }
   function fmShow() { $('fm-key-form').hidden = !!detail; $('fm-on').hidden = !detail; }
   $('fm-key-form').addEventListener('submit', e => { e.preventDefault(); adminKey = $('fm-key').value.trim(); if (!adminKey) return;
@@ -1159,6 +1169,59 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
     $('members-match').textContent = words.length ? t('Βρέθηκαν ' + shown + ' από ' + detail.length + '.', shown + ' of ' + detail.length + ' found.') : '';
     $('members-updated').textContent = t('Ζωντανά από το Excel της Γραμματείας.', 'Live from the Secretariat sheet.');
   }
+  // ΕΚΔΟΣΗ 10: καρτέλα «τι λείπει» με WhatsApp και email που ζητούν ΜΟΝΟ τα πεδία που λείπουν (ίδιο κείμενο με ΚΟΥΜΠΙ 9).
+  const NEED_LABEL = { 'Στοά': t('Στοά όπου διατελέσατε Σεβάσμιος (όνομα, αριθμός, έτος)', 'Lodge where Worshipful Master (name, no., year)'),
+    'Περιστύλιο': t('Περιστύλιο όπου διατελέσατε Πρώτος Άρχων (όνομα, αριθμός, έτος)', 'Chapter where First Principal (name, no., year)'),
+    'Ημ. γέννησης': t('Ημερομηνία γέννησης (ΗΗ/ΜΜ/ΕΕΕΕ)', 'Date of birth (DD/MM/YYYY)'), 'Οδός': t('Οδός και αριθμός', 'Street and number'),
+    'Πόλη': t('Πόλη', 'City'), 'Τ.Κ.': t('Τ.Κ.', 'Post code') };
+  function needBox(m, ph) {
+    const items = String(m.missing).split(',').map(s => s.trim()).filter(Boolean);
+    const last = (String(m.notes || '').match(/(?:Συμπλήρωση στοιχείων|Ζήτηση στοιχείων) \d{2}\/\d{2}\/\d{4}(?: \d{2}:\d{2})?/g) || []).pop();
+    const lastWa = (String(m.notes || '').match(/WhatsApp \d{2}\/\d{2}(?:\/\d{4})?(?: \d{2}:\d{2})?/g) || []).pop();
+    const wa = m.wa_missing || (ph ? 'https://wa.me/' + ph : '');
+    return '<div class="fm-need"><h4>' + t('Λείπουν ' + items.length + (items.length > 1 ? ' στοιχεία' : ' στοιχείο'), items.length + ' missing') + '</h4><ul>' +
+      items.map(k => '<li>' + esc(NEED_LABEL[k] || k) + '</li>').join('') + '</ul><div class="acts">' +
+      (wa ? '<a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener" data-wamark="' + esc(m.id) + '">📲 WhatsApp ' + t('για συμπλήρωση', 'to complete') + '</a>' : '') +
+      (m.email ? '<button type="button" class="em" data-missmail="' + esc(m.id) + '">✉ Email ' + t('για συμπλήρωση', 'to complete') + '</button>' : '') + '</div>' +
+      '<span class="res" id="fm-need-res"></span>' +
+      (last || lastWa ? '<small class="last">' + t('Τελευταία ειδοποίηση: ', 'Last reminder: ') + esc([last, lastWa].filter(Boolean).join(' · ')) + '</small>' : '') +
+      '<small class="last">' + t('Το μήνυμα ζητά μόνο αυτά τα πεδία, με προσωπικό σύνδεσμο φόρμας· ό,τι συμπληρώσει γράφεται αυτόματα στο Excel.',
+        'The message asks only for these fields, with a personal form link; answers go straight to the sheet.') + '</small></div>';
+  }
+  async function fmPost(op, id) {
+    const r = await fetch(FM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin', key: adminKey, op, id }) });
+    return r.json();
+  }
+  $('fm-dlg-b').addEventListener('click', async e => {
+    const w = e.target.closest('[data-wamark]'), b = e.target.closest('[data-missmail]');
+    if (w) { fmPost('wamark', w.dataset.wamark).then(j => { if (j && j.ok && j.member) Object.assign((detail || []).find(x => x.id === j.member.id) || {}, j.member); }).catch(() => {}); }
+    if (b) {
+      const m = (detail || []).find(x => x.id === b.dataset.missmail); if (!m) return;
+      if (!confirm(t('Να σταλεί τώρα email στον ' + m.name + ' (' + m.email + ') που ζητά: ' + m.missing + ';', 'Send the email to ' + m.name + ' now?'))) return;
+      const res = $('fm-need-res'); b.disabled = true; res.className = 'res'; res.textContent = t('Αποστολή…', 'Sending…');
+      try {
+        const j = await fmPost('missmail', m.id);
+        if (j.ok) { Object.assign(m, j.member || {}); res.className = 'res ok'; res.textContent = '✓ ' + t('Στάλθηκε στο ' + j.to, 'Sent to ' + j.to); }
+        else { b.disabled = false; res.className = 'res bad';
+          res.textContent = ({ op: t('Χρειάζεται η ΕΚΔΟΣΗ 22 του κώδικα στο Apps Script (νέα ανάπτυξη).', 'Needs Apps Script version 22.'),
+            complete: t('Έχει ήδη πλήρη στοιχεία.', 'Already complete.'), noemail: t('Δεν υπάρχει email.', 'No email.'),
+            quota: t('Εξαντλήθηκε το σημερινό όριο του Gmail.', 'Gmail daily quota reached.'), notacc: t('Δεν είναι «Αποδέχτηκε».', 'Not accepted.') })[j.error] || t('Σφάλμα: ', 'Error: ') + j.error; }
+      } catch (err) { b.disabled = false; res.className = 'res bad'; res.textContent = t('Η σύνδεση με το Excel δεν απάντησε.', 'The sheet did not answer.'); }
+    }
+  });
+  // Πάτημα στο «λείπουν στοιχεία» στη δημόσια λίστα: ανοίγει την καρτέλα (ζητά κωδικό διαχείρισης αν δεν έχει μπει).
+  let missWanted = '';
+  function openByName(name) {
+    const m = (detail || []).find(x => fold(x.name).trim() === fold(name).trim()) || (detail || []).find(x => fold(x.name).includes(fold(name).trim()));
+    if (m) fmOpen(m.id);
+  }
+  $('members-grid').addEventListener('click', e => {
+    const b = e.target.closest('[data-miss]'); if (!b) return;
+    e.stopPropagation();
+    if (detail) { openByName(b.dataset.miss); return; }
+    missWanted = b.dataset.miss; const f = $('fm-key'); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus();
+    $('fm-key-err').textContent = t('Βάλτε τον κωδικό διαχείρισης για να ανοίξει η καρτέλα του ' + missWanted + '.', 'Enter the admin key to open this member.');
+  }, true);
   function fmOpen(id) {
     const m = (detail || []).find(x => x.id === id); if (!m) return;
     const g = fmGroup(m), c = CONCLAVES[FM_KEYS.indexOf(m.conclaveKey)];
@@ -1169,7 +1232,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
       (m.status === 'Αποδέχτηκε' ? (m.missing ? f(t('Λείπουν', 'Missing'), m.missing, 'miss') : f(t('Στοιχεία', 'Details'), t('✓ Πλήρη', '✓ Complete'), 'done')) : '') +
       f(t('Πρόσκληση', 'Invited'), m.sent_at) + f(t('Απάντηση', 'Reply'), m.reply_at) + f(t('Σεβάσμιος Στοάς', 'Lodge (WM)'), m.lodge) +
       f(t('Πρώτος Άρχων Περιστυλίου', 'Chapter (First Principal)'), m.chapter) + f(t('Ημ. γέννησης', 'Date of birth'), m.dob) + f(t('Διεύθυνση', 'Address'), addr) +
-      f('Email', m.email) + f(t('Κινητό', 'Mobile'), m.phone) + f(t('Σημειώσεις', 'Notes'), m.notes) + '</dl><div class="links">' +
+      f('Email', m.email) + f(t('Κινητό', 'Mobile'), m.phone) + f(t('Σημειώσεις', 'Notes'), m.notes) + '</dl>' + (g === 'miss' ? needBox(m, ph) : '') + '<div class="links">' +
       (m.email ? '<a href="mailto:' + esc(m.email) + '">✉ Email</a>' : '') + (ph ? '<a href="tel:+' + ph + '">📞 ' + t('Κλήση', 'Call') + '</a><a href="https://wa.me/' + ph + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>';
     $('fm-dlg').showModal();
   }
@@ -1271,7 +1334,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
         '<h3>' + esc(g.c[0]) + '</h3></div><div><div class="count">' + g.list.length + '</div>' +
         (data.hasFull && g.list.length ? '<span class="app-n">✓ ' + g.list.filter(m => m.full).length + '/' + g.list.length + ' ' + t('πλήρη', 'complete') + '</span>' : '') + '</div></header>' +
         (g.list.length ? '<ol>' + g.list.map(m => '<li><span>' + highlight(m.name, words) + '</span>' +
-          (data.hasFull ? (m.full ? '<b class="ok-mark" title="' + t('Πλήρη στοιχεία', 'Complete') + '">✓</b>' : '<small class="miss-mark">' + t('λείπουν στοιχεία', 'details missing') + '</small>') : '') +
+          (data.hasFull ? (m.full ? '<b class="ok-mark" title="' + t('Πλήρη στοιχεία', 'Complete') + '">✓</b>' : '<button type="button" class="miss-mark" data-miss="' + esc(m.name) + '" title="' + t('Τι λείπει · WhatsApp / email', 'What is missing · WhatsApp / email') + '">' + t('λείπουν στοιχεία ▸', 'details missing ▸') + '</button>') : '') +
           '<time>' + esc(date(m.date)) + '</time></li>').join('') + '</ol>'
                        : '<p class="none">' + t('Καμία αποδοχή ακόμη.', 'No acceptances yet.') + '</p>') + '</section>';
     }).join('');
