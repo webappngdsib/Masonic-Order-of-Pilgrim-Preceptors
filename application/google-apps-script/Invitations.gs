@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 18 · 08/12/2026 · Καλύτερος έλεγχος email με στοιχεία: εντοπίζονται από το περιεχόμενο (όχι μόνο το θέμα), αναγνώριση μέλους από κωδικό ή αποστολέα, ένα λάθος email δεν σταματά τον έλεγχο
+// ΕΚΔΟΣΗ 19 · 08/12/2026 · Διόρθωση: κενά πεδία από email (π.χ. «·», «-») δεν γράφονται πια ως Στοά / Περιστύλιο / στοιχεία
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 18';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 19';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -1088,7 +1088,7 @@ function checkMissingReplies_(sh, col, list, days, mine) {
           f = Object.assign(fields_(unq), personal_(unq));
         }
         if (f.dob) f.dob = normDob_(f.dob) || '';
-        const got = need.filter(k => f[k] && (k === 'postcode' ? okPostcode_(f[k]) : true));
+        const got = need.filter(k => !blank_(f[k]) && (k === 'postcode' ? okPostcode_(f[k]) : true));
         if (!got.length) return;
         got.forEach(k => {
           if (PERSONAL[k]) sh.getRange(r._row, col[k] + 1).setNumberFormat('@');   // 10/10/1982 και Τ.Κ. ως κείμενο
@@ -1441,14 +1441,15 @@ function fields_(text) {
         const m = lines[j].match(/^\s*([^:]+):\s*(.*)$/);
         if (!m) continue;
         const name = norm_(m[1]).trim();
-        if (name === norm_(SUB.name)) sub.name = m[2].replace(/_+/g, '').trim();
-        else if (name === norm_(SUB.year)) sub.year = m[2].replace(/_+/g, '').trim();
+        if (name === norm_(SUB.name)) { sub.name = m[2].replace(/_+/g, '').trim(); sub.seen = 1; }
+        else if (name === norm_(SUB.year)) { sub.year = m[2].replace(/_+/g, '').trim(); sub.seen = 1; }
       }
-      if (sub.name || sub.year) { out[k] = [sub.name, sub.year].filter(Boolean).join(' · '); break; }
+      if (!blank_(sub.name) || !blank_(sub.year)) { out[k] = [sub.name, sub.year].filter(x => !blank_(x)).join(' · '); break; }   // ΕΚΔΟΣΗ 19: όχι «·» από κενά πεδία
+      if (sub.seen) continue;   // υπάρχουν οι γραμμές «Όνομα και αριθμός / Έτος» αλλά είναι κενές: δεν γράφεται τίποτα
       let v = lines[i].slice(lines[i].indexOf(':') + 1).replace(/_+/g, '').trim();
       if (lines[i].indexOf(':') < 0) v = '';
       if (!v && lines[i + 1] && !Object.keys(FIELDS).some(o => norm_(lines[i + 1]).indexOf(norm_(FIELDS[o].key)) >= 0)) v = lines[i + 1].replace(/_+/g, '').trim();
-      if (v) { out[k] = v; break; }
+      if (!blank_(v)) { out[k] = v; break; }
     }
   });
   return out;
@@ -1499,7 +1500,7 @@ function checkReplies_(sh, col, list, full) {
     const fresh = !!msgId && !seen.has(msgId) && when >= OVERWRITE_FROM;
     const wrote = [];
     Object.keys(f).forEach(k => {
-      if (col[k] == null || !f[k]) return;
+      if (col[k] == null || blank_(f[k])) return;   // ΕΚΔΟΣΗ 19: κενό / «·» / «-» δεν γράφεται ποτέ
       const cur = fmtCell_(r[k]);
       if (!cur || (fresh && cur !== f[k])) { set_(sh, col, r, k, f[k]); wrote.push(k); changed++; }
     });
