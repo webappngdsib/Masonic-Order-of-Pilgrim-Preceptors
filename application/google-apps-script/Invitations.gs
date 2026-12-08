@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 7 · 08/12/2026 · Email αποδοχής: τα στοιχεία περνούν μόνα τους στο Excel (και όταν το κείμενο έρθει «κολλημένο» ή με συνδέσμους), έλεγχος κάθε 30 λεπτά
+// ΕΚΔΟΣΗ 8 · 08/12/2026 · Email που δεν είναι σαφές: σύνδεσμος για να το ανοίξετε κατευθείαν στο Gmail (στήλη «Email για έλεγχο» και καρτέλα «Email για έλεγχο»)
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 7';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 8';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -114,6 +114,7 @@ function rows_() {
   Object.keys(FIELDS).forEach(k => { const i = head.indexOf(FIELDS[k].col); if (i >= 0) col[k] = i; });
   Object.keys(PERSONAL).forEach(k => { const i = head.indexOf(PERSONAL[k].col); if (i >= 0) col[k] = i; });
   { const i = head.indexOf(MISSING_COL); if (i >= 0) col.missing = i; }
+  { const i = head.indexOf(CHECK_COL); if (i >= 0) col.checkLink = i; }
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -1006,6 +1007,65 @@ function cleanBody_(raw) {
 }
 /** Από 08/12/2026, ένα νέο email με στοιχεία αντικαθιστά τα παλιά στοιχεία της γραμμής (μία φορά ανά μήνυμα). */
 const OVERWRITE_FROM = new Date(2026, 11, 8);
+
+/* ---------- ΕΚΔΟΣΗ 8: email που δεν είναι σαφές → σύνδεσμος για να το διαβάσετε ---------- */
+const CHECK_COL = 'Email για έλεγχο';        // στήλη στην καρτέλα «Μέλη»: σύνδεσμος στο τελευταίο ασαφές email του μέλους
+const REVIEW_SHEET = 'Email για έλεγχο';     // καρτέλα με όλα τα ασαφή email για το Pilgrim (και από άγνωστους αποστολείς)
+// Λέξεις που δείχνουν ότι ένα email αφορά το Pilgrim, όταν δεν είναι απάντηση στην πρόσκληση.
+const REVIEW_QUERY = '(pilgrim OR preceptors OR conclave OR ιδρυτικό OR ιδρυτικού OR ιδρυτικου OR "ιδρυτικό μέλος" OR "region hellas")' +
+  ' -from:noreply -from:no-reply -from:notifications@github.com';
+/** Σύνδεσμος που ανοίγει το μήνυμα στο Gmail του λογαριασμού που τρέχει το script. */
+function mailLink_(msgId) { return 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(me_()) + '#all/' + msgId; }
+function fmtWhen_(d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'); }
+/** Γράφει στη στήλη «Email για έλεγχο» του μέλους σύνδεσμο προς το email. Επιστρέφει false αν υπήρχε ήδη ο ίδιος σύνδεσμος. */
+function setMailLink_(sh, col, r, msgId, when) {
+  if (col.checkLink == null) {
+    const c = sh.getLastColumn() + 1;
+    sh.getRange(1, c).setValue(CHECK_COL).setFontWeight('bold').setFontColor('#b26a00');
+    col.checkLink = c - 1;
+  }
+  const cell = sh.getRange(r._row, col.checkLink + 1);
+  if (String(cell.getFormula()).indexOf(msgId) >= 0) return false;
+  cell.setFormula('=HYPERLINK("' + mailLink_(msgId) + '","📧 Άνοιγμα email ' + fmtWhen_(when) + '")');
+  return true;
+}
+/** Καρτέλα «Email για έλεγχο»: μία γραμμή ανά ασαφές email, με σύνδεσμο. Η στήλη «Τι έγινε» είναι για εσάς. */
+function reviewSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(REVIEW_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(REVIEW_SHEET);
+    sh.getRange(1, 1, 1, 8).setValues([['Ημ/νία', 'Κωδικός', 'Μέλος', 'Από', 'Θέμα', 'Απόσπασμα', 'Σύνδεσμος', 'Τι έγινε']])
+      .setFontWeight('bold').setBackground('#fff3e0');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(6, 360);
+  }
+  const ids = {};
+  if (sh.getLastRow() > 1) sh.getRange(2, 7, sh.getLastRow() - 1, 1).getFormulas().forEach(f => {
+    const m = String(f[0]).match(/#all\/([\w-]+)/); if (m) ids[m[1]] = 1;
+  });
+  const add = [];
+  return {
+    add: (m, r) => {
+      const id = m.getId();
+      if (ids[id]) return false;
+      ids[id] = 1;
+      const text = freshText_(cleanBody_(m.getPlainBody())).replace(/\s+/g, ' ').trim().slice(0, 300);
+      add.push([m.getDate(), r ? String(r.id) : '', r ? String(r.name) : '(άγνωστος αποστολέας)', m.getFrom(), m.getSubject(), text, id]);
+      return true;
+    },
+    save: () => {
+      if (!add.length) return 0;
+      const start = sh.getLastRow() + 1;
+      sh.getRange(start, 1, add.length, 6).setValues(add.map(a => a.slice(0, 6)));
+      sh.getRange(start, 1, add.length, 1).setNumberFormat('dd/MM/yyyy HH:mm');
+      sh.getRange(start, 7, add.length, 1).setFormulas(add.map(a => ['=HYPERLINK("' + mailLink_(a[6]) + '","📧 Άνοιγμα")']));
+      sh.getRange(2, 1, sh.getLastRow() - 1, 8).sort({ column: 1, ascending: false });
+      return add.length;
+    },
+    added: () => add.slice()
+  };
+}
 function seenMail_() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName('_Email');
@@ -1093,6 +1153,9 @@ function checkReplies_(sh, col, list, full) {
   const accepted = label_(CONFIG.LABEL_ACCEPTED), check = label_(CONFIG.LABEL_CHECK);
   let changed = 0;
   const seen = seenMail_();
+  const review = reviewSheet_();
+  const handled = {};   // νήματα που αντιστοιχούν σε μέλος (δεν ξαναμπαίνουν ως «άγνωστος αποστολέας»)
+  let toReview = 0;
   const record = (r, answer, when, thread, text, msgId) => {
     const f = Object.assign(fields_(text), personal_(text));
     if (f.postcode && !okPostcode_(f.postcode)) delete f.postcode;
@@ -1107,6 +1170,12 @@ function checkReplies_(sh, col, list, full) {
     if (wrote.length) set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Στοιχεία από email ' +
       Utilities.formatDate(when, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ' (' + wrote.map(k => MISSING_SHORT[k] || k).join(', ') + ')'].filter(Boolean).join(' · '));
     seen.add(msgId);
+    // ΕΚΔΟΣΗ 8: δεν είναι σαφές αν δέχεται ή αρνείται → σύνδεσμος στο email (στη γραμμή του και στην καρτέλα «Email για έλεγχο»).
+    if (answer === S.CHECK && r.status !== S.ACC && r.status !== S.DEC && msgId) {
+      const msg = GmailApp.getMessageById(msgId);
+      if (setMailLink_(sh, col, r, msgId, when)) changed++;
+      if (msg && review.add(msg, r)) toReview++;
+    }
     if (r.status === S.ACC || r.status === answer) return;   // μια καταγεγραμμένη αποδοχή δεν αλλάζει
     set_(sh, col, r, 'status', answer);
     set_(sh, col, r, 'reply_at', when);
@@ -1125,6 +1194,7 @@ function checkReplies_(sh, col, list, full) {
   // Οι δοκιμές («ΔΟΚΙΜΗ» στο θέμα) δεν καταχωρούνται.
   const days = full ? 120 : 3;
   GmailApp.search('subject:"' + CONFIG.ACCEPT_TAG + '" newer_than:' + days + 'd', 0, full ? 200 : 50).forEach(th => {
+    handled[th.getId()] = 1;
     th.getMessages().forEach(m => {
       const subj = m.getSubject();
       if (norm_(subj).indexOf(norm_(CONFIG.ACCEPT_TAG)) < 0) return;
@@ -1146,11 +1216,11 @@ function checkReplies_(sh, col, list, full) {
   });
   // Απαντήσεις μέσα στο νήμα της πρόσκλησης. Αυτόματος έλεγχος: μόνο νήματα με νέο μήνυμα από άλλον τις τελευταίες 3 ημέρες.
   const byThread = {}; list.forEach(r => { if (r.thread_id) byThread[String(r.thread_id).trim()] = r; });
-  const scan = (r, th) => th.getMessages().slice(1).forEach(m => {
+  const scan = (r, th) => { handled[th.getId()] = 1; th.getMessages().slice(1).forEach(m => {
     if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
     const body = freshText_(cleanBody_(m.getPlainBody()));
     record(r, classify_(body), m.getDate(), th, body, m.getId());
-  });
+  }); };
   if (full) {
     list.filter(r => r.thread_id).forEach(r => {
       let th; try { th = GmailApp.getThreadById(String(r.thread_id)); } catch (e) { return; }
@@ -1162,8 +1232,31 @@ function checkReplies_(sh, col, list, full) {
       if (r) scan(r, th);
     });
   }
+  // ΕΚΔΟΣΗ 8: άλλα email για το Pilgrim που δεν είναι απάντηση στην πρόσκληση (π.χ. από άλλη διεύθυνση) → καρτέλα «Email για έλεγχο».
+  const byEmail = {}; list.forEach(r => { const e = norm_(String(r.email || '').trim()); if (e) byEmail[e] = r; });
+  GmailApp.search(REVIEW_QUERY + ' -from:me newer_than:' + (full ? 20 : days) + 'd', 0, 100).forEach(th => {
+    if (handled[th.getId()] || byThread[th.getId()]) return;
+    th.getMessages().forEach(m => {
+      if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
+      const addr = norm_((m.getFrom().match(/<([^>]+)>/) || [, m.getFrom()])[1].trim());
+      if (review.add(m, byEmail[addr])) toReview++;
+    });
+  });
   seen.save();
-  try { SpreadsheetApp.getActive().toast(changed ? changed + ' νέες απαντήσεις καταγράφηκαν.' : 'Καμία νέα απάντηση.', 'Region Hellas', 8); } catch (e) {}
+  review.save();
+  const msg = (changed ? changed + ' νέες απαντήσεις καταγράφηκαν.' : 'Καμία νέα απάντηση.') +
+    (toReview ? ' ' + toReview + ' email θέλουν έλεγχο: καρτέλα «' + REVIEW_SHEET + '» (σύνδεσμος «📧 Άνοιγμα»).' : '');
+  try { SpreadsheetApp.getActive().toast(msg, 'Region Hellas', 12); } catch (e) {}
+  if (toReview) {   // ειδοποίηση με τους συνδέσμους, για να τα βρείτε εύκολα και από το κινητό
+    try {
+      const sh2 = SpreadsheetApp.getActive().getSheetByName(REVIEW_SHEET);
+      const html = '<p>Τα παρακάτω email για το Pilgrim δεν είναι σαφή. Πατήστε «Άνοιγμα» για να τα διαβάσετε:</p><ul>' +
+        review.added().map(x => '<li><b>' + esc_(x[2]) + '</b> · ' + esc_(x[3]) + ' · ' + esc_(x[4]) + '<br><i>' + esc_(String(x[5]).slice(0, 160)) +
+          '</i><br><a href="' + mailLink_(x[6]) + '">📧 Άνοιγμα email</a></li>').join('') + '</ul>' +
+        '<p><a href="' + SpreadsheetApp.getActive().getUrl() + '#gid=' + sh2.getSheetId() + '">Καρτέλα «' + REVIEW_SHEET + '»</a></p>';
+      GmailApp.sendEmail(me_(), '[Region Hellas] ' + toReview + ' email για έλεγχο', 'Δείτε την καρτέλα «' + REVIEW_SHEET + '».', { htmlBody: html });
+    } catch (e) {}
+  }
 }
 
 /* ⑤ public tab: only what the site shows, no email, phone or notes */
