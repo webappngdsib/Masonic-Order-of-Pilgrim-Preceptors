@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 13 · 08/12/2026 · ΚΟΥΜΠΙ 11Α/11Β: υπενθύμιση σε όσους δεν απάντησαν (η πρόσκληση ξανά, με τη φόρμα για όλα τα στοιχεία)
+// ΕΚΔΟΣΗ 14 · 08/12/2026 · Έλεγχος στοιχείων: Στοά και Περιστύλιο μετρούν πλήρη όταν έχουν όνομα (το έτος δεν είναι πλέον υποχρεωτικό)
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 13';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 14';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -689,7 +689,8 @@ const MISSING_SHORT = { lodge: 'Στοά', chapter: 'Περιστύλιο', dob:
 function missing_(r) {
   const s = k => tidy_(r[k]);
   const out = [];
-  ['lodge', 'chapter'].forEach(k => { if (blank_(r[k]) || !/\d{4}/.test(s(k))) out.push(k); });
+  // ΕΚΔΟΣΗ 14: αρκεί το όνομα (π.χ. «ΔΗΜΗΤΡΑ αρ. 60»)· το έτος δεν είναι υποχρεωτικό για να θεωρηθούν πλήρη.
+  ['lodge', 'chapter'].forEach(k => { if (blank_(r[k])) out.push(k); });
   if (!okDob_(r.dob)) out.push('dob');
   if (blank_(r.street)) out.push('street');
   if (blank_(r.city)) out.push('city');
