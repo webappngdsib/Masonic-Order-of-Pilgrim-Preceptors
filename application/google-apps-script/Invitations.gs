@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 17 · 08/12/2026 · ΚΟΥΜΠΙ 13Α / 13Β: email ΕΠΙΒΕΒΑΙΩΣΗΣ σε όσους έχουν πλήρη στοιχεία (για την αγγλική αίτηση) · φεύγει μία μόνο φορά ανά μέλος
+// ΕΚΔΟΣΗ 18 · 08/12/2026 · Καλύτερος έλεγχος email με στοιχεία: εντοπίζονται από το περιεχόμενο (όχι μόνο το θέμα), αναγνώριση μέλους από κωδικό ή αποστολέα, ένα λάθος email δεν σταματά τον έλεγχο
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 17';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 18';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -1043,36 +1043,65 @@ function sendMissingTo_(onlyRows) {
     '\n\nΌ,τι συμπληρώνουν (φόρμα ή απάντηση στο email) γράφεται αυτόματα στη γραμμή τους και η στήλη «' + MISSING_COL + '» ενημερώνεται μόνη της.' +
     '\nΓια WhatsApp: ΚΟΥΜΠΙ 8 → ομάδα «Λείπουν στοιχεία (ΚΟΥΜΠΙ 9)».', ui.ButtonSet.OK);
 }
-/** Απαντήσεις στα email ΚΟΥΜΠΙ 7 και ΚΟΥΜΠΙ 9: συμπληρώνει μόνο τα πεδία που έλειπαν. */
+/** Απαντήσεις στα email ΚΟΥΜΠΙ 7 και ΚΟΥΜΠΙ 9: συμπληρώνει μόνο τα πεδία που έλειπαν.
+ *  ΕΚΔΟΣΗ 18 (καλύτερος έλεγχος): βρίσκει το email όχι μόνο από το θέμα αλλά και από το ΠΕΡΙΕΧΟΜΕΝΟ
+ *  («Οδός και αριθμός», «Ημερομηνία γέννησης», «Σεβάσμιος» …), ό,τι θέμα κι αν έχει (π.χ. «Re: …», προώθηση, νέο email).
+ *  Το μέλος αναγνωρίζεται από: [κωδικό] στο θέμα · «Κωδικός: …» ή [κωδικό] στο κείμενο · διεύθυνση αποστολέα (χωρίς κεφαλαία/μικρά).
+ *  Ένα προβληματικό email δεν σταματά πια τον έλεγχο των υπολοίπων. */
+const DETAILS_QUERY = '{subject:"' + MISSING_NOTE + '" subject:"Στοιχεία Ιδρυτικού Μέλους" "Οδός και αριθμός" "Ημερομηνία γέννησης" "Σεβάσμιος στη Στοά" "Πρώτος Άρχων"}';
+function memberOf_(m, byId, byEmail) {
+  const subj = String(m.getSubject() || ''), body = String(m.getPlainBody() || '');
+  const ids = [(subj.match(/\[([a-z]+-\d+)\]/i) || [])[1], (body.match(/Κωδικός:\s*([a-z]+-\d+)/i) || [])[1], (body.match(/\[([a-z]+-\d+)\]/i) || [])[1]];
+  for (const id of ids) if (id && byId[id.trim().toLowerCase()]) return byId[id.trim().toLowerCase()];
+  const addrs = (String(m.getFrom() || '') + ' ' + String(m.getReplyTo ? m.getReplyTo() || '' : '')).match(/[^\s<>"',;]+@[^\s<>"',;]+/g) || [];
+  for (const a of addrs) { const r = byEmail[a.toLowerCase()]; if (r) return r; }
+  return null;
+}
 function checkMissingReplies_(sh, col, list, days, mine) {
   const byId = {}, byEmail = {};
-  list.forEach(r => { byId[String(r.id).trim()] = r; if (r.email) byEmail[norm_(String(r.email).trim())] = r; });
+  list.forEach(r => { byId[String(r.id).trim().toLowerCase()] = r; const e = String(r.email || '').trim().toLowerCase(); if (e) byEmail[e] = r; });
   let changed = 0;
-  GmailApp.search('(subject:"' + MISSING_NOTE + '" OR subject:"' + DETAILS_SUBJECT + '") newer_than:' + days + 'd', 0, 100).forEach(th => {
-    th.getMessages().forEach(m => {
-      const from = norm_(m.getFrom());
-      if (from.indexOf(mine) >= 0) return;
-      const id = (m.getSubject().match(/\[([^\]]+)\]/) || [])[1];
-      let r = id && byId[id.trim()];
-      if (!r) { const e = (from.match(/[^\s<>]+@[^\s<>]+/) || [])[0]; r = e && byEmail[e]; }
-      if (!r) return;
-      const need = missing_(r);
-      if (!need.length) return;
-      const raw = cleanBody_(m.getPlainBody());
-      let f = Object.assign(fields_(freshText_(raw)), personal_(freshText_(raw)));
-      if (!need.some(k => f[k])) {   // έγραψε μέσα στο παραθεμένο κείμενο του email
-        const unq = raw.split(/\r?\n/).map(l => l.replace(/^\s*(>\s*)+/, '')).join('\n');
-        f = Object.assign(fields_(unq), personal_(unq));
-      }
-      const got = need.filter(k => f[k] && (k === 'postcode' ? okPostcode_(f[k]) : true));
-      if (!got.length) return;
-      got.forEach(k => set_(sh, col, r, k, f[k]));
-      set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Στοιχεία από email ' +
-        Utilities.formatDate(m.getDate(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ' (' + got.map(k => MISSING_SHORT[k]).join(', ') + ')'].join(' · '));
-      changed++;
-      try { notify_(r, rowFields_(r), 'Συμπλήρωση στοιχείων (email)'); } catch (e) {}
+  const done = {};
+  const threads = [];
+  const full = days > 3;
+  // Αυτόματος έλεγχος (κάθε 30'): μόνο νήματα με νέο μήνυμα μετά τον προηγούμενο έλεγχο (−2 ώρες περιθώριο), για να μην εξαντλείται το όριο του Gmail.
+  const props = PropertiesService.getScriptProperties(), now = Date.now();
+  const since = full ? 0 : (+props.getProperty('MISSING_SCAN_AT') || 0) - 2 * 3600 * 1000;
+  (full ? [0, 100] : [0]).forEach(start => { try { GmailApp.search(DETAILS_QUERY + ' newer_than:' + days + 'd', start, full ? 100 : 50).forEach(th => threads.push(th)); } catch (e) {} });
+  threads.forEach(th => {
+    if (done[th.getId()]) return;
+    done[th.getId()] = 1;
+    try { if (since > 0 && th.getLastMessageDate().getTime() < since) return; } catch (e) {}
+    let msgs = [];
+    try { msgs = th.getMessages(); } catch (e) { return; }
+    msgs.forEach(m => {
+      try {
+        if (norm_(m.getFrom()).indexOf(mine) >= 0) return;
+        const r = memberOf_(m, byId, byEmail);
+        if (!r || r.status !== S.ACC) return;
+        const need = missing_(r);
+        if (!need.length) return;
+        const raw = cleanBody_(m.getPlainBody());
+        let f = Object.assign(fields_(freshText_(raw)), personal_(freshText_(raw)));
+        if (!need.some(k => f[k])) {   // έγραψε μέσα στο παραθεμένο κείμενο του email
+          const unq = raw.split(/\r?\n/).map(l => l.replace(/^\s*(>\s*)+/, '')).join('\n');
+          f = Object.assign(fields_(unq), personal_(unq));
+        }
+        if (f.dob) f.dob = normDob_(f.dob) || '';
+        const got = need.filter(k => f[k] && (k === 'postcode' ? okPostcode_(f[k]) : true));
+        if (!got.length) return;
+        got.forEach(k => {
+          if (PERSONAL[k]) sh.getRange(r._row, col[k] + 1).setNumberFormat('@');   // 10/10/1982 και Τ.Κ. ως κείμενο
+          set_(sh, col, r, k, f[k]);
+        });
+        set_(sh, col, r, 'notes', [String(r.notes || '').trim(), 'Στοιχεία από email ' +
+          Utilities.formatDate(m.getDate(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ' (' + got.map(k => MISSING_SHORT[k]).join(', ') + ')'].filter(Boolean).join(' · '));
+        changed++;
+        try { notify_(r, rowFields_(r), 'Συμπλήρωση στοιχείων (email)'); } catch (e) {}
+      } catch (e) { /* ένα προβληματικό email δεν σταματά τον έλεγχο */ }
     });
   });
+  props.setProperty('MISSING_SCAN_AT', String(now));
   return changed;
 }
 function rowFields_(r) { const pair = k => String(r[k] || '').split(' · '); return { lodge: pair('lodge'), chapter: pair('chapter') }; }
