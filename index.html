@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ΕΚΔΟΣΗ 8 · 08/12/2026 · Ιδρυτικά μέλη: πατώντας «Προσκλήθηκαν» ανοίγει πίνακας όλων των προσκεκλημένων (Στοά, τηλέφωνο, κατάσταση, πράσινοι όσοι δέχτηκαν, φίλτρα) -->
+<!-- ΕΚΔΟΣΗ 9 · 08/12/2026 · Οδηγίες με τα νέα ονόματα του μενού του Excel (ΚΟΥΜΠΙ 5, ΚΟΥΜΠΙ 10Α κ.λπ.) -->
 <html lang="el">
 <head>
 <meta charset="utf-8"/>
@@ -797,7 +797,7 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
 
     <div class="replies-note" id="members-setup" hidden>
       <strong><span data-copy="el">Δεν έχει συνδεθεί ακόμη το φύλλο.</span><span data-copy="en">The sheet is not connected yet.</span></strong>
-      <p><span data-copy="el">Στο φύλλο «Μέλη» πατήστε Region Hellas → ⑤ Ενημέρωση καρτέλας «Δημόσια», δημοσιεύστε την καρτέλα «Δημόσια» ως CSV και επικολλήστε τον σύνδεσμο στο MEMBERS_CSV_URL του index.html.</span><span data-copy="en">In the «Μέλη» sheet choose Region Hellas → ⑤ Ενημέρωση καρτέλας «Δημόσια», publish the «Δημόσια» tab as CSV and paste its link into MEMBERS_CSV_URL in index.html.</span></p>
+      <p><span data-copy="el">Στο φύλλο «Μέλη» πατήστε Region Hellas → ΚΟΥΜΠΙ 5 Ενημέρωση καρτέλας «Δημόσια», δημοσιεύστε την καρτέλα «Δημόσια» ως CSV και επικολλήστε τον σύνδεσμο στο MEMBERS_CSV_URL του index.html.</span><span data-copy="en">In the «Μέλη» sheet choose Region Hellas → ΚΟΥΜΠΙ 5 Ενημέρωση καρτέλας «Δημόσια», publish the «Δημόσια» tab as CSV and paste its link into MEMBERS_CSV_URL in index.html.</span></p>
     </div>
 
     <form class="replies-gate" id="members-gate" hidden>
@@ -856,7 +856,7 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
       <input id="reg-key" type="password" autocomplete="off" style="width:14em;letter-spacing:.1em">
       <div><button class="replies-btn" type="submit"><span data-copy="el">Άνοιγμα</span><span data-copy="en">Open</span></button></div>
       <p class="replies-error" id="reg-gate-error" role="alert"></p>
-      <p class="reg-hint"><span data-copy="el">Ο κωδικός διαχείρισης ορίζεται στο φύλλο: Region Hellas → ⑩ Μητρώο: κωδικός διαχείρισης.</span><span data-copy="en">Set the admin key in the sheet: Region Hellas → ⑩.</span></p>
+      <p class="reg-hint"><span data-copy="el">Ο κωδικός διαχείρισης ορίζεται στο φύλλο: Region Hellas → ΚΟΥΜΠΙ 10Α Μητρώο: κωδικός διαχείρισης.</span><span data-copy="en">Set the admin key in the sheet: Region Hellas → ΚΟΥΜΠΙ 10Α.</span></p>
     </form>
 
     <div id="reg-panel" hidden>
@@ -1321,7 +1321,7 @@ const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQ
     return j;
   }
   const MSG = { key: 'Λάθος κωδικός διαχείρισης.', locked: 'Πολλές λάθος προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά.',
-    nokey: 'Δεν έχει οριστεί κωδικός διαχείρισης. Στο φύλλο: Region Hellas → ⑩ Μητρώο: κωδικός διαχείρισης.',
+    nokey: 'Δεν έχει οριστεί κωδικός διαχείρισης. Στο φύλλο: Region Hellas → ΚΟΥΜΠΙ 10Α Μητρώο: κωδικός διαχείρισης.',
     email: 'Το email δεν είναι σωστό.', dob: 'Η ημερομηνία γέννησης πρέπει να είναι ΗΗ/ΜΜ/ΕΕΕΕ.', name: 'Συμπληρώστε το ονοματεπώνυμο.',
     conclave: 'Επιλέξτε Conclave.', notfound: 'Το μέλος δεν βρέθηκε (ίσως άλλαξε το φύλλο). Ανανεώστε.', status: 'Μη έγκυρη κατάσταση.' };
   const netErr = () => { $('reg-error').textContent = 'Η σύνδεση με το φύλλο δεν απάντησε. Δοκιμάστε ξανά σε λίγο.'; };
@@ -1432,7 +1432,7 @@ const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQ
       if (!j.ok) { $('reg-error').textContent = MSG[j.error] || ('Σφάλμα: ' + (j.detail || j.error)); return; }
       if (members) { const i = members.findIndex(x => x.id === j.member.id); if (i >= 0) members[i] = j.member; else members.push(j.member); drawList(); }
       openForm(j.member);
-      $('reg-ok').textContent = (j.created ? '✓ Προστέθηκε ως ' + j.member.id + '.' + (j.member.status === 'Έτοιμο για αποστολή' ? ' Θα λάβει πρόσκληση με το ② του φύλλου.' : '') : '✓ Αποθηκεύτηκε.');
+      $('reg-ok').textContent = (j.created ? '✓ Προστέθηκε ως ' + j.member.id + '.' + (j.member.status === 'Έτοιμο για αποστολή' ? ' Θα λάβει πρόσκληση με το ΚΟΥΜΠΙ 2 του φύλλου.' : '') : '✓ Αποθηκεύτηκε.');
     } catch (err) { if (!err || !err.error) netErr(); }
     finally { $('reg-save').disabled = false; if ($('reg-save').textContent === 'Αποθήκευση…') $('reg-save').textContent = '💾 Αποθήκευση'; }
   });

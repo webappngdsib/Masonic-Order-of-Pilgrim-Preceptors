@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ΕΚΔΟΣΗ 1 · 07/12/2026 · Μητρώο Γραμματείας: όλα τα μέλη ανά Conclave, χρώμα ανά απάντηση, προβολή απάντησης, προσθήκη νέων μελών από τον ιδιωτικό κατάλογο -->
+<!-- ΕΚΔΟΣΗ 2 · 08/12/2026 · Οδηγίες με τα νέα ονόματα του μενού του Excel (ΚΟΥΜΠΙ 10Α) -->
 <html lang="el">
 <head>
 <meta charset="utf-8">
@@ -110,7 +110,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 <main>
   <form id="gate" hidden>
     <h2>Είσοδος Γραμματείας</h2>
-    <p>Το μητρώο περιέχει προσωπικά στοιχεία. Βάλτε τον κωδικό διαχείρισης (Excel: Region Hellas → ⑩).</p>
+    <p>Το μητρώο περιέχει προσωπικά στοιχεία. Βάλτε τον κωδικό διαχείρισης (Excel: Region Hellas → ΚΟΥΜΠΙ 10Α).</p>
     <input type="password" id="key" placeholder="Κωδικός διαχείρισης" autocomplete="current-password" required>
     <p class="err" id="gate-err"></p>
     <button class="btn" type="submit">Είσοδος</button>
@@ -147,7 +147,7 @@ async function api(op, extra) {
   return j;
 }
 const MSG = { key: 'Λάθος κωδικός διαχείρισης.', locked: 'Πολλές λάθος προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά.',
-  nokey: 'Δεν έχει οριστεί κωδικός. Στο Excel: Region Hellas → ⑩ Μητρώο: κωδικός διαχείρισης.',
+  nokey: 'Δεν έχει οριστεί κωδικός. Στο Excel: Region Hellas → ΚΟΥΜΠΙ 10Α Μητρώο: κωδικός διαχείρισης.',
   email: 'Το email δεν είναι σωστό.', name: 'Λείπει το ονοματεπώνυμο.', conclave: 'Λάθος Conclave.' };
 
 function lock(msg) {

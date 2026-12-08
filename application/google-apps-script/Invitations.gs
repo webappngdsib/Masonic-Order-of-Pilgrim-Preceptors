@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 10 · 08/12/2026 · Πίνακας όλων των προσκεκλημένων στη σελίδα ιδρυτικών μελών: η Στοά κάθε μέλους από τον ιδιωτικό κατάλογο
+// ΕΚΔΟΣΗ 11 · 08/12/2026 · Μενού «Region Hellas» με απλά ονόματα: ΚΟΥΜΠΙ 1 … ΚΟΥΜΠΙ 10Β (αντί για ①…⑩)
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 10';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 11';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -37,7 +37,7 @@ const FIELDS = {
   chapter: { label: 'Διετέλεσα/ω Πρώτος Άρχων στο Περιστύλιο Βασιλικής Αψίδος', key: 'Πρώτος Άρχων στο Περιστύλιο', hint: 'όνομα και αριθμός Περιστυλίου, έτος που διατελέσατε Πρώτος Άρχων', color: '#c62828', bg: '#fff1f1', col: 'Περιστύλιο (Πρώτος Άρχων)' }
 };
 
-// Προσωπικά στοιχεία που ζητούν η πρόσκληση ② και το email ⑦. Γράφονται μόνο στην καρτέλα «Μέλη», ποτέ στη «Δημόσια».
+// Προσωπικά στοιχεία που ζητούν η πρόσκληση ΚΟΥΜΠΙ 2 και το email ΚΟΥΜΠΙ 7. Γράφονται μόνο στην καρτέλα «Μέλη», ποτέ στη «Δημόσια».
 const PERSONAL = {
   dob:      { label: 'Ημερομηνία γέννησης', en: 'Date of birth', col: 'Ημερομηνία γέννησης', hint: 'ΗΗ/ΜΜ/ΕΕΕΕ' },
   street:   { label: 'Οδός και αριθμός', en: 'Street and number', col: 'Οδός και αριθμός' },
@@ -70,24 +70,24 @@ const CONCLAVES = {
 /* ---------- menu ---------- */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Region Hellas')
-    .addItem('① Δοκιμαστικό email σε εμένα', 'sendTestToMe')
-    .addItem('② Αποστολή προσκλήσεων', 'sendInvitations')
-    .addItem('③ Έλεγχος απαντήσεων τώρα', 'checkReplies')
-    .addItem('④ Σελίδα ιδρυτικών μελών (site)', 'showAcceptancePageLink')
-    .addItem('⑤ Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
-    .addItem('⑥ Αυτόματη καταχώριση απαντήσεων (κάθε 30 λεπτά)', 'startAutoCheck')
+    .addItem('ΚΟΥΜΠΙ 1 Δοκιμαστικό email σε εμένα', 'sendTestToMe')
+    .addItem('ΚΟΥΜΠΙ 2 Αποστολή προσκλήσεων', 'sendInvitations')
+    .addItem('ΚΟΥΜΠΙ 3 Έλεγχος απαντήσεων τώρα', 'checkReplies')
+    .addItem('ΚΟΥΜΠΙ 4 Σελίδα ιδρυτικών μελών (site)', 'showAcceptancePageLink')
+    .addItem('ΚΟΥΜΠΙ 5 Ενημέρωση καρτέλας «Δημόσια»', 'updatePublicSheet')
+    .addItem('ΚΟΥΜΠΙ 6 Αυτόματη καταχώριση απαντήσεων (κάθε 30 λεπτά)', 'startAutoCheck')
     .addSeparator()
-    .addItem('⑦α Ζήτηση στοιχείων μέλους: δοκιμαστικό σε εμένα', 'sendDetailsTestToMe')
-    .addItem('⑦β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
-    .addItem('⑧ Ειδοποιήσεις WhatsApp', 'showWhatsApp')
+    .addItem('ΚΟΥΜΠΙ 7Α Ζήτηση στοιχείων μέλους: δοκιμαστικό σε εμένα', 'sendDetailsTestToMe')
+    .addItem('ΚΟΥΜΠΙ 7Β Ζήτηση στοιχείων μέλους: αποστολή στα μέλη', 'sendDetailsRequests')
+    .addItem('ΚΟΥΜΠΙ 8 Ειδοποιήσεις WhatsApp', 'showWhatsApp')
     .addSeparator()
-    .addItem('⑨α Λείπουν στοιχεία: ενημέρωση στήλης', 'updateMissingColumn')
-    .addItem('⑨β Λείπουν στοιχεία: δοκιμαστικό email σε εμένα', 'sendMissingTestToMe')
-    .addItem('⑨γ Λείπουν στοιχεία: email σε όλους όσους λείπουν', 'sendMissingRequests')
-    .addItem('⑨δ Λείπουν στοιχεία: email μόνο στις επιλεγμένες γραμμές', 'sendMissingSelected')
+    .addItem('ΚΟΥΜΠΙ 9Α Λείπουν στοιχεία: ενημέρωση στήλης', 'updateMissingColumn')
+    .addItem('ΚΟΥΜΠΙ 9Β Λείπουν στοιχεία: δοκιμαστικό email σε εμένα', 'sendMissingTestToMe')
+    .addItem('ΚΟΥΜΠΙ 9Γ Λείπουν στοιχεία: email σε όλους όσους λείπουν', 'sendMissingRequests')
+    .addItem('ΚΟΥΜΠΙ 9Δ Λείπουν στοιχεία: email μόνο στις επιλεγμένες γραμμές', 'sendMissingSelected')
     .addSeparator()
-    .addItem('⑩ Μητρώο: κωδικός διαχείρισης (σελίδα site)', 'setAdminKey')
-    .addItem('⑩ Μητρώο: ιδιωτικός κατάλογος μελών', 'showDirectoryLink')
+    .addItem('ΚΟΥΜΠΙ 10Α Μητρώο: κωδικός διαχείρισης (σελίδα site)', 'setAdminKey')
+    .addItem('ΚΟΥΜΠΙ 10Β Μητρώο: ιδιωτικός κατάλογος μελών', 'showDirectoryLink')
     .addSeparator()
     .addItem('Διακοπή αυτόματου ελέγχου απαντήσεων', 'removeHourlyCheck')
     .addSeparator()
@@ -265,7 +265,7 @@ function formUrl_(r, m) {
     '&id=' + encodeURIComponent(r.id) + '&t=' + token_(r.id) + (api ? '&u=' + encodeURIComponent(api) : '') + (r._test ? '&x=1' : '') +
     (m === 2 ? '&m=2&need=' + (r._need || missing_(r)).join(',') : m ? '&m=1' : '') + '&to=' + encodeURIComponent(me_());
 }
-/** Μωβ πλαίσιο «Προσωπικά στοιχεία» για τα email (πρόσκληση ② και ⑦). */
+/** Μωβ πλαίσιο «Προσωπικά στοιχεία» για τα email (πρόσκληση ΚΟΥΜΠΙ 2 και ΚΟΥΜΠΙ 7). */
 function personalBox_() {
   return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;"><tr>' +
     '<td bgcolor="#f7f3f8" style="background:#f7f3f8;border:3px solid #470a6f;border-radius:10px;padding:14px 16px;">' +
@@ -280,7 +280,7 @@ function send_(to, r, pdf) {
   return GmailApp.createDraft(to, CONFIG.SUBJECT, m.text, { htmlBody: m.html, attachments: [pdf], name: CONFIG.SENDER_NAME }).send();
 }
 
-/* ① test */
+/* ΚΟΥΜΠΙ 1 test */
 /** Χωρίς εφαρμογή ιστού η φόρμα δεν μπορεί να καταχωρεί αποδοχές, οπότε δεν στέλνουμε. */
 function needWebApp_() {
   if (webAppUrl_()) return false;
@@ -301,7 +301,7 @@ function sendTestToMe() {
     SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
-/* ② send */
+/* ΚΟΥΜΠΙ 2 send */
 function sendInvitations() {
   const ui = SpreadsheetApp.getUi();
   if (needWebApp_()) return;
@@ -336,11 +336,11 @@ function sendInvitations() {
   const left = pending.length - sent - failed;
   ui.alert('Ολοκληρώθηκε',
     'Στάλθηκαν ' + sent + ' προσκλήσεις.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
-    (left ? '\n\nΑπομένουν ' + left + '. Πατήστε ξανά «② Αποστολή προσκλήσεων» αύριο.' : '') +
+    (left ? '\n\nΑπομένουν ' + left + '. Πατήστε ξανά «ΚΟΥΜΠΙ 2 Αποστολή προσκλήσεων» αύριο.' : '') +
     '\n\nΟι απαντήσεις καταγράφονται αυτόματα (φόρμα: αμέσως · email: κάθε 30 λεπτά).', ui.ButtonSet.OK);
 }
 
-/* ⑦ ζήτηση στοιχείων Στοάς / Περιστυλίου από όσους αποδέχτηκαν χωρίς αυτά */
+/* ΚΟΥΜΠΙ 7 ζήτηση στοιχείων Στοάς / Περιστυλίου από όσους αποδέχτηκαν χωρίς αυτά */
 const DETAILS_NOTE = 'Ζήτηση στοιχείων';
 const DETAILS_SUBJECT = 'Pilgrim Preceptors – Στοιχεία Ιδρυτικού Μέλους';
 function needDetails_(list) {
@@ -385,9 +385,9 @@ function sendDetailsTestToMe() {
   const list = rows_().list, todo = needDetails_(list);
   const r = Object.assign({}, todo[0] || list.find(x => x.status === S.ACC) || list[0], { _test: true });
   sendDetails_(me_(), r);
-  SpreadsheetApp.getUi().alert('⑦α Δοκιμαστικό',
+  SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 7Α Δοκιμαστικό',
     'Στάλθηκε στο ' + me_() + ' με τα στοιχεία του ' + r.name + '.\n\nΠατήστε το πράσινο κουμπί και συμπληρώστε τη φόρμα: η δοκιμή γράφεται στην καρτέλα «Δοκιμές», όχι στη γραμμή του μέλους.\n\n' +
-    'Μέλη (με «Αποδέχτηκε») στα οποία λείπει κάποιο στοιχείο και θα λάβουν το email με το ⑦β: ' + todo.length + '.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
+    'Μέλη (με «Αποδέχτηκε») στα οποία λείπει κάποιο στοιχείο και θα λάβουν το email με το ΚΟΥΜΠΙ 7Β: ' + todo.length + '.\nΤα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function sendDetailsRequests() {
   const ui = SpreadsheetApp.getUi();
@@ -398,9 +398,9 @@ function sendDetailsRequests() {
   if (!todo.length) { ui.alert('Όλα τα μέλη που αποδέχτηκαν έχουν ήδη στοιχεία ή έχουν ήδη λάβει το email.'); return; }
   const n = Math.min(todo.length, CONFIG.MAX_PER_RUN, Math.max(0, MailApp.getRemainingDailyQuota() - 2));
   if (n === 0) { ui.alert('Το σημερινό όριο αποστολών του Gmail εξαντλήθηκε. Δοκιμάστε ξανά αύριο.'); return; }
-  const ok = ui.alert('⑦β Ζήτηση στοιχείων',
+  const ok = ui.alert('ΚΟΥΜΠΙ 7Β Ζήτηση στοιχείων',
     'Θα σταλεί τώρα email σε ' + n + ' μέλη που αποδέχτηκαν και τους λείπει κάποιο στοιχείο (Στοά, Περιστύλιο, ημερομηνία γέννησης, οδός, πόλη, Τ.Κ.)' +
-    (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') + '.\n\nΈχετε δει το δοκιμαστικό (⑦α); Συνέχεια;', ui.ButtonSet.YES_NO);
+    (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') + '.\n\nΈχετε δει το δοκιμαστικό (ΚΟΥΜΠΙ 7Α); Συνέχεια;', ui.ButtonSet.YES_NO);
   if (ok !== ui.Button.YES) return;
   const stamp = DETAILS_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
   let sent = 0, failed = 0;
@@ -419,7 +419,7 @@ function sendDetailsRequests() {
     '\n\nΌ,τι συμπληρώνουν γράφεται αυτόματα στις στήλες Στοά, Περιστύλιο, Ημερομηνία γέννησης, Οδός και αριθμός, Πόλη, Τ.Κ. Όσοι έλαβαν ήδη το email δεν ξαναστέλνονται.', ui.ButtonSet.OK);
 }
 
-/* ⑧ ειδοποιήσεις WhatsApp. Τρεις τρόποι στο ίδιο παράθυρο:
+/* ΚΟΥΜΠΙ 8 ειδοποιήσεις WhatsApp. Τρεις τρόποι στο ίδιο παράθυρο:
  *  📣 Σε όλους μαζί: αρχείο επαφών (.vcf) στο Drive + ένα κοινό μήνυμα για «Λίστα μετάδοσης» στο κινητό.
  *  ▶ Γρήγορη σειρά: ένα κουμπί ανοίγει τον επόμενο στην ΙΔΙΑ καρτέλα WhatsApp Web, πατάτε μόνο Enter.
  *  📋 Λίστα: ένα κουμπί ανά μέλος (όπως πριν).
@@ -473,10 +473,10 @@ function waGroups_(list) {
   return [
     { key: 'invite', title: 'Πρόσκληση: στάλθηκε, χωρίς απάντηση', all: waGroupText_('invite'),
       items: list.filter(r => r.status === S.SENT).map(r => item(r, 'invite')) },
-    { key: 'details', title: 'Ζήτηση στοιχείων (⑦): στάλθηκε, λείπουν στοιχεία', all: waGroupText_('details'),
+    { key: 'details', title: 'Ζήτηση στοιχείων (ΚΟΥΜΠΙ 7): στάλθηκε, λείπουν στοιχεία', all: waGroupText_('details'),
       items: list.filter(r => r.status === S.ACC && String(r.notes || '').indexOf(DETAILS_NOTE) >= 0 &&
         ['lodge', 'chapter', 'dob', 'street', 'city', 'postcode'].some(k => !String(r[k] || '').trim())).map(r => item(r, 'details')) },
-    { key: 'missing', title: 'Λείπουν στοιχεία (⑨): μόνο τα κενά πεδία', all: waGroupText_('missing'),
+    { key: 'missing', title: 'Λείπουν στοιχεία (ΚΟΥΜΠΙ 9): μόνο τα κενά πεδία', all: waGroupText_('missing'),
       items: list.filter(r => r.status === S.ACC && missing_(r).length).map(r => item(r, 'missing')) }
   ];
 }
@@ -564,9 +564,9 @@ $("markall").onclick=function(){var xs=pool().filter(function(x){return x.wa&&!x
 ["g","hide"].forEach(function(i){$(i).addEventListener("change",function(){skip={};$("mkres").textContent="";$("mares").textContent="";draw()})});
 $("q").addEventListener("input",draw);draw();
 </script></body></html>`;
-  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(760).setHeight(600), '⑧ Ειδοποιήσεις WhatsApp');
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(760).setHeight(600), 'ΚΟΥΜΠΙ 8 Ειδοποιήσεις WhatsApp');
 }
-/** Καλείται από το παράθυρο ⑧ όταν πατηθεί το κουμπί WhatsApp ενός μέλους. */
+/** Καλείται από το παράθυρο ΚΟΥΜΠΙ 8 όταν πατηθεί το κουμπί WhatsApp ενός μέλους. */
 function markWhatsApp(id) { return markWhatsAppMany([id]); }
 /** Σημειώνει πολλά μέλη μαζί (π.χ. μετά από λίστα μετάδοσης). */
 function markWhatsAppMany(ids) {
@@ -593,7 +593,7 @@ function waContacts(ids, key) {
   return { url: file.getUrl(), name: name, count: cards.length };
 }
 
-/* ⑨ Λείπουν στοιχεία: στήλη με ό,τι λείπει σε κάθε μέλος που αποδέχτηκε, και έξυπνο email / WhatsApp που ζητά
+/* ΚΟΥΜΠΙ 9 Λείπουν στοιχεία: στήλη με ό,τι λείπει σε κάθε μέλος που αποδέχτηκε, και έξυπνο email / WhatsApp που ζητά
  * ΜΟΝΟ αυτά τα πεδία. Η απάντηση (φόρμα ή απάντηση στο email) γράφεται αυτόματα στη γραμμή του μέλους. */
 const MISSING_COL = 'Λείπουν στοιχεία';
 const MISSING_NOTE = 'Συμπλήρωση στοιχείων';
@@ -690,7 +690,7 @@ function updateMissingColumn() {
   const n = refreshMissing_(sh, col, list);
   const acc = list.filter(r => r.status === S.ACC);
   const by = MISSING_KEYS.map(k => MISSING_SHORT[k] + ': ' + acc.filter(r => missing_(r).indexOf(k) >= 0).length).join('\n');
-  SpreadsheetApp.getUi().alert('⑨ Λείπουν στοιχεία', 'Ενημερώθηκε η στήλη «' + MISSING_COL + '».\n\nΑποδέχτηκαν: ' + acc.length +
+  SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 9 Λείπουν στοιχεία', 'Ενημερώθηκε η στήλη «' + MISSING_COL + '».\n\nΑποδέχτηκαν: ' + acc.length +
     '\nΜε πλήρη στοιχεία: ' + (acc.length - n) + '\nΜε κενά: ' + n + '\n\nΑνά πεδίο:\n' + by, SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function sendMissingTestToMe() {
@@ -702,9 +702,9 @@ function sendMissingTestToMe() {
   const r = Object.assign({}, base, { _test: true });
   const need = missing_(r).length ? missing_(r) : MISSING_KEYS.slice();
   sendMissing_(me_(), r, need);
-  SpreadsheetApp.getUi().alert('⑨β Δοκιμαστικό', 'Στάλθηκε στο ' + me_() + ' το email που θα λάβει ο ' + r.name + ', με ' + (need.length > 1 ? 'τα πεδία' : 'το πεδίο') +
+  SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 9Β Δοκιμαστικό', 'Στάλθηκε στο ' + me_() + ' το email που θα λάβει ο ' + r.name + ', με ' + (need.length > 1 ? 'τα πεδία' : 'το πεδίο') +
     ': ' + need.map(k => MISSING_SHORT[k]).join(', ') + '.\n\nΠατήστε «ΣΥΜΠΛΗΡΩΣΗ»: η δοκιμή γράφεται στην καρτέλα «Δοκιμές», όχι στη γραμμή του μέλους.\n\n' +
-    'Μέλη με κενά που θα λάβουν το ⑨γ: ' + todo.length + '. Τα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
+    'Μέλη με κενά που θα λάβουν το ΚΟΥΜΠΙ 9Γ: ' + todo.length + '. Τα μέλη ΔΕΝ έλαβαν τίποτα.', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function sendMissingRequests() { sendMissingTo_(null); }
 function sendMissingSelected() {
@@ -732,7 +732,7 @@ function sendMissingTo_(onlyRows) {
   if (n === 0) { ui.alert('Το σημερινό όριο αποστολών του Gmail εξαντλήθηκε. Δοκιμάστε ξανά αύριο.'); return; }
   const preview = todo.slice(0, 12).map(r => '• ' + String(r.name).trim() + ': ' + missing_(r).map(k => MISSING_SHORT[k]).join(', ')).join('\n') +
     (todo.length > 12 ? '\n… και ' + (todo.length - 12) + ' ακόμη' : '');
-  const ok = ui.alert('⑨ Email «Λείπουν στοιχεία»', 'Θα σταλεί email σε ' + n + ' μέλη' + (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') +
+  const ok = ui.alert('ΚΟΥΜΠΙ 9 Email «Λείπουν στοιχεία»', 'Θα σταλεί email σε ' + n + ' μέλη' + (todo.length > n ? ' (από ' + todo.length + '· τα υπόλοιπα αύριο)' : '') +
     ', στο καθένα μόνο με τα πεδία που του λείπουν:\n\n' + preview + '\n\nΣυνέχεια;', ui.ButtonSet.YES_NO);
   if (ok !== ui.Button.YES) return;
   const stamp = MISSING_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
@@ -750,9 +750,9 @@ function sendMissingTo_(onlyRows) {
   ensureHourlyCheck_();
   ui.alert('Ολοκληρώθηκε', 'Στάλθηκαν ' + sent + ' email.' + (failed ? '\nΑπέτυχαν ' + failed + ' (δείτε τη στήλη Σημειώσεις).' : '') +
     '\n\nΌ,τι συμπληρώνουν (φόρμα ή απάντηση στο email) γράφεται αυτόματα στη γραμμή τους και η στήλη «' + MISSING_COL + '» ενημερώνεται μόνη της.' +
-    '\nΓια WhatsApp: ⑧ → ομάδα «Λείπουν στοιχεία (⑨)».', ui.ButtonSet.OK);
+    '\nΓια WhatsApp: ΚΟΥΜΠΙ 8 → ομάδα «Λείπουν στοιχεία (ΚΟΥΜΠΙ 9)».', ui.ButtonSet.OK);
 }
-/** Απαντήσεις στα email ⑦ και ⑨: συμπληρώνει μόνο τα πεδία που έλειπαν. */
+/** Απαντήσεις στα email ΚΟΥΜΠΙ 7 και ΚΟΥΜΠΙ 9: συμπληρώνει μόνο τα πεδία που έλειπαν. */
 function checkMissingReplies_(sh, col, list, days, mine) {
   const byId = {}, byEmail = {};
   list.forEach(r => { byId[String(r.id).trim()] = r; if (r.email) byEmail[norm_(String(r.email).trim())] = r; });
@@ -790,7 +790,7 @@ function rowPersonal_(r) {
   Object.keys(PERSONAL).forEach(k => { const v = r[k] instanceof Date ? Utilities.formatDate(r[k], Session.getScriptTimeZone(), 'dd/MM/yyyy') : String(r[k] || '').trim(); if (v) p[k] = v; });
   return p;
 }
-/** Φόρμα σε λειτουργία ⑨ (m=2): δέχεται και γράφει μόνο τα πεδία που λείπουν. */
+/** Φόρμα σε λειτουργία ΚΟΥΜΠΙ 9 (m=2): δέχεται και γράφει μόνο τα πεδία που λείπουν. */
 function saveMissing_(d, clean, okYear) {
   const { sh, col, list } = rows_();
   ensureFieldCols_(sh, col);
@@ -812,7 +812,7 @@ function saveMissing_(d, clean, okYear) {
   });
   if (bad.length) return { ok: false, error: 'missing', fields: bad };
   if (d.x) {
-    logTest_('Φόρμα ⑨', r.name, conclaveLabel_(r.conclave), v.lodge || '', v.chapter || '', '',
+    logTest_('Φόρμα ΚΟΥΜΠΙ 9', r.name, conclaveLabel_(r.conclave), v.lodge || '', v.chapter || '', '',
       personalText_(v));
     return { ok: true, test: true, name: String(r.name), conclave: conclaveLabel_(r.conclave) };
   }
@@ -826,10 +826,10 @@ function saveMissing_(d, clean, okYear) {
   return { ok: true, name: String(r.name), conclave: conclaveLabel_(r.conclave), left: missing_(r) };
 }
 
-/* ⑩ Μητρώο: προσθήκη νέων μελών και επεξεργασία, από τη σελίδα «Μητρώο μελών» της Γραμματείας στο site (#registry).
+/* ΚΟΥΜΠΙ 10Α Μητρώο: προσθήκη νέων μελών και επεξεργασία, από τη σελίδα «Μητρώο μελών» της Γραμματείας στο site (#registry).
  * Η έξυπνη αναζήτηση διαβάζει τον ΙΔΙΩΤΙΚΟ κατάλογο ενεργών Διδασκάλων (ξεχωριστό Google Sheet, μόνο για τον ιδιοκτήτη)
  * και συμπληρώνει μόνη της κινητό, email και Στοά. Ο κατάλογος δεν βρίσκεται ποτέ στο site ούτε στο φύλλο «Προσκλήσεις».
- * Κάθε κλήση από το site χρειάζεται τον κωδικό διαχείρισης (μενού ⑩), που φυλάσσεται μόνο στο script. */
+ * Κάθε κλήση από το site χρειάζεται τον κωδικό διαχείρισης (μενού ΚΟΥΜΠΙ 10Α), που φυλάσσεται μόνο στο script. */
 const DIRECTORY_ID = '1UpOSq5plg6mgXSHHmPKh5ml9d2kkyxiHMCzflxYXCSE';   // «Region Hellas – Κατάλογος μελών (ιδιωτικό)»
 const REGISTRY_PAGE = CONFIG.SITE + '#registry';
 // Επαρχία του καταλόγου → προτεινόμενο Conclave (μπορεί να αλλάξει στη φόρμα).
@@ -838,17 +838,17 @@ const EDIT_KEYS = ['name', 'conclave', 'email', 'phone', 'status', 'lodge', 'cha
 
 function setAdminKey() {
   const ui = SpreadsheetApp.getUi();
-  const r = ui.prompt('⑩ Κωδικός διαχείρισης μητρώου',
+  const r = ui.prompt('ΚΟΥΜΠΙ 10Α Κωδικός διαχείρισης μητρώου',
     'Ορίστε έναν κωδικό (τουλάχιστον 6 χαρακτήρες). Θα τον ζητά η σελίδα «Μητρώο μελών» του site για αναζήτηση στον κατάλογο,\nπροσθήκη και επεξεργασία μελών. Φυλάσσεται μόνο στο script, όχι στο site.', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const k = r.getResponseText().trim();
   if (k.length < 6) { ui.alert('Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.'); return; }
   PropertiesService.getScriptProperties().setProperty('ADMIN_KEY', k);
-  ui.alert('⑩ Μητρώο', 'Ο κωδικός αποθηκεύτηκε.\n\nΣελίδα: ' + REGISTRY_PAGE + '\n(πρώτα ο κωδικός 1966 της σελίδας και μετά αυτός ο κωδικός διαχείρισης).\n\n' +
+  ui.alert('ΚΟΥΜΠΙ 10Α Μητρώο', 'Ο κωδικός αποθηκεύτηκε.\n\nΣελίδα: ' + REGISTRY_PAGE + '\n(πρώτα ο κωδικός 1966 της σελίδας και μετά αυτός ο κωδικός διαχείρισης).\n\n' +
     'Θυμηθείτε: μετά από αλλαγή του κώδικα χρειάζεται Ανάπτυξη → Διαχείριση αναπτύξεων → ✏ → Νέα έκδοση.', ui.ButtonSet.OK);
 }
 function showDirectoryLink() {
-  SpreadsheetApp.getUi().alert('⑩ Κατάλογος μελών (ιδιωτικό)', 'https://docs.google.com/spreadsheets/d/' + DIRECTORY_ID + '/edit\n\n' +
+  SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 10Β Κατάλογος μελών (ιδιωτικό)', 'https://docs.google.com/spreadsheets/d/' + DIRECTORY_ID + '/edit\n\n' +
     'Μόνο εσείς έχετε πρόσβαση. Για νέα έκδοση του καταλόγου, αντικαταστήστε τις γραμμές με τις ίδιες στήλες:\n' +
     'Α/Α · Όνομα · Επώνυμο · Κινητό · Email · 1η (κύρια) Στοά · Αριθμός Στοάς · Επαρχία\n\nΣελίδα μητρώου στο site: ' + REGISTRY_PAGE,
     SpreadsheetApp.getUi().ButtonSet.OK);
@@ -996,7 +996,7 @@ function saveMember_(m) {
 const FIELD_TITLE_ = { name: 'Όνομα', conclave: 'Conclave', email: 'Email', phone: 'Κινητό', status: 'Κατάσταση', lodge: 'Στοά', chapter: 'Περιστύλιο',
   dob: 'Ημ. γέννησης', street: 'Οδός', city: 'Πόλη', postcode: 'Τ.Κ.' };
 
-/* ③ replies */
+/* ΚΟΥΜΠΙ 3 replies */
 function norm_(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); }
 function freshText_(body) {
   const out = [];
@@ -1137,7 +1137,7 @@ function label_(name) { return GmailApp.getUserLabelByName(name) || GmailApp.cre
 
 /**
  * Ο αυτόματος έλεγχος (κάθε 30 λεπτά) κοιτά μόνο τα νήματα με κίνηση τις τελευταίες 3 ημέρες, ώστε να μένει πολύ κάτω
- * από το ημερήσιο όριο ανάγνωσης του Gmail. Το ③ από το μενού (χωρίς e) κάνει πλήρη έλεγχο όλων των νημάτων.
+ * από το ημερήσιο όριο ανάγνωσης του Gmail. Το ΚΟΥΜΠΙ 3 από το μενού (χωρίς e) κάνει πλήρη έλεγχο όλων των νημάτων.
  * Η καρτέλα «Δημόσια» ενημερώνεται πάντα στο τέλος, ακόμη κι αν το Gmail βγάλει σφάλμα.
  */
 function checkReplies(e) {
@@ -1148,7 +1148,7 @@ function checkReplies(e) {
   try { checkMissingReplies_(sh, col, list, full ? 120 : 3, norm_(me_())); } catch (err) { error = error || String(err && err.message || err); }
   try { refreshMissing_(sh, col, list); } catch (err) { error = error || String(err && err.message || err); }
   try { updatePublicSheet_(list); } catch (err) { error = error || String(err && err.message || err); }
-  logRun_(full ? 'Πλήρης (③)' : 'Αυτόματος', error);
+  logRun_(full ? 'Πλήρης (ΚΟΥΜΠΙ 3)' : 'Αυτόματος', error);
   if (error && full) throw new Error(error);
 }
 /** Καρτέλα «Έλεγχος»: πότε έτρεξε τελευταία φορά ο έλεγχος και αν βγήκε σφάλμα (μόνο για τη Γραμματεία). */
@@ -1276,7 +1276,7 @@ function checkReplies_(sh, col, list, full) {
   }
 }
 
-/* ⑤ public tab: only what the site shows, no email, phone or notes */
+/* ΚΟΥΜΠΙ 5 public tab: only what the site shows, no email, phone or notes */
 function updatePublicSheet() {
   const n = updatePublicSheet_(rows_().list);
   SpreadsheetApp.getUi().alert('Καρτέλα «' + CONFIG.PUBLIC_SHEET + '»',
@@ -1347,7 +1347,7 @@ function webAppUrl_() {
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function doPost(e) {
-  // ⑩ Μητρώο (σελίδα Γραμματείας): έχει δικό του κλείδωμα μόνο στην αποθήκευση, ώστε η αναζήτηση να είναι γρήγορη.
+  // ΚΟΥΜΠΙ 10Α Μητρώο (σελίδα Γραμματείας): έχει δικό του κλείδωμα μόνο στην αποθήκευση, ώστε η αναζήτηση να είναι γρήγορη.
   try { const a = JSON.parse((e && e.postData && e.postData.contents) || '{}'); if (a && a.action === 'admin') return json_(admin_(a)); }
   catch (err) { return json_({ ok: false, error: 'server', detail: String(err && err.message || err) }); }
   const lock = LockService.getScriptLock();
@@ -1358,10 +1358,10 @@ function doPost(e) {
     const f = { lodge: [clean(d.lodge_name), clean(d.lodge_year)], chapter: [clean(d.chapter_name), clean(d.chapter_year)] };
     const okYear = y => /^\d{4}$/.test(y) && +y >= 1950 && +y <= new Date().getFullYear() + 1;
     if (clean(d.website)) return json_({ ok: true });                       // παγίδα για bots
-    if (String(d.m) === '2') return json_(saveMissing_(d, clean, okYear));   // ⑨ μόνο τα πεδία που λείπουν
+    if (String(d.m) === '2') return json_(saveMissing_(d, clean, okYear));   // ΚΟΥΜΠΙ 9 μόνο τα πεδία που λείπουν
     if (!f.lodge[0] || !f.chapter[0] || !okYear(f.lodge[1]) || !okYear(f.chapter[1]))
       return json_({ ok: false, error: 'missing' });
-    const p = {};   // προσωπικά στοιχεία: υποχρεωτικά (πρόσκληση ② και ⑦)
+    const p = {};   // προσωπικά στοιχεία: υποχρεωτικά (πρόσκληση ΚΟΥΜΠΙ 2 και ΚΟΥΜΠΙ 7)
     Object.keys(PERSONAL).forEach(k => { const v = clean(d[k]); if (v) p[k] = v; });
     if (!okDob_(p.dob) || !p.street || !p.city || !okPostcode_(p.postcode))
       return json_({ ok: false, error: 'missing' });
@@ -1488,7 +1488,7 @@ function notify_(r, f, status) {
     '\n\nΚατάσταση: ' + status + '\n' + SpreadsheetApp.getActive().getUrl(), { name: CONFIG.SENDER_NAME });
 }
 
-/* ④ σελίδα ιδρυτικών μελών: βρίσκεται στο site (γρήγορη, χωρίς το Apps Script), με κωδικό 1966 */
+/* ΚΟΥΜΠΙ 4 σελίδα ιδρυτικών μελών: βρίσκεται στο site (γρήγορη, χωρίς το Apps Script), με κωδικό 1966 */
 const MEMBERS_PAGE = CONFIG.SITE + '#founding-members';
 /** Η εφαρμογή ιστού δεν φτιάχνει πια σελίδα: όποιος ανοίξει το /exec πηγαίνει αμέσως στη σελίδα του site. */
 function doGet() {
