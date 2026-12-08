@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 8 · 08/12/2026 · Email που δεν είναι σαφές: σύνδεσμος για να το ανοίξετε κατευθείαν στο Gmail (στήλη «Email για έλεγχο» και καρτέλα «Email για έλεγχο»)
+// ΕΚΔΟΣΗ 9 · 08/12/2026 · Σελίδα ιδρυτικών μελών: πόσοι έχουν πλήρη στοιχεία για την αίτηση (στήλη «Στοιχεία» στην καρτέλα «Δημόσια») · μια χειροκίνητη «Αρνήθηκε» δεν αλλάζει σε «για έλεγχο»
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 8';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 9';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -1176,7 +1176,8 @@ function checkReplies_(sh, col, list, full) {
       if (setMailLink_(sh, col, r, msgId, when)) changed++;
       if (msg && review.add(msg, r)) toReview++;
     }
-    if (r.status === S.ACC || r.status === answer) return;   // μια καταγεγραμμένη αποδοχή δεν αλλάζει
+    // Μια καταγεγραμμένη αποδοχή δεν αλλάζει· ούτε μια άρνηση γίνεται «για έλεγχο» από ασαφές μήνυμα (ΕΚΔΟΣΗ 9).
+    if (r.status === S.ACC || r.status === answer || (r.status === S.DEC && answer === S.CHECK)) return;
     set_(sh, col, r, 'status', answer);
     set_(sh, col, r, 'reply_at', when);
     (answer === S.ACC ? accepted : check).addToThread(thread);
@@ -1276,14 +1277,16 @@ function updatePublicSheet_(list) {
     .map(r => {
       const k = conclaveKey_(r.conclave);
       const when = r.reply_at instanceof Date ? r.reply_at : (r.reply_at ? new Date(r.reply_at) : null);
-      return { k, row: [String(r.name).trim(), CONCLAVES[k] ? CONCLAVES[k][0] : String(r.conclave), when && !isNaN(when) ? Utilities.formatDate(when, tz, 'yyyy-MM-dd') : ''] };
+      // Στήλη «Στοιχεία»: ✓ όταν έχει όλα τα στοιχεία για την αίτηση (μόνο το σημάδι, όχι τα ίδια τα στοιχεία).
+      return { k, row: [String(r.name).trim(), CONCLAVES[k] ? CONCLAVES[k][0] : String(r.conclave), when && !isNaN(when) ? Utilities.formatDate(when, tz, 'yyyy-MM-dd') : '',
+        missing_(r).length ? '' : '✓'] };
     })
     .sort((a, b) => (order.indexOf(a.k) - order.indexOf(b.k)) || a.row[0].localeCompare(b.row[0], 'el'))
     .map(x => x.row);
   const invited = list.filter(r => !!r.sent_at || [S.SENT, S.ACC, S.DEC, S.CHECK].indexOf(r.status) >= 0).length;
-  const values = [['Ονοματεπώνυμο', 'Conclave', 'Ημ/νία αποδοχής']].concat(rows);
+  const values = [['Ονοματεπώνυμο', 'Conclave', 'Ημ/νία αποδοχής', 'Στοιχεία']].concat(rows);
   sh.clearContents();
-  sh.getRange(1, 1, values.length, 3).setNumberFormat('@').setValues(values);
+  sh.getRange(1, 1, values.length, 4).setNumberFormat('@').setValues(values);
   // Μόνο αριθμοί, χωρίς ονόματα: πόσοι προσκλήθηκαν συνολικά, για τη μπάρα προόδου του site.
   sh.getRange(1, 5, 2, 2).setValues([['Προσκλήθηκαν', 'Ενημερώθηκε'], [invited, Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm')]]);
   sh.setFrozenRows(1);

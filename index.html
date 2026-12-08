@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ΕΚΔΟΣΗ 6 · 08/12/2026 · Ιδρυτικά μέλη: πλήρης προβολή Γραμματείας (πράσινο ✓ πλήρη, μπλε λείπουν στοιχεία, κινητό, λεπτομέρειες, αρνήσεις/χωρίς απάντηση ανά Conclave) -->
+<!-- ΕΚΔΟΣΗ 7 · 08/12/2026 · Ιδρυτικά μέλη: πόσοι από όσους αποδέχτηκαν έχουν πλήρη στοιχεία για την αίτηση (σύνολο, μπάρα, ανά Conclave, ✓ δίπλα στο όνομα) -->
 <html lang="el">
 <head>
 <meta charset="utf-8"/>
@@ -445,6 +445,15 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .members-card li span { flex:1; font-weight:700; }
 .members-card li time { color:var(--muted); font-size:13px; white-space:nowrap; }
 .members-card .none { color:var(--muted); margin:12px 0 0; font-family:system-ui,sans-serif; }
+.fm-app { margin:0 0 18px; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-left:5px solid #1f7a3d; border-radius:10px; font-family:system-ui,sans-serif; }
+.fm-app p { margin:0 0 8px; font-size:16px; }
+.fm-app p b { color:#1f7a3d; font-size:20px; }
+.fm-app .bar { height:10px; background:#dbe7f7; border-radius:6px; overflow:hidden; }
+.fm-app .bar i { display:block; height:100%; background:#1f7a3d; border-radius:6px; }
+.fm-app small { display:block; margin-top:6px; color:var(--muted); font-size:13px; }
+.members-card .app-n { display:block; font:600 12px system-ui,sans-serif; color:#1f7a3d; text-align:right; margin-top:2px; }
+.members-card li .ok-mark { color:#1f7a3d; font-weight:700; }
+.members-card li .miss-mark { color:#1d4ed8; font-size:12px; white-space:nowrap; }
 .members-filter { display:grid; grid-template-columns:1fr minmax(180px,260px); gap:10px; margin:6px 0 4px; font-family:system-ui,sans-serif; }
 @media (max-width:560px){ .members-filter { grid-template-columns:1fr; } }
 .members-filter input, .members-filter select { font:16px system-ui,sans-serif; padding:10px 12px; border:1px solid #cdbfa8; border-radius:7px; min-height:44px; background:var(--surface); color:inherit; width:100%; }
@@ -788,6 +797,7 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
         <button class="replies-btn ghost" type="button" id="fm-off"><span data-copy="el">Απόκρυψη</span><span data-copy="en">Hide</span></button>
       </div>
       <div class="members-stats" id="members-stats"></div>
+      <div class="fm-app" id="fm-app" hidden></div>
       <div class="members-filter" role="search">
         <div><label for="members-q"><span data-copy="el">Αναζήτηση ονόματος ή επωνύμου</span><span data-copy="en">Search first name or surname</span></label>
           <input id="members-q" type="search" autocomplete="off" placeholder="π.χ. Παπαδόπουλος"></div>
@@ -1023,6 +1033,17 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
     return '<li class="fm ' + g + '" tabindex="0" data-fm="' + esc(m.id) + '"><span class="ic">' + FM_ICON[g] + '</span><span class="nm">' + highlight(m.name, words) + '</span>' +
       (ph ? '<a class="tel" href="tel:+' + ph + '">📞 ' + esc(m.phone) + '</a>' : '') + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</li>';
   }
+  // Πόσοι από όσους αποδέχτηκαν έχουν πλήρη στοιχεία για την αίτηση (Στοά, Περιστύλιο, ημ. γέννησης, διεύθυνση, Τ.Κ.).
+  function appBox(full, acc) {
+    const box = $('fm-app');
+    if (!acc) { box.hidden = true; return; }
+    const pct = Math.round(100 * full / acc);
+    box.innerHTML = '<p>' + t('Πλήρη στοιχεία για την αίτηση: <b>' + full + '</b> από ' + acc + ' (' + pct + '%)',
+      'Complete application details: <b>' + full + '</b> of ' + acc + ' (' + pct + '%)') + '</p><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<small>' + t('Λείπουν στοιχεία σε ' + (acc - full) + '. Πλήρη = Στοά και Περιστύλιο με έτος, ημερομηνία γέννησης, οδός, πόλη, Τ.Κ.',
+        'Details missing for ' + (acc - full) + '. Complete = Lodge and Chapter with year, date of birth, street, city, postcode.') + '</small>';
+    box.hidden = false;
+  }
   function renderDetail(words, only) {
     const match = m => words.every(w => fold(m.name).includes(w));
     const acc = detail.filter(m => m.status === 'Αποδέχτηκε'), full = acc.filter(m => !m.missing);
@@ -1030,7 +1051,8 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
     const order = { ok: 0, miss: 1, chk: 2, wait: 3, no: 4 };
     const byName = (a, b) => order[fmGroup(a)] - order[fmGroup(b)] || a.name.localeCompare(b.name, 'el');
     $('members-count').textContent = t(acc.length + ' ιδρυτικά μέλη', acc.length + ' founding members');
-    $('members-stats').innerHTML = '<div><b style="color:#1f7a3d">' + full.length + '</b><span>' + t('✓ Πλήρη στοιχεία', '✓ Complete') + '</span></div>' +
+    appBox(full.length, acc.length);
+    $('members-stats').innerHTML = '<div><b style="color:#1f7a3d">' + full.length + ' / ' + acc.length + '</b><span>' + t('✓ Πλήρη στοιχεία αίτησης', '✓ Complete for application') + '</span></div>' +
       '<div><b style="color:#1d4ed8">' + (acc.length - full.length) + '</b><span>' + t('Λείπουν στοιχεία', 'Details missing') + '</span></div>' +
       '<div><b style="color:#b3261e">' + dec.length + '</b><span>' + t('Αρνήθηκαν', 'Declined') + '</span></div>' +
       '<div><b>' + (detail.length - acc.length - dec.length) + '</b><span>' + t('Χωρίς απάντηση / έλεγχος', 'No reply / to check') + '</span></div>';
@@ -1042,7 +1064,9 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
       shown += all.length;
       if (words.length && !all.length) return '';
       const nNo = rest.filter(m => m.status === 'Αρνήθηκε').length;
-      return '<section class="members-card"><header><div><div class="city">' + esc(el() ? c[1] : c[2]) + '</div><h3>' + esc(c[0]) + '</h3></div><div class="count">' + yes.length + '</div></header>' +
+      const yesFull = yes.filter(m => !m.missing).length;
+      return '<section class="members-card"><header><div><div class="city">' + esc(el() ? c[1] : c[2]) + '</div><h3>' + esc(c[0]) + '</h3></div><div><div class="count">' + yes.length + '</div>' +
+        (yes.length ? '<span class="app-n">✓ ' + yesFull + '/' + yes.length + ' ' + t('πλήρη', 'complete') + '</span>' : '') + '</div></header>' +
         (yes.length ? '<ol>' + yes.map(m => fmRow(m, words)).join('') + '</ol>' : '<p class="none">' + t('Καμία αποδοχή ακόμη.', 'No acceptances yet.') + '</p>') +
         (rest.length ? '<details class="fm-more"' + (words.length ? ' open' : '') + '><summary>' + t('Αρνήσεις / χωρίς απάντηση', 'Declined / no reply') + ' (' + rest.length + (nNo ? ' · ' + nNo + ' ✗' : '') + ')</summary><ol>' +
           rest.map(m => fmRow(m, words)).join('') + '</ol></details>' : '') + '</section>';
@@ -1120,7 +1144,8 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
       const rows = parseCSV(await res.text());
       const head = rows[0] || [], info = rows[1] || [];
       data = {
-        members: rows.slice(1).filter(r => (r[0] || '').trim()).map(r => ({ name: r[0].trim(), conclave: (r[1] || '').trim(), date: (r[2] || '').trim() })),
+        members: rows.slice(1).filter(r => (r[0] || '').trim()).map(r => ({ name: r[0].trim(), conclave: (r[1] || '').trim(), date: (r[2] || '').trim(), full: (r[3] || '').trim() === '✓' })),
+        hasFull: (head[3] || '').trim() === 'Στοιχεία',
         invited: head[4] === 'Προσκλήθηκαν' ? Number(info[4]) || 0 : 0,
         updated: head[5] === 'Ενημερώθηκε' ? (info[5] || '') : ''
       };
@@ -1148,15 +1173,21 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
                : t('Δεν βρέθηκε μέλος με αυτά τα κριτήρια.', 'No member matches these filters.')) : '';
     const total = data.members.length;
     $('members-count').textContent = t(total + ' ιδρυτικά μέλη', total + ' founding members');
+    const nFull = data.members.filter(m => m.full).length;
+    if (data.hasFull) appBox(nFull, total); else $('fm-app').hidden = true;
     $('members-stats').innerHTML =
       '<div><b>' + total + '</b><span>' + t('Αποδέχθηκαν', 'Accepted') + '</span></div>' +
+      (data.hasFull ? '<div><b style="color:#1f7a3d">' + nFull + ' / ' + total + '</b><span>' + t('✓ Πλήρη στοιχεία αίτησης', '✓ Complete for application') + '</span></div>' : '') +
       (data.invited ? '<div><b>' + data.invited + '</b><span>' + t('Προσκλήθηκαν', 'Invited') + '</span></div>' +
         '<div><b>' + Math.round(100 * total / data.invited) + '%</b><span>' + t('Ποσοστό αποδοχής', 'Acceptance rate') + '</span></div>' : '');
     $('members-grid').innerHTML = groups.map(g => {
       const city = el() ? g.c[1] : g.c[2];
       return '<section class="members-card"><header><div>' + (city ? '<div class="city">' + esc(city) + '</div>' : '') +
-        '<h3>' + esc(g.c[0]) + '</h3></div><div class="count">' + g.list.length + '</div></header>' +
-        (g.list.length ? '<ol>' + g.list.map(m => '<li><span>' + highlight(m.name, words) + '</span><time>' + esc(date(m.date)) + '</time></li>').join('') + '</ol>'
+        '<h3>' + esc(g.c[0]) + '</h3></div><div><div class="count">' + g.list.length + '</div>' +
+        (data.hasFull && g.list.length ? '<span class="app-n">✓ ' + g.list.filter(m => m.full).length + '/' + g.list.length + ' ' + t('πλήρη', 'complete') + '</span>' : '') + '</div></header>' +
+        (g.list.length ? '<ol>' + g.list.map(m => '<li><span>' + highlight(m.name, words) + '</span>' +
+          (data.hasFull ? (m.full ? '<b class="ok-mark" title="' + t('Πλήρη στοιχεία', 'Complete') + '">✓</b>' : '<small class="miss-mark">' + t('λείπουν στοιχεία', 'details missing') + '</small>') : '') +
+          '<time>' + esc(date(m.date)) + '</time></li>').join('') + '</ol>'
                        : '<p class="none">' + t('Καμία αποδοχή ακόμη.', 'No acceptances yet.') + '</p>') + '</section>';
     }).join('');
     $('members-updated').textContent = data.updated ? t('Ενημέρωση φύλλου: ', 'Sheet updated: ') + date(data.updated) + ' ' + data.updated.slice(11) : '';
