@@ -1,10 +1,10 @@
-// ΕΚΔΟΣΗ 9 · 08/12/2026 · Σελίδα ιδρυτικών μελών: πόσοι έχουν πλήρη στοιχεία για την αίτηση (στήλη «Στοιχεία» στην καρτέλα «Δημόσια») · μια χειροκίνητη «Αρνήθηκε» δεν αλλάζει σε «για έλεγχο»
+// ΕΚΔΟΣΗ 10 · 08/12/2026 · Πίνακας όλων των προσκεκλημένων στη σελίδα ιδρυτικών μελών: η Στοά κάθε μέλους από τον ιδιωτικό κατάλογο
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 9';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 10';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -864,7 +864,11 @@ function admin_(d) {
   if (String(d.key || '') !== k) { cache.put('adm_fail', String(fails + 1), 900); return { ok: false, error: 'key' }; }
   if (d.op === 'check') return { ok: true };
   if (d.op === 'search') return { ok: true, results: dirSearch_(String(d.q || ''), rows_().list) };
-  if (d.op === 'list') return { ok: true, members: rows_().list.map(memberOut_), conclaves: conclaveList_(), statuses: statusList_() };
+  if (d.op === 'list') {
+    // ΕΚΔΟΣΗ 10: «home_lodge» = η Στοά του μέλους από τον ιδιωτικό κατάλογο (για τον πίνακα όλων των προσκεκλημένων).
+    let home = () => ''; try { home = dirLodge_(); } catch (e) {}
+    return { ok: true, members: rows_().list.map(r => Object.assign(memberOut_(r), { home_lodge: home(r) })), conclaves: conclaveList_(), statuses: statusList_() };
+  }
   if (d.op === 'save') return saveMember_(d.member || {});
   return { ok: false, error: 'op' };
 }
@@ -900,6 +904,18 @@ function directory_() {
   }).filter(r => r[0] || r[1]);
   try { c.put('dir_v1', JSON.stringify(out), 600); } catch (e) {}   // >100KB δεν χωρά στην cache: απλώς διαβάζεται κάθε φορά
   return out;
+}
+/** Βρίσκει τη Στοά ενός μέλους στον ιδιωτικό κατάλογο: με email, μετά κινητό, μετά ονοματεπώνυμο. */
+function dirLodge_() {
+  const byE = {}, byP = {}, byN = {};
+  directory_().forEach(d => {
+    const lodge = d[4] ? d[4] + (d[5] ? ' αρ. ' + d[5] : '') : '';
+    if (!lodge) return;
+    const e = String(d[3] || '').trim().toLowerCase(); if (e && !byE[e]) byE[e] = lodge;
+    const p = digits_(d[2]).slice(-10); if (p.length === 10 && !byP[p]) byP[p] = lodge;
+    [d[0] + ' ' + d[1], d[1] + ' ' + d[0]].forEach(n => { const k = foldKey_(n); if (k && !byN[k]) byN[k] = lodge; });
+  });
+  return r => byE[String(r.email || '').trim().toLowerCase()] || byP[digits_(r.phone).slice(-10)] || byN[foldKey_(r.name)] || '';
 }
 /** Έξυπνη αναζήτηση: κάθε λέξη πρέπει να ταιριάζει σε επώνυμο, όνομα, email, κινητό ή Στοά (χωρίς τόνους/πεζά). */
 function dirSearch_(q, list) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ΕΚΔΟΣΗ 7 · 08/12/2026 · Ιδρυτικά μέλη: πόσοι από όσους αποδέχτηκαν έχουν πλήρη στοιχεία για την αίτηση (σύνολο, μπάρα, ανά Conclave, ✓ δίπλα στο όνομα) -->
+<!-- ΕΚΔΟΣΗ 8 · 08/12/2026 · Ιδρυτικά μέλη: πατώντας «Προσκλήθηκαν» ανοίγει πίνακας όλων των προσκεκλημένων (Στοά, τηλέφωνο, κατάσταση, πράσινοι όσοι δέχτηκαν, φίλτρα) -->
 <html lang="el">
 <head>
 <meta charset="utf-8"/>
@@ -525,6 +525,36 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
 .fm-dlg .miss { color:#1d4ed8; font-weight:700; } .fm-dlg .done { color:#1f7a3d; font-weight:700; }
 .fm-dlg .links { display:flex; gap:14px; flex-wrap:wrap; padding:0 16px 16px; }
 @media (max-width:560px){ .fm-dlg dl { grid-template-columns:1fr; } .fm-dlg dt { margin-top:6px; } }
+.members-stats .fm-inv { cursor:pointer; border-color:#642078; box-shadow:0 0 0 1px #64207833 inset; }
+.members-stats .fm-inv:hover, .members-stats .fm-inv:focus-visible { background:#f6eef9; outline:none; }
+.members-stats .fm-inv em { display:block; font-style:normal; font-size:12px; color:#642078; font-weight:600; margin-top:2px; }
+.fm-tbl { width:min(1100px,calc(100vw - 16px)); max-height:calc(100vh - 24px); }
+.fm-tbl[open] { display:flex; flex-direction:column; }
+.fm-tbl .bar2 { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; border-bottom:1px solid #eadfcb; }
+.fm-tbl .seg { display:flex; flex-wrap:wrap; gap:6px; }
+.fm-tbl .seg button { border:1px solid #d9cfe0; background:#fff; border-radius:999px; padding:6px 12px; font:600 13px system-ui,sans-serif; cursor:pointer; color:#3b2f40; }
+.fm-tbl .seg button[aria-pressed="true"] { background:#642078; border-color:#642078; color:#fff; }
+.fm-tbl .seg button.s-ok[aria-pressed="true"] { background:#1f7a3d; border-color:#1f7a3d; }
+.fm-tbl .seg button.s-no[aria-pressed="true"] { background:#b3261e; border-color:#b3261e; }
+.fm-tbl .bar2 input, .fm-tbl .bar2 select { border:1px solid #d9cfe0; border-radius:8px; padding:7px 10px; font:14px system-ui,sans-serif; min-width:0; }
+.fm-tbl .bar2 input { flex:1 1 180px; }
+.fm-tbl .wrap { overflow:auto; flex:1; }
+.fm-tbl table { width:100%; border-collapse:collapse; font-size:14px; }
+.fm-tbl th { position:sticky; top:0; background:#f7f2ea; text-align:left; padding:8px 10px; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#6b5d70; z-index:1; }
+.fm-tbl td { padding:8px 10px; border-top:1px solid #eee5f1; vertical-align:top; }
+.fm-tbl td.n { color:#8a7d90; text-align:right; width:1%; }
+.fm-tbl td.nm { font-weight:700; }
+.fm-tbl td.tel a { white-space:nowrap; color:inherit; }
+.fm-tbl tbody tr { cursor:pointer; }
+.fm-tbl tr.ok td { background:#e8f5ec; } .fm-tbl tr.ok td.st { color:#1f7a3d; font-weight:700; }
+.fm-tbl tr.no td { background:#fdecea; } .fm-tbl tr.no td.st { color:#b3261e; font-weight:700; }
+.fm-tbl tr.chk td { background:#fff6dd; } .fm-tbl tr.chk td.st { color:#8a5a00; font-weight:700; }
+.fm-tbl tbody tr:hover td { filter:brightness(.97); }
+.fm-tbl .foot { margin:0; padding:8px 16px 12px; color:#6b5d70; font-size:13px; border-top:1px solid #eadfcb; }
+.fm-tbl small.miss2 { display:block; color:#1d4ed8; font-weight:400; font-size:12px; }
+@media (max-width:700px){ .fm-tbl thead { display:none; } .fm-tbl tr { display:grid; grid-template-columns:auto 1fr; border-top:1px solid #e3d8e8; }
+  .fm-tbl td { border:0; padding:3px 10px; } .fm-tbl td.n { grid-row:span 5; padding-top:8px; } .fm-tbl td.nm { padding-top:8px; }
+  .fm-tbl td.cc, .fm-tbl td.lg { font-size:13px; color:#4a3f4f; } .fm-tbl td.tel, .fm-tbl td.st { padding-bottom:8px; } }
 .members-updated { text-align:center; color:var(--muted); font:13px system-ui,sans-serif; margin:18px 0 0; }
 </style>
 </head>
@@ -807,6 +837,9 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
       <p class="members-match" id="members-match" aria-live="polite"></p>
       <div class="members-grid" id="members-grid"></div>
       <p class="members-updated" id="members-updated"></p>
+      <dialog class="fm-dlg fm-tbl" id="fm-tbl"><header><h3 id="fm-tbl-t"></h3><button type="button" id="fm-tbl-x" aria-label="Κλείσιμο">×</button></header>
+        <div class="bar2"><div class="seg" id="fm-tbl-seg"></div><input type="search" id="fm-tbl-q"/><select id="fm-tbl-c"></select></div>
+        <div class="wrap"><table><thead id="fm-tbl-h"></thead><tbody id="fm-tbl-b"></tbody></table></div><p class="foot" id="fm-tbl-n"></p></dialog>
       <dialog class="fm-dlg" id="fm-dlg"><header><h3 id="fm-dlg-t"></h3><button type="button" id="fm-dlg-x" aria-label="Κλείσιμο">×</button></header><div id="fm-dlg-b"></div></dialog>
     </div>
   </section>
@@ -1018,6 +1051,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
       else { detail = j.members || []; $('fm-key-err').textContent = ''; }
     } catch (e) { $('fm-key-err').textContent = t('Η σύνδεση με το Excel δεν απάντησε.', 'The sheet did not answer.'); }
     fmShow(); render();
+    if (detail && tblWanted) { tblWanted = false; openTable(); }
   }
   function fmShow() { $('fm-key-form').hidden = !!detail; $('fm-on').hidden = !detail; }
   $('fm-key-form').addEventListener('submit', e => { e.preventDefault(); adminKey = $('fm-key').value.trim(); if (!adminKey) return;
@@ -1033,6 +1067,56 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
     return '<li class="fm ' + g + '" tabindex="0" data-fm="' + esc(m.id) + '"><span class="ic">' + FM_ICON[g] + '</span><span class="nm">' + highlight(m.name, words) + '</span>' +
       (ph ? '<a class="tel" href="tel:+' + ph + '">📞 ' + esc(m.phone) + '</a>' : '') + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</li>';
   }
+  // Πίνακας όλων των προσκεκλημένων: ανοίγει πατώντας το κουτάκι «Προσκλήθηκαν» (χρειάζεται κωδικό διαχείρισης).
+  const invitedOf = list => list.filter(m => m.sent_at || ['Στάλθηκε', 'Αποδέχτηκε', 'Αρνήθηκε', 'Απάντηση για έλεγχο', 'Σφάλμα αποστολής'].includes(m.status));
+  const invBox = n => '<div class="fm-inv" role="button" tabindex="0" id="fm-inv"><b>' + n + '</b><span>' + t('Προσκλήθηκαν', 'Invited') + '</span><em>' +
+    t('▸ Πατήστε για τον πίνακα όλων', '▸ Tap for the full table') + '</em></div>';
+  let tblFilter = 'all', tblWanted = false;
+  const tblGroup = m => m.status === 'Αποδέχτηκε' ? 'ok' : m.status === 'Αρνήθηκε' ? 'no' : m.status === 'Απάντηση για έλεγχο' ? 'chk' : 'wait';
+  function openTable() {
+    if (!detail) {   // χωρίς κωδικό: ζητά τον κωδικό και ανοίγει τον πίνακα μόλις μπει
+      tblWanted = true; const f = $('fm-key'); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus();
+      $('fm-key-err').textContent = t('Για τον πίνακα με τηλέφωνα και Στοές βάλτε τον κωδικό διαχείρισης.', 'Enter the admin key to see the table with phones and lodges.');
+      return;
+    }
+    $('fm-tbl-t').textContent = t('Όλοι οι προσκεκλημένοι', 'All invited brethren');
+    $('fm-tbl-q').placeholder = t('Αναζήτηση ονόματος, Στοάς ή τηλεφώνου', 'Search name, lodge or phone');
+    $('fm-tbl-c').innerHTML = '<option value="">' + t('Όλα τα Conclaves', 'All Conclaves') + '</option>' +
+      CONCLAVES.map((c, i) => '<option value="' + FM_KEYS[i] + '">' + esc(c[0]) + '</option>').join('');
+    $('fm-tbl-h').innerHTML = '<tr><th>#</th><th>' + t('Ονοματεπώνυμο', 'Name') + '</th><th>Conclave</th><th>' + t('Στοά', 'Lodge') + '</th><th>' +
+      t('Τηλέφωνο', 'Phone') + '</th><th>' + t('Κατάσταση', 'Status') + '</th></tr>';
+    renderTable(); $('fm-tbl').showModal();
+  }
+  function renderTable() {
+    const all = invitedOf(detail), cnt = g => all.filter(m => g === 'all' || tblGroup(m) === g || (g === 'wait' && tblGroup(m) === 'chk')).length;
+    const segs = [['all', t('Όλοι', 'All'), ''], ['ok', t('✓ Δέχτηκαν', '✓ Accepted'), 's-ok'], ['no', t('✗ Αρνήθηκαν', '✗ Declined'), 's-no'], ['wait', t('Δεν απάντησαν ακόμη', 'No answer yet'), '']];
+    $('fm-tbl-seg').innerHTML = segs.map(s => '<button type="button" class="' + s[2] + '" data-f="' + s[0] + '" aria-pressed="' + (tblFilter === s[0]) + '">' + s[1] + ' (' + cnt(s[0]) + ')</button>').join('');
+    const words = fold($('fm-tbl-q').value).split(/\s+/).filter(Boolean), cc = $('fm-tbl-c').value;
+    const lodgeOf = m => m.home_lodge || (m.lodge ? m.lodge.split(' · ')[0] : '');
+    const order = { ok: 0, chk: 1, wait: 2, no: 3 };
+    const rows = all.filter(m => (tblFilter === 'all' || tblGroup(m) === tblFilter || (tblFilter === 'wait' && tblGroup(m) === 'chk')) && (!cc || m.conclaveKey === cc) &&
+        words.every(w => fold(m.name + ' ' + lodgeOf(m) + ' ' + String(m.phone).replace(/\D/g, '')).includes(w)))
+      .sort((a, b) => FM_KEYS.indexOf(a.conclaveKey) - FM_KEYS.indexOf(b.conclaveKey) || order[tblGroup(a)] - order[tblGroup(b)] || a.name.localeCompare(b.name, 'el'));
+    $('fm-tbl-b').innerHTML = rows.map((m, i) => {
+      const g = tblGroup(m), ph = tel(m.phone), c = CONCLAVES[FM_KEYS.indexOf(m.conclaveKey)];
+      const st = g === 'ok' ? '✓ ' + t('Δέχτηκε', 'Accepted') + (m.missing ? '<small class="miss2">' + t('λείπουν: ', 'missing: ') + esc(m.missing) + '</small>' : '')
+        : g === 'no' ? '✗ ' + t('Αρνήθηκε', 'Declined') : g === 'chk' ? '? ' + t('Για έλεγχο', 'To check') : esc(m.status === 'Στάλθηκε' ? t('Δεν απάντησε', 'No answer') : m.status || '—');
+      return '<tr class="' + g + '" data-fm="' + esc(m.id) + '"><td class="n">' + (i + 1) + '</td><td class="nm">' + highlight(m.name, words) + '</td><td class="cc">' +
+        esc(c ? c[0].replace(' Conclave', '') + ' · ' + (el() ? c[1] : c[2]) : m.conclave) + '</td><td class="lg">' + esc(lodgeOf(m) || '—') + '</td><td class="tel">' +
+        (ph ? '<a href="tel:+' + ph + '">📞 ' + esc(m.phone) + '</a>' : '—') + '</td><td class="st">' + st + '</td></tr>';
+    }).join('') || '<tr><td colspan="6">' + t('Κανένα αποτέλεσμα.', 'No results.') + '</td></tr>';
+    $('fm-tbl-n').textContent = t('Εμφανίζονται ' + rows.length + ' από ' + all.length + ' προσκεκλημένους. Πατήστε μια γραμμή για όλα τα στοιχεία.',
+      rows.length + ' of ' + all.length + ' invited shown. Tap a row for all details.');
+  }
+  $('members-stats').addEventListener('click', e => { if (e.target.closest('#fm-inv')) openTable(); });
+  $('members-stats').addEventListener('keydown', e => { if (e.target.closest('#fm-inv') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTable(); } });
+  $('fm-tbl-seg').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { tblFilter = b.dataset.f; renderTable(); } });
+  $('fm-tbl-q').addEventListener('input', renderTable);
+  $('fm-tbl-c').addEventListener('change', renderTable);
+  $('fm-tbl-b').addEventListener('click', e => { if (e.target.closest('a')) return; const tr = e.target.closest('[data-fm]'); if (tr) fmOpen(tr.dataset.fm); });
+  $('fm-tbl-x').addEventListener('click', () => $('fm-tbl').close());
+  $('fm-tbl').addEventListener('click', e => { if (e.target === $('fm-tbl')) $('fm-tbl').close(); });
+
   // Πόσοι από όσους αποδέχτηκαν έχουν πλήρη στοιχεία για την αίτηση (Στοά, Περιστύλιο, ημ. γέννησης, διεύθυνση, Τ.Κ.).
   function appBox(full, acc) {
     const box = $('fm-app');
@@ -1055,7 +1139,8 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
     $('members-stats').innerHTML = '<div><b style="color:#1f7a3d">' + full.length + ' / ' + acc.length + '</b><span>' + t('✓ Πλήρη στοιχεία αίτησης', '✓ Complete for application') + '</span></div>' +
       '<div><b style="color:#1d4ed8">' + (acc.length - full.length) + '</b><span>' + t('Λείπουν στοιχεία', 'Details missing') + '</span></div>' +
       '<div><b style="color:#b3261e">' + dec.length + '</b><span>' + t('Αρνήθηκαν', 'Declined') + '</span></div>' +
-      '<div><b>' + (detail.length - acc.length - dec.length) + '</b><span>' + t('Χωρίς απάντηση / έλεγχος', 'No reply / to check') + '</span></div>';
+      '<div><b>' + (detail.length - acc.length - dec.length) + '</b><span>' + t('Χωρίς απάντηση / έλεγχος', 'No reply / to check') + '</span></div>' +
+      invBox(invitedOf(detail).length);
     let shown = 0;
     $('members-grid').innerHTML = CONCLAVES.map((c, i) => {
       if (only && key(only) !== key(c[0])) return '';
@@ -1178,7 +1263,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
     $('members-stats').innerHTML =
       '<div><b>' + total + '</b><span>' + t('Αποδέχθηκαν', 'Accepted') + '</span></div>' +
       (data.hasFull ? '<div><b style="color:#1f7a3d">' + nFull + ' / ' + total + '</b><span>' + t('✓ Πλήρη στοιχεία αίτησης', '✓ Complete for application') + '</span></div>' : '') +
-      (data.invited ? '<div><b>' + data.invited + '</b><span>' + t('Προσκλήθηκαν', 'Invited') + '</span></div>' +
+      (data.invited ? invBox(data.invited) +
         '<div><b>' + Math.round(100 * total / data.invited) + '%</b><span>' + t('Ποσοστό αποδοχής', 'Acceptance rate') + '</span></div>' : '');
     $('members-grid').innerHTML = groups.map(g => {
       const city = el() ? g.c[1] : g.c[2];
