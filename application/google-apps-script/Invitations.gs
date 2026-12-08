@@ -1,4 +1,4 @@
-// ΕΚΔΟΣΗ 19 · 08/12/2026 · Διόρθωση: κενά πεδία από email (π.χ. «·», «-») δεν γράφονται πια ως Στοά / Περιστύλιο / στοιχεία
+// ΕΚΔΟΣΗ 20 · 08/12/2026 · Νέα στήλη «WhatsApp στοιχεία»: σε όσους λείπουν στοιχεία, σύνδεσμος WhatsApp με έτοιμο προσωπικό κείμενο (ΚΟΥΜΠΙ 9Α)
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
@@ -141,6 +141,7 @@ function rows_() {
   { const i = head.indexOf(CHECK_COL); if (i >= 0) col.checkLink = i; }
   { const i = head.indexOf(LASTMAIL_COL); if (i >= 0) col.lastMail = i; }
   { const i = head.indexOf(FULLCONF_COL); if (i >= 0) col.fullConf = i; }
+  { const i = head.indexOf(WAMISS_COL); if (i >= 0) col.waMiss = i; }
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -926,7 +927,38 @@ function refreshMissing_(sh, col, list) {
     lm[r._row - 2] = [r.lastMail];
   });
   sh.getRange(2, col.lastMail + 1, lm.length, 1).setValues(lm);
+  refreshWaMissing_(sh, col, list);
   return n;
+}
+/* ΕΚΔΟΣΗ 20: στήλη «WhatsApp στοιχεία». Σε κάθε μέλος που αποδέχτηκε και του λείπουν στοιχεία, πράσινος σύνδεσμος
+ * «📲 WhatsApp: Στοά, …». Πατώντας τον ανοίγει το WhatsApp του μέλους με έτοιμο το προσωπικό κείμενο (μόνο τα πεδία που λείπουν
+ * + προσωπικός σύνδεσμος φόρμας). Πατάτε μόνο Αποστολή. Όταν συμπληρωθούν τα στοιχεία, ο σύνδεσμος σβήνει στο επόμενο ΚΟΥΜΠΙ 9Α. */
+const WAMISS_COL = 'WhatsApp στοιχεία';
+function waMissUrl_(r) {
+  const wa = waNumber_(r.phone);
+  return wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(waText_(r, 'missing')) : '';
+}
+function refreshWaMissing_(sh, col, list) {
+  if (col.waMiss == null) {
+    const c = sh.getLastColumn() + 1;
+    sh.getRange(1, c).setValue(WAMISS_COL).setFontWeight('bold').setFontColor('#1b7f3b');
+    col.waMiss = c - 1;
+  }
+  const last = sh.getLastRow();
+  if (last < 2) return;
+  const out = []; for (let i = 2; i <= last; i++) out.push([SpreadsheetApp.newRichTextValue().setText('').build()]);
+  const green = SpreadsheetApp.newTextStyle().setForegroundColor('#1b7f3b').setBold(true).setUnderline(true).build();
+  list.forEach(r => {
+    if (r.status !== S.ACC) return;
+    const need = missing_(r);
+    if (!need.length) return;
+    const url = waMissUrl_(r);
+    const txt = url ? '📲 WhatsApp: ' + need.map(k => MISSING_SHORT[k]).join(', ') : '⚠ χωρίς σωστό κινητό';
+    const b = SpreadsheetApp.newRichTextValue().setText(txt);
+    if (url) b.setLinkUrl(url).setTextStyle(green);
+    out[r._row - 2] = [b.build()];
+  });
+  sh.getRange(2, col.waMiss + 1, out.length, 1).setRichTextValues(out);
 }
 function needMissing_(list, all) {
   const today = MISSING_NOTE + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
@@ -980,7 +1012,7 @@ function updateMissingColumn() {
   const acc = list.filter(r => r.status === S.ACC);
   const by = MISSING_KEYS.map(k => MISSING_SHORT[k] + ': ' + acc.filter(r => missing_(r).indexOf(k) >= 0).length).join('\n');
   SpreadsheetApp.getUi().alert('ΚΟΥΜΠΙ 9 Λείπουν στοιχεία', 'Ενημερώθηκε η στήλη «' + MISSING_COL + '».\n\nΑποδέχτηκαν: ' + acc.length +
-    '\nΜε πλήρη στοιχεία: ' + (acc.length - n) + '\nΜε κενά: ' + n +
+    '\nΜε πλήρη στοιχεία: ' + (acc.length - n) + '\nΜε κενά: ' + n + '\n\nΣτη στήλη «' + WAMISS_COL + '» πατήστε τον πράσινο σύνδεσμο κάθε γραμμής: ανοίγει το WhatsApp με έτοιμο το κείμενο, πατάτε Αποστολή.' +
     (list.fixedDob ? '\nΔιορθώθηκε η μορφή ημερομηνίας γέννησης σε ' + list.fixedDob + ' γραμμές (ΗΗ/ΜΜ/ΕΕΕΕ).' : '') + '\n\nΑνά πεδίο:\n' + by, SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function sendMissingTestToMe() {
@@ -1201,7 +1233,8 @@ function fmtCell_(v, withTime) {
 function memberOut_(r) {
   const o = { id: String(r.id).trim(), conclaveKey: conclaveKey_(r.conclave), sent_at: fmtCell_(r.sent_at, true), reply_at: fmtCell_(r.reply_at, true),
     missing: r.status === S.ACC ? missing_(r).map(k => MISSING_SHORT[k]).join(', ') : '',
-    confirmed: fmtCell_(r.fullConf, true) };   // ΕΚΔΟΣΗ 19: πότε στάλθηκε η επιβεβαίωση πλήρων στοιχείων (ΚΟΥΜΠΙ 13)
+    confirmed: fmtCell_(r.fullConf, true),   // ΕΚΔΟΣΗ 19: πότε στάλθηκε η επιβεβαίωση πλήρων στοιχείων (ΚΟΥΜΠΙ 13)
+    wa_missing: r.status === S.ACC && missing_(r).length ? waMissUrl_(r) : '' };   // ΕΚΔΟΣΗ 20: WhatsApp με το ειδικό κείμενο
   EDIT_KEYS.forEach(k => o[k] = fmtCell_(r[k]));
   return o;
 }

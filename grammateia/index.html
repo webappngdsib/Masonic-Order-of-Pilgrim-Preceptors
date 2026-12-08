@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ΕΚΔΟΣΗ 3 · 08/12/2026 · Απλή σελίδα: χρώματα όπως στο Excel (πράσινο πλήρη · πορτοκαλί λείπουν · κόκκινο αρνήθηκαν · μαύρο χωρίς απάντηση), φίλτρα με ένα πάτημα, email/κινητό σε κάθε γραμμή -->
+<!-- ΕΚΔΟΣΗ 4 · 08/12/2026 · Σε όσους λείπουν στοιχεία: πράσινο κουμπί «📲 WhatsApp για στοιχεία» με έτοιμο προσωπικό κείμενο (μόνο τα πεδία που λείπουν + σύνδεσμος φόρμας) -->
 <html lang="el">
 <head>
 <meta charset="utf-8">
@@ -76,6 +76,7 @@ li.flash{outline:3px solid var(--gold)}
 .who .ct{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:14px}
 .who .ct a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere} .who .ct a:hover{text-decoration:underline}
 .who .lack{color:var(--part);font-weight:600;font-size:13px;display:block}
+a.wam{display:inline-block;background:#25d366;color:#fff!important;text-decoration:none;font-weight:700;font-size:13px;padding:5px 10px;border-radius:6px;margin:4px 0}
 .pill{font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap;font-weight:600}
 .s-ok .pill{color:var(--ok)} .s-part .pill{color:var(--part)} .s-no .pill{color:var(--no)} .s-chk .pill{color:var(--chk)} .s-wait .pill{color:var(--wait)}
 .empty{color:var(--muted);padding:10px 14px;font-size:14px}
@@ -214,9 +215,10 @@ function row(m) {
   const ph = String(m.phone || '').replace(/\D/g, ''), tel = ph.length === 10 ? '30' + ph : ph;
   const ct = (m.email ? `<a href="mailto:${esc(m.email)}">✉ ${esc(m.email)}</a>` : '') + (ph ? `<a href="tel:+${esc(tel)}">📞 ${esc(m.phone)}</a>` : '');
   const lack = g === 'part' ? `<span class="lack">Λείπουν: ${esc(m.missing)}</span>` : '';
+  const wam = g === 'part' && m.wa_missing ? `<a class="wam" href="${esc(m.wa_missing)}" target="_blank" rel="noopener">📲 WhatsApp για στοιχεία</a>` : '';
   const conf = g === 'ok' && m.confirmed ? ' · επιβεβαίωση ' + m.confirmed : '';
   const pill = { ok: 'Πλήρη', part: 'Λείπουν', wait: 'Δεν απάντησε', no: 'Αρνήθηκε', chk: 'Για έλεγχο' }[g];
-  return `<li class="s-${g}" data-id="${esc(m.id)}"><div class="who"><b>${esc(m.name)}</b>${lack}<div class="ct">${ct}</div><small>${esc(sub + conf)}</small></div>` +
+  return `<li class="s-${g}" data-id="${esc(m.id)}"><div class="who"><b>${esc(m.name)}</b>${lack}${wam}<div class="ct">${ct}</div><small>${esc(sub + conf)}</small></div>` +
     `<span class="pill">${pill}</span><button class="btn ghost" data-view="${esc(m.id)}">Στοιχεία</button></li>`;
 }
 function addBox(k) {
@@ -247,7 +249,7 @@ function view(id) {
     ${f('Σεβάσμιος Στοάς', m.lodge)}${f('Πρώτος Άρχων Περιστυλίου', m.chapter)}${f('Ημ. γέννησης', m.dob)}${f('Διεύθυνση', addr)}
     ${f('Λείπουν', grp(m) === 'part' ? m.missing : '', 'miss')}${f('Επιβεβαίωση στοιχείων', m.confirmed)}${f('Email', m.email)}${f('Κινητό', m.phone)}${f('Σημειώσεις', m.notes)}</dl>
     ${has ? '' : '<p class="empty" style="padding:0">Δεν έχει έρθει ακόμη απάντηση.</p>'}
-    <div class="links">${m.email ? `<a href="mailto:${esc(m.email)}">✉ Email</a>` : ''}${ph ? `<a href="tel:+${esc(ph.length === 10 ? '30' + ph : ph)}">📞 Κλήση</a><a href="https://wa.me/${esc(ph.length === 10 ? '30' + ph : ph)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`;
+    <div class="links">${grp(m) === 'part' && m.wa_missing ? `<a class="wam" href="${esc(m.wa_missing)}" target="_blank" rel="noopener">📲 WhatsApp για στοιχεία</a>` : ''}${m.email ? `<a href="mailto:${esc(m.email)}">✉ Email</a>` : ''}${ph ? `<a href="tel:+${esc(ph.length === 10 ? '30' + ph : ph)}">📞 Κλήση</a><a href="https://wa.me/${esc(ph.length === 10 ? '30' + ph : ph)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`;
   $('dlg').showModal();
 }
 $('dlg-x').onclick = () => $('dlg').close();
