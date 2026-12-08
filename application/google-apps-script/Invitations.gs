@@ -1200,7 +1200,8 @@ function fmtCell_(v, withTime) {
 }
 function memberOut_(r) {
   const o = { id: String(r.id).trim(), conclaveKey: conclaveKey_(r.conclave), sent_at: fmtCell_(r.sent_at, true), reply_at: fmtCell_(r.reply_at, true),
-    missing: r.status === S.ACC ? missing_(r).map(k => MISSING_SHORT[k]).join(', ') : '' };
+    missing: r.status === S.ACC ? missing_(r).map(k => MISSING_SHORT[k]).join(', ') : '',
+    confirmed: fmtCell_(r.fullConf, true) };   // ΕΚΔΟΣΗ 19: πότε στάλθηκε η επιβεβαίωση πλήρων στοιχείων (ΚΟΥΜΠΙ 13)
   EDIT_KEYS.forEach(k => o[k] = fmtCell_(r[k]));
   return o;
 }

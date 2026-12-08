@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ΕΚΔΟΣΗ 2 · 08/12/2026 · Οδηγίες με τα νέα ονόματα του μενού του Excel (ΚΟΥΜΠΙ 10Α) -->
+<!-- ΕΚΔΟΣΗ 3 · 08/12/2026 · Απλή σελίδα: χρώματα όπως στο Excel (πράσινο πλήρη · πορτοκαλί λείπουν · κόκκινο αρνήθηκαν · μαύρο χωρίς απάντηση), φίλτρα με ένα πάτημα, email/κινητό σε κάθε γραμμή -->
 <html lang="el">
 <head>
 <meta charset="utf-8">
@@ -8,11 +8,14 @@
 <title>Μητρώο Γραμματείας</title>
 <style>
 :root{--purple:#642078;--deep:#321146;--gold:#c69b36;--gold-l:#e8ca7a;--cream:#fbfaf6;--card:#fff;--ink:#28212c;--muted:#6b5d70;--line:#eadfcb;
-  --ok:#1f7a3d;--ok-bg:#e6f4ea;--ok-line:#9fd3ae;--no:#b3261e;--no-bg:#fdecea;--no-line:#f1aaa4;--chk:#8a5a00;--chk-bg:#fff4dc;--chk-line:#f0cf86;--wait-bg:#f4f1f6}
+  --ok:#1b5e20;--ok-bg:#e6f4ea;--ok-line:#9fd3ae;--no:#c62828;--no-bg:#fdecea;--no-line:#f1aaa4;--chk:#8a5a00;--chk-bg:#fff4dc;--chk-line:#f0cf86;--wait-bg:#f4f1f6;
+  --part:#e65100;--part-bg:#fff1e6;--part-line:#ffc999;--wait:#111}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--cream:#17121a;--card:#221a26;--ink:#efe7f1;--muted:#b4a7b8;--line:#3a2f40;
-  --ok:#7fd69a;--ok-bg:#16301f;--ok-line:#2f6b43;--no:#ff9b93;--no-bg:#3a1a18;--no-line:#7a332d;--chk:#f3c66b;--chk-bg:#33280f;--chk-line:#6b5420;--wait-bg:#2a2230}}
+  --ok:#7fd69a;--ok-bg:#16301f;--ok-line:#2f6b43;--no:#ff9b93;--no-bg:#3a1a18;--no-line:#7a332d;--chk:#f3c66b;--chk-bg:#33280f;--chk-line:#6b5420;--wait-bg:#2a2230;
+  --part:#ffab70;--part-bg:#3a2414;--part-line:#7a4a24;--wait:#efe7f1}}
 :root[data-theme=dark]{--cream:#17121a;--card:#221a26;--ink:#efe7f1;--muted:#b4a7b8;--line:#3a2f40;
-  --ok:#7fd69a;--ok-bg:#16301f;--ok-line:#2f6b43;--no:#ff9b93;--no-bg:#3a1a18;--no-line:#7a332d;--chk:#f3c66b;--chk-bg:#33280f;--chk-line:#6b5420;--wait-bg:#2a2230}
+  --ok:#7fd69a;--ok-bg:#16301f;--ok-line:#2f6b43;--no:#ff9b93;--no-bg:#3a1a18;--no-line:#7a332d;--chk:#f3c66b;--chk-bg:#33280f;--chk-line:#6b5420;--wait-bg:#2a2230;
+  --part:#ffab70;--part-bg:#3a2414;--part-line:#7a4a24;--wait:#efe7f1}
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:linear-gradient(110deg,#31123d,#692879);color:#fff;border-bottom:4px solid var(--gold)}
@@ -35,11 +38,13 @@ input[type=search],input[type=password]{width:100%;padding:10px 12px;border:1px 
 #gate p{color:var(--muted);margin:0 0 14px;font-size:14px}
 #gate .err{color:var(--no);min-height:20px;margin:8px 0 0}
 /* σύνοψη */
-.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
-.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
-.sum b{display:block;font-size:22px}
+.sum{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:6px}
+.sum button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer}
+.sum button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.sum b{display:block;font-size:24px}
 .sum span{font-size:12px;color:var(--muted)}
-.sum .ok b{color:var(--ok)} .sum .no b{color:var(--no)} .sum .chk b{color:var(--chk)}
+.sum .ok b{color:var(--ok)} .sum .part b{color:var(--part)} .sum .no b{color:var(--no)} .sum .chk b{color:var(--chk)} .sum .wait b{color:var(--wait)}
+.hint{font-size:12px;color:var(--muted);margin:0 0 12px}
 .tools{display:flex;gap:8px;align-items:center;margin-bottom:14px}
 .tools input{flex:1}
 .status{font-size:13px;color:var(--muted);min-height:18px;margin:0 0 8px}
@@ -52,22 +57,27 @@ section.cc{background:var(--card);border:1px solid var(--line);border-radius:14p
 .cc-head .sp{flex:1}
 .cnt{font-size:12px;display:flex;gap:6px;flex-wrap:wrap}
 .cnt span{padding:2px 8px;border-radius:20px;background:var(--wait-bg)}
-.cnt .ok{background:var(--ok-bg);color:var(--ok)} .cnt .no{background:var(--no-bg);color:var(--no)} .cnt .chk{background:var(--chk-bg);color:var(--chk)}
+.cnt .ok{background:var(--ok-bg);color:var(--ok)} .cnt .part{background:var(--part-bg);color:var(--part)} .cnt .no{background:var(--no-bg);color:var(--no)} .cnt .chk{background:var(--chk-bg);color:var(--chk)}
 .prog{height:5px;display:flex;background:var(--wait-bg)}
 .prog i{display:block;height:100%}
-.prog .ok{background:var(--ok)} .prog .chk{background:var(--chk)} .prog .no{background:var(--no)}
+.prog .ok{background:var(--ok)} .prog .part{background:var(--part)} .prog .chk{background:var(--chk)} .prog .no{background:var(--no)}
 ul.rows{list-style:none;margin:0;padding:6px}
 ul.rows li{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:4px 0;border-radius:9px;border:1px solid var(--line);border-left-width:5px;background:var(--card)}
 li.s-ok{background:var(--ok-bg);border-color:var(--ok-line);border-left-color:var(--ok)}
 li.s-no{background:var(--no-bg);border-color:var(--no-line);border-left-color:var(--no)}
 li.s-chk{background:var(--chk-bg);border-color:var(--chk-line);border-left-color:var(--chk)}
-li.s-wait{border-left-color:#9b8ca3}
+li.s-part{background:var(--part-bg);border-color:var(--part-line);border-left-color:var(--part)}
+li.s-wait{border-left-color:var(--wait)}
+li.s-ok .who b{color:var(--ok)} li.s-part .who b{color:var(--part)} li.s-no .who b{color:var(--no)} li.s-wait .who b{color:var(--wait)}
 li.flash{outline:3px solid var(--gold)}
 .who{flex:1;min-width:0}
-.who b{display:block;font-weight:600;overflow-wrap:anywhere}
-.who small{color:var(--muted);font-size:12px}
+.who b{display:block;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.who small{color:var(--muted);font-size:12px;display:block}
+.who .ct{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:14px}
+.who .ct a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere} .who .ct a:hover{text-decoration:underline}
+.who .lack{color:var(--part);font-weight:600;font-size:13px;display:block}
 .pill{font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap;font-weight:600}
-.s-ok .pill{color:var(--ok)} .s-no .pill{color:var(--no)} .s-chk .pill{color:var(--chk)} .s-wait .pill{color:var(--muted)}
+.s-ok .pill{color:var(--ok)} .s-part .pill{color:var(--part)} .s-no .pill{color:var(--no)} .s-chk .pill{color:var(--chk)} .s-wait .pill{color:var(--wait)}
 .empty{color:var(--muted);padding:10px 14px;font-size:14px}
 /* προσθήκη */
 .add{padding:12px 14px;border-bottom:1px solid var(--line);background:var(--wait-bg)}
@@ -91,7 +101,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .links a{font-size:13px;color:var(--purple)}
 @media (max-width:640px){
-  .sum{gap:5px} .sum div{padding:7px 6px} .sum b{font-size:18px} .sum span{font-size:10.5px}
+  .sum{grid-template-columns:repeat(3,1fr);gap:5px} .sum button{padding:7px 6px} .sum b{font-size:19px} .sum span{font-size:11px}
   dl{grid-template-columns:1fr} dt{margin-top:6px}
   .bar h1{font-size:16px}
   ul.rows li{flex-wrap:wrap} .who{flex-basis:100%}
@@ -118,6 +128,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
   <div id="app" hidden>
     <div class="sum" id="sum"></div>
+    <p class="hint">Πατήστε ένα κουτί για να δείτε μόνο αυτούς. Τα χρώματα είναι ίδια με το Excel.</p>
     <div class="tools"><input type="search" id="q" placeholder="Αναζήτηση ονόματος, email ή κινητού…"></div>
     <p class="status" id="status"></p>
     <div id="list"></div>
@@ -131,11 +142,15 @@ const API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQFBiEOegCr
 const CONCL = [['dionysius', 'Dionysius the Areopagite Conclave', 'Αθήνα'], ['haven', 'Pilgrim’s Haven Conclave', 'Πειραιάς'],
   ['jason', 'Jason and Sosipater Conclave', 'Κέρκυρα'], ['via', 'Via Egnatia Conclave', 'Θεσσαλονίκη']];
 const GROUP = { 'Αποδέχτηκε': 'ok', 'Αρνήθηκε': 'no', 'Απάντηση για έλεγχο': 'chk' };
-const ORDER = { ok: 0, chk: 1, wait: 2, no: 3 };
+const ORDER = { ok: 0, part: 1, chk: 2, wait: 3, no: 4 };
+// Ομάδες όπως στο Excel: ok = αποδέχτηκε με πλήρη στοιχεία (πράσινο), part = αποδέχτηκε αλλά λείπουν στοιχεία (πορτοκαλί),
+// no = αρνήθηκε (κόκκινο), wait = δεν απάντησε (μαύρο), chk = απάντηση για έλεγχο (κίτρινο).
+const LABEL = { all: 'Όλοι', ok: 'Πλήρη στοιχεία', part: 'Λείπουν στοιχεία', wait: 'Δεν απάντησαν', no: 'Αρνήθηκαν', chk: 'Για έλεγχο' };
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-const grp = m => GROUP[m.status] || 'wait';
+const grp = m => { const g = GROUP[m.status] || 'wait'; return g === 'ok' && m.missing ? 'part' : g; };
+let filter = 'all';
 let key = ''; try { key = sessionStorage.getItem('reg-key') || ''; } catch (e) {}
 let members = [], flashId = '', openAdd = '';
 
@@ -169,25 +184,26 @@ async function load() {
   try { const j = await api('list'); members = j.members || []; $('status').textContent = 'Ενημέρωση: ' + new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }); render(); }
   catch (err) { if (!err || !err.error) $('status').textContent = 'Η σύνδεση με το Excel δεν απάντησε. Πατήστε ↻ Ανανέωση.'; }
 }
-const count = list => { const c = { ok: 0, no: 0, chk: 0, wait: 0 }; list.forEach(m => c[grp(m)]++); return c; };
+const count = list => { const c = { ok: 0, part: 0, no: 0, chk: 0, wait: 0 }; list.forEach(m => c[grp(m)]++); return c; };
 
 function render() {
   const c = count(members);
-  $('sum').innerHTML = `<div><b>${members.length}</b><span>Σύνολο</span></div><div class="ok"><b>${c.ok}</b><span>Αποδέχτηκαν</span></div>` +
-    `<div class="no"><b>${c.no}</b><span>Αρνήθηκαν</span></div><div class="chk"><b>${c.chk}</b><span>Για έλεγχο</span></div><div><b>${c.wait}</b><span>Χωρίς απάντηση</span></div>`;
+  const tot = { all: members.length, ...c };
+  $('sum').innerHTML = ['all', 'ok', 'part', 'wait', 'no', 'chk'].map(g =>
+    `<button type="button" class="${g}" data-f="${g}" aria-pressed="${filter === g}"><b>${tot[g]}</b><span>${LABEL[g]}</span></button>`).join('');
   const q = fold($('q').value.trim()), qd = $('q').value.replace(/\D/g, '');
-  const hit = m => !q || fold(m.name).includes(q) || fold(m.email).includes(q) || (qd.length >= 3 && String(m.phone).replace(/\D/g, '').includes(qd));
+  const hit = m => (filter === 'all' || grp(m) === filter) && (!q || fold(m.name).includes(q) || fold(m.email).includes(q) || (qd.length >= 3 && String(m.phone).replace(/\D/g, '').includes(qd)));
   $('list').innerHTML = CONCL.map(([k, name, city]) => {
     const all = members.filter(m => m.conclaveKey === k), cc = count(all), n = all.length || 1;
     const list = all.filter(hit).sort((a, b) => ORDER[grp(a)] - ORDER[grp(b)] || a.name.localeCompare(b.name, 'el'));
     const pct = g => (100 * cc[g] / n).toFixed(1) + '%';
     return `<section class="cc" data-k="${k}">
       <div class="cc-head"><div><h2>${esc(name)}</h2><span class="city">${esc(city)} · ${all.length} μέλη</span></div><span class="sp"></span>
-        <div class="cnt"><span class="ok">✓ ${cc.ok}</span><span class="chk">? ${cc.chk}</span><span>… ${cc.wait}</span><span class="no">✗ ${cc.no}</span></div>
+        <div class="cnt"><span class="ok" title="Πλήρη">✓ ${cc.ok}</span><span class="part" title="Λείπουν στοιχεία">⚠ ${cc.part}</span><span title="Δεν απάντησαν">… ${cc.wait}</span><span class="no" title="Αρνήθηκαν">✗ ${cc.no}</span>${cc.chk ? `<span class="chk" title="Για έλεγχο">? ${cc.chk}</span>` : ''}</div>
         <button class="btn ghost" data-add="${k}">${openAdd === k ? '✕ Κλείσιμο' : '➕ Νέο μέλος'}</button></div>
-      <div class="prog"><i class="ok" style="width:${pct('ok')}"></i><i class="chk" style="width:${pct('chk')}"></i><i style="width:${pct('wait')}"></i><i class="no" style="width:${pct('no')}"></i></div>
+      <div class="prog"><i class="ok" style="width:${pct('ok')}"></i><i class="part" style="width:${pct('part')}"></i><i class="chk" style="width:${pct('chk')}"></i><i style="width:${pct('wait')}"></i><i class="no" style="width:${pct('no')}"></i></div>
       ${openAdd === k ? addBox(k) : ''}
-      ${list.length ? '<ul class="rows">' + list.map(row).join('') + '</ul>' : `<p class="empty">${q ? 'Κανένα αποτέλεσμα.' : 'Δεν υπάρχουν μέλη.'}</p>`}
+      ${list.length ? '<ul class="rows">' + list.map(row).join('') + '</ul>' : `<p class="empty">${q || filter !== 'all' ? 'Κανείς σε αυτή την επιλογή.' : 'Δεν υπάρχουν μέλη.'}</p>`}
     </section>`;
   }).join('');
   if (openAdd) { const i = $('add-q'); if (i) i.focus(); }
@@ -195,9 +211,13 @@ function render() {
 }
 function row(m) {
   const g = grp(m), sub = m.reply_at ? 'Απάντηση ' + m.reply_at : (m.sent_at ? 'Πρόσκληση ' + m.sent_at : 'Δεν έχει σταλεί πρόσκληση');
-  const miss = g === 'ok' && m.missing ? ' · <span style="color:var(--no)">λείπουν: ' + esc(m.missing) + '</span>' : '';
-  return `<li class="s-${g}" data-id="${esc(m.id)}"><div class="who"><b>${esc(m.name)}</b><small>${esc(sub)}${miss}</small></div>` +
-    `<span class="pill">${esc(m.status || '—')}</span><button class="btn ghost" data-view="${esc(m.id)}">Απάντηση</button></li>`;
+  const ph = String(m.phone || '').replace(/\D/g, ''), tel = ph.length === 10 ? '30' + ph : ph;
+  const ct = (m.email ? `<a href="mailto:${esc(m.email)}">✉ ${esc(m.email)}</a>` : '') + (ph ? `<a href="tel:+${esc(tel)}">📞 ${esc(m.phone)}</a>` : '');
+  const lack = g === 'part' ? `<span class="lack">Λείπουν: ${esc(m.missing)}</span>` : '';
+  const conf = g === 'ok' && m.confirmed ? ' · επιβεβαίωση ' + m.confirmed : '';
+  const pill = { ok: 'Πλήρη', part: 'Λείπουν', wait: 'Δεν απάντησε', no: 'Αρνήθηκε', chk: 'Για έλεγχο' }[g];
+  return `<li class="s-${g}" data-id="${esc(m.id)}"><div class="who"><b>${esc(m.name)}</b>${lack}<div class="ct">${ct}</div><small>${esc(sub + conf)}</small></div>` +
+    `<span class="pill">${pill}</span><button class="btn ghost" data-view="${esc(m.id)}">Στοιχεία</button></li>`;
 }
 function addBox(k) {
   return `<div class="add"><p>Αναζήτηση στον ιδιωτικό κατάλογο ενεργών μελών. Το κινητό και το email συμπληρώνονται αυτόματα. Το νέο μέλος μπαίνει στο Excel ως «Έτοιμο για αποστολή» και η πρόσκληση φεύγει από το μενού του Excel.</p>
@@ -206,7 +226,8 @@ function addBox(k) {
 
 // κλικ
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'), v = e.target.closest('[data-view]'), p = e.target.closest('[data-pick]');
+  const a = e.target.closest('[data-add]'), v = e.target.closest('[data-view]'), p = e.target.closest('[data-pick]'), f = e.target.closest('[data-f]');
+  if (f) { filter = f.dataset.f; render(); }
   if (a) { openAdd = openAdd === a.dataset.add ? '' : a.dataset.add; render(); }
   if (v) view(v.dataset.view);
   if (p) pick(+p.dataset.pick, p);
@@ -224,7 +245,7 @@ function view(id) {
   $('dlg-title').textContent = m.name;
   $('dlg-body').innerHTML = `<dl>${f('Conclave', cc[1] + (cc[2] ? ' · ' + cc[2] : ''))}${f('Κατάσταση', m.status || '—')}${f('Πρόσκληση', m.sent_at)}${f('Απάντηση', m.reply_at)}
     ${f('Σεβάσμιος Στοάς', m.lodge)}${f('Πρώτος Άρχων Περιστυλίου', m.chapter)}${f('Ημ. γέννησης', m.dob)}${f('Διεύθυνση', addr)}
-    ${f('Λείπουν', grp(m) === 'ok' ? m.missing : '', 'miss')}${f('Email', m.email)}${f('Κινητό', m.phone)}${f('Σημειώσεις', m.notes)}</dl>
+    ${f('Λείπουν', grp(m) === 'part' ? m.missing : '', 'miss')}${f('Επιβεβαίωση στοιχείων', m.confirmed)}${f('Email', m.email)}${f('Κινητό', m.phone)}${f('Σημειώσεις', m.notes)}</dl>
     ${has ? '' : '<p class="empty" style="padding:0">Δεν έχει έρθει ακόμη απάντηση.</p>'}
     <div class="links">${m.email ? `<a href="mailto:${esc(m.email)}">✉ Email</a>` : ''}${ph ? `<a href="tel:+${esc(ph.length === 10 ? '30' + ph : ph)}">📞 Κλήση</a><a href="https://wa.me/${esc(ph.length === 10 ? '30' + ph : ph)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`;
   $('dlg').showModal();
