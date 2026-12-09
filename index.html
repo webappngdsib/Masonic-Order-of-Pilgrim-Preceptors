@@ -482,6 +482,7 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .reg-hit .in { display:inline-block; background:#e8f4ec; color:#1f7a3a; border-radius:20px; padding:1px 8px; font-size:12px; font-weight:700; margin-left:6px; }
 .reg-hit mark { background:#ffe7a3; color:inherit; border-radius:3px; }
 .registry .members-filter { grid-template-columns:1fr minmax(160px,230px) minmax(150px,200px); }
+.registry .reg-del { color:#c62828; border-color:#c62828; float:right; }
 @media (max-width:640px){ .registry .members-filter { grid-template-columns:1fr; } }
 .reg-table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
 .reg-table { width:100%; border-collapse:collapse; font:14px system-ui,sans-serif; }
@@ -913,7 +914,7 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
           <div class="wide"><label for="f-notes">Σημειώσεις</label><textarea id="f-notes" rows="2"></textarea></div>
         </div>
         <p class="reg-meta" id="reg-meta"></p>
-        <div><button class="replies-btn" type="submit" id="reg-save">💾 Αποθήκευση</button> <button class="replies-btn ghost" type="button" id="reg-cancel">Άκυρο</button></div>
+        <div><button class="replies-btn" type="submit" id="reg-save">💾 Αποθήκευση</button> <button class="replies-btn ghost" type="button" id="reg-cancel">Άκυρο</button> <button class="replies-btn ghost reg-del" type="button" id="reg-del" hidden>🗑 Οριστική διαγραφή</button></div>
         <p class="reg-ok" id="reg-ok" role="status"></p>
       </form>
     </div>
@@ -1470,10 +1471,25 @@ const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQ
     if (!m && !v.conclave) $('f-conclave').value = '';
     $('reg-meta').textContent = m ? [m.sent_at && 'Αποστολή: ' + m.sent_at, m.reply_at && 'Απάντηση: ' + m.reply_at, m.status === 'Αποδέχτηκε' && (m.missing ? 'Λείπουν: ' + m.missing : '✓ Πλήρη στοιχεία')].filter(Boolean).join(' · ')
       : (fromDir ? 'Κινητό, email και Στοά συμπληρώθηκαν από τον κατάλογο (πράσινα). Η Στοά του καταλόγου είναι η κύρια Στοά· διορθώστε τη αν διατέλεσε Σεβάσμιος σε άλλη και προσθέστε « · έτος».' : '');
-    $('reg-ok').textContent = ''; $('reg-save').textContent = '💾 Αποθήκευση';
+    $('reg-ok').textContent = ''; $('reg-save').textContent = '💾 Αποθήκευση'; $('reg-del').hidden = !m; $('reg-del').disabled = false;
     $('reg-form').hidden = false; $('reg-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('reg-cancel').addEventListener('click', () => { $('reg-form').hidden = true; });
+  // οριστική διαγραφή μέλους (θέλει Invitations ΕΚΔΟΣΗ 23)
+  $('reg-del').addEventListener('click', async () => {
+    const m = current; if (!m) return;
+    const t = prompt('ΟΡΙΣΤΙΚΗ ΔΙΑΓΡΑΦΗ\n\nΘα σβηστεί τελείως ο ' + m.name + ' (' + m.id + ') από το φύλλο, με όλα τα στοιχεία του. Δεν αναιρείται.\n\nΓια επιβεβαίωση γράψτε: ΔΙΑΓΡΑΦΗ');
+    if (t == null) return;
+    if (fold(t.trim()) !== 'ΔΙΑΓΡΑΦΗ') { $('reg-error').textContent = 'Δεν έγινε διαγραφή: δεν γράψατε «ΔΙΑΓΡΑΦΗ».'; return; }
+    $('reg-del').disabled = true; $('reg-error').textContent = ''; $('reg-ok').textContent = 'Διαγραφή…';
+    try {
+      const j = await api('delete', { id: m.id, name: m.name });
+      if (!j.ok) { $('reg-del').disabled = false; $('reg-ok').textContent = '';
+        $('reg-error').textContent = j.error === 'op' ? 'Το Apps Script δεν έχει ακόμη τη διαγραφή: χρειάζεται νέα έκδοση (Invitations ΕΚΔΟΣΗ 23).' : j.error === 'mismatch' ? 'Το όνομα στο φύλλο άλλαξε. Ανανεώστε και δοκιμάστε ξανά.' : (MSG[j.error] || 'Σφάλμα: ' + j.error); return; }
+      if (members) { members = members.filter(x => x.id !== m.id); drawList(); }
+      current = null; $('reg-form').hidden = true; $('reg-list-info').textContent = '🗑 Διαγράφηκε: ' + m.name + ' · ' + $('reg-list-info').textContent;
+    } catch (err) { $('reg-del').disabled = false; $('reg-ok').textContent = ''; if (!err || !err.error) netErr(); }
+  });
   $('f-dob').addEventListener('input', function () { const d = this.value.replace(/\D/g, '').slice(0, 8); this.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; });
   $('reg-form').addEventListener('input', e => e.target.classList && e.target.classList.remove('bad'));
   $('reg-form').addEventListener('submit', async e => {
