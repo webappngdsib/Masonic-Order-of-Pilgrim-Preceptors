@@ -1,10 +1,11 @@
+// ΕΚΔΟΣΗ 23 · 09/12/2026 · Site (Μητρώο + Γραμματεία): οριστική διαγραφή μέλους από την καρτέλα «Μέλη» (op 'delete', με επιβεβαίωση ονόματος)
 // ΕΚΔΟΣΗ 22 · 09/12/2026 · Site «Ιδρυτικά μέλη»: από την καρτέλα του μέλους που του λείπουν στοιχεία φεύγει το ειδικό email (ή WhatsApp) με ένα πάτημα
 /**
  * Region Hellas · Προσκλήσεις ιδρυτικών μελών
  * Αποστολή προσωπικών προσκλήσεων από το Gmail σας, αυτόματη καταγραφή απαντήσεων
  * και ζωντανή σελίδα αποδοχών. Όλα από το μενού «Region Hellas» του φύλλου.
  */
-const VERSION = 'ΕΚΔΟΣΗ 22';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
+const VERSION = 'ΕΚΔΟΣΗ 23';   // ίδια με την πρώτη γραμμή· φαίνεται και στο τέλος του μενού «Region Hellas»
 const CONFIG = {
   SHEET: 'Μέλη',
   LETTER_PDF_ID: '1PPDE7tZDb3hRKmoWZ8LqFphGBz379WAN',
@@ -1224,7 +1225,23 @@ function admin_(d) {
   if (d.op === 'save') return saveMember_(d.member || {});
   if (d.op === 'missmail') return missMail_(String(d.id || ''));   // ΕΚΔΟΣΗ 22
   if (d.op === 'wamark') return waMark_(String(d.id || ''));
+  if (d.op === 'delete') return deleteMember_(String(d.id || ''), String(d.name || ''));   // ΕΚΔΟΣΗ 23
   return { ok: false, error: 'op' };
+}
+/* ΕΚΔΟΣΗ 23: οριστική διαγραφή μέλους (σβήνεται όλη η γραμμή του από την καρτέλα «Μέλη»).
+ *  Το site στέλνει και το ονοματεπώνυμο· διαγράφεται μόνο αν ταιριάζει με τη γραμμή του id (προστασία από λάθος γραμμή). */
+function deleteMember_(id, name) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { sh, list } = rows_();
+    const r = list.find(x => String(x.id).trim() === id.trim());
+    if (!id || !r) return { ok: false, error: 'notfound' };
+    if (foldKey_(r.name) !== foldKey_(name)) return { ok: false, error: 'mismatch' };
+    sh.deleteRow(r._row);
+    SpreadsheetApp.flush();
+    try { updatePublicSheet_(rows_().list); } catch (e) {}
+    return { ok: true, id: id, name: String(r.name).trim() };
+  } finally { lock.releaseLock(); }
 }
 /* ΕΚΔΟΣΗ 22: από το site (καρτέλα μέλους με «λείπουν στοιχεία»).
  *  missmail: στέλνει στο μέλος το ειδικό email «Συμπλήρωση στοιχείων» (μόνο τα πεδία που λείπουν), όπως το ΚΟΥΜΠΙ 9Δ.

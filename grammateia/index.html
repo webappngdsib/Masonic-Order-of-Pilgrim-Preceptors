@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- ΕΚΔΟΣΗ 7 · 09/12/2026 · «Στοιχεία»: κουμπί «🗑 Οριστική διαγραφή» του μέλους από το Excel (θέλει Invitations ΕΚΔΟΣΗ 23) -->
 <!-- ΕΚΔΟΣΗ 6 · 09/12/2026 · «Στοιχεία»: όλα τα πεδία επεξεργάσιμα (κατάσταση, Στοά/Περιστύλιο με έτος, κ.λπ.) · έξυπνο φίλτρο στην κορυφή -->
 <!-- ΕΚΔΟΣΗ 5 · 09/12/2026 · Κουμπί «Στοιχεία»: χειροκίνητη συμπλήρωση των πεδίων που λείπουν (και διόρθωση όλων) με αποθήκευση στο Excel -->
 <!-- ΕΚΔΟΣΗ 4 · 08/12/2026 · Σε όσους λείπουν στοιχεία: πράσινο κουμπί «📲 WhatsApp για στοιχεία» με έτοιμο προσωπικό κείμενο (μόνο τα πεδία που λείπουν + σύνδεσμος φόρμας) -->
@@ -122,7 +123,10 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .fill .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px;align-items:end}
 .fill .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .fill .msg{font-size:13px;min-height:18px}
-.fill .msg.err{color:var(--no)} .fill .msg.ok{color:var(--ok)}
+.fill .msg.err{color:var(--no)}
+.del{margin-top:14px;padding-top:12px;border-top:1px dashed var(--no-line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn.danger{background:transparent;color:var(--no);border-color:var(--no)}
+.del small{color:var(--muted);font-size:12px;flex:1;min-width:180px} .fill .msg.ok{color:var(--ok)}
 @media (max-width:640px){
   .sum{grid-template-columns:repeat(3,1fr);gap:5px} .sum button{padding:7px 6px} .sum b{font-size:19px} .sum span{font-size:11px}
   dl{grid-template-columns:1fr} dt{margin-top:6px}
@@ -294,7 +298,9 @@ function view(id, note) {
       <label for="f-phone">Κινητό</label>${inp('phone', m.phone, 'π.χ. 6912345678', 'tel')}
       <label for="f-notes">Σημειώσεις</label><textarea id="f-notes" name="notes" rows="3">${esc(m.notes)}</textarea>
       <div class="acts"><button class="btn" type="submit">💾 Αποθήκευση</button><span class="msg${note ? ' ok' : ''}" id="fill-msg">${esc(note || '')}</span></div>
-    </form>`;
+    </form>
+    <div class="del"><button type="button" class="btn danger" id="del-btn">🗑 Οριστική διαγραφή</button><small>Σβήνει τελείως τη γραμμή του μέλους από το Excel. Δεν αναιρείται.</small></div>`;
+  $('del-btn').onclick = () => delMember(m);
   $('fill-form').addEventListener('submit', e => saveFill(e, m));
   $('fill-form').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) { $('f-status').value = b.dataset.st; $('fill-form').requestSubmit(); } });
   if (!$('dlg').open) $('dlg').showModal();
@@ -324,6 +330,23 @@ async function saveFill(e, m) {
     if (i >= 0 && j.member) members[i] = Object.assign({}, members[i], j.member);
     render(); view(m.id, '✓ Αποθηκεύτηκε στο Excel (' + n + (n === 1 ? ' αλλαγή' : ' αλλαγές') + ').');
   } catch (err) { if (!err || !err.error) { btn.disabled = false; bad('Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'); } }
+}
+
+// ΕΚΔΟΣΗ 7: οριστική διαγραφή μέλους
+async function delMember(m) {
+  const t = prompt(`ΟΡΙΣΤΙΚΗ ΔΙΑΓΡΑΦΗ\n\nΘα σβηστεί τελείως ο ${m.name} (${m.id}) από το Excel, με όλα τα στοιχεία του. Δεν αναιρείται.\n\nΓια επιβεβαίωση γράψτε: ΔΙΑΓΡΑΦΗ`);
+  if (t == null) return;
+  const msg = $('fill-msg');
+  if (fold(t.trim()) !== 'ΔΙΑΓΡΑΦΗ') { msg.className = 'msg err'; msg.textContent = 'Δεν έγινε διαγραφή: δεν γράψατε «ΔΙΑΓΡΑΦΗ».'; return; }
+  $('del-btn').disabled = true; msg.className = 'msg'; msg.textContent = 'Διαγραφή από το Excel…';
+  try {
+    const j = await api('delete', { id: m.id, name: m.name });
+    if (!j.ok) { $('del-btn').disabled = false; msg.className = 'msg err';
+      msg.textContent = j.error === 'op' ? 'Το Apps Script δεν έχει ακόμη τη διαγραφή: χρειάζεται νέα έκδοση (Invitations ΕΚΔΟΣΗ 23).' : j.error === 'mismatch' ? 'Το όνομα στο Excel άλλαξε. Πατήστε ↻ Ανανέωση και δοκιμάστε ξανά.' : (MSG[j.error] || 'Σφάλμα: ' + j.error); return; }
+    members = members.filter(x => x.id !== m.id);
+    $('dlg').close(); render(); quick();
+    $('status').textContent = '🗑 Διαγράφηκε: ' + m.name;
+  } catch (err) { if (!err || !err.error) { $('del-btn').disabled = false; msg.className = 'msg err'; msg.textContent = 'Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'; } }
 }
 
 // ΕΚΔΟΣΗ 6: έξυπνο φίλτρο — ψάχνει σε όλα τα πεδία, πολλές λέξεις μαζί (π.χ. «παπα κερκυρα»), χωρίς τόνους, ψηφία κινητού
