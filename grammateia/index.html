@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- ΕΚΔΟΣΗ 6 · 09/12/2026 · «Στοιχεία»: όλα τα πεδία επεξεργάσιμα (κατάσταση, Στοά/Περιστύλιο με έτος, κ.λπ.) · έξυπνο φίλτρο στην κορυφή -->
 <!-- ΕΚΔΟΣΗ 5 · 09/12/2026 · Κουμπί «Στοιχεία»: χειροκίνητη συμπλήρωση των πεδίων που λείπουν (και διόρθωση όλων) με αποθήκευση στο Excel -->
 <!-- ΕΚΔΟΣΗ 4 · 08/12/2026 · Σε όσους λείπουν στοιχεία: πράσινο κουμπί «📲 WhatsApp για στοιχεία» με έτοιμο προσωπικό κείμενο (μόνο τα πεδία που λείπουν + σύνδεσμος φόρμας) -->
 <html lang="el">
@@ -46,8 +47,17 @@ input[type=search],input[type=password]{width:100%;padding:10px 12px;border:1px 
 .sum span{font-size:12px;color:var(--muted)}
 .sum .ok b{color:var(--ok)} .sum .part b{color:var(--part)} .sum .no b{color:var(--no)} .sum .chk b{color:var(--chk)} .sum .wait b{color:var(--wait)}
 .hint{font-size:12px;color:var(--muted);margin:0 0 12px}
-.tools{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.tools input{flex:1}
+.tools{position:sticky;top:0;z-index:5;background:var(--cream);padding:8px 0;margin-bottom:8px}
+.tools input{font-size:16px;padding:12px 14px;border:2px solid var(--gold)}
+.qhits{list-style:none;margin:6px 0 0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002;max-height:60vh;overflow:auto}
+.qhits button{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.qhits button:hover,.qhits button.first{background:var(--wait-bg)}
+.qhits b{font-size:15px} .qhits small{grid-column:1/-1;color:var(--muted);font-size:12px} .qhits em{font-style:normal}
+.qhits .more{color:var(--muted);font-size:13px;padding:6px 10px}
+.meta{color:var(--muted);font-size:12px;margin:8px 0 4px}
+.fill select,.fill textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.fill .stq{display:flex;gap:6px;flex-wrap:wrap;align-items:center} .fill .stq select{flex:1;min-width:160px}
+.fill .grp{margin-top:6px;padding:2px 8px 8px;border-radius:8px} .fill .grp.lodge{background:#1d4ed812} .fill .grp.chapter{background:#c6282812}
 .status{font-size:13px;color:var(--muted);min-height:18px;margin:0 0 8px}
 /* conclave */
 section.cc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
@@ -109,7 +119,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .fill label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
 .fill label.need{color:var(--no);font-weight:600}
 .fill input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
-.fill .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.fill .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px;align-items:end}
 .fill .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .fill .msg{font-size:13px;min-height:18px}
 .fill .msg.err{color:var(--no)} .fill .msg.ok{color:var(--ok)}
@@ -140,9 +150,9 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
   </form>
 
   <div id="app" hidden>
+    <div class="tools"><input type="search" id="q" placeholder="🔍 Βρείτε αδελφό: όνομα, Στοά, πόλη, κινητό, email… (πλήκτρο /)" autocomplete="off"><ul class="qhits" id="qhits" hidden></ul></div>
     <div class="sum" id="sum"></div>
-    <p class="hint">Πατήστε ένα κουτί για να δείτε μόνο αυτούς. Τα χρώματα είναι ίδια με το Excel.</p>
-    <div class="tools"><input type="search" id="q" placeholder="Αναζήτηση ονόματος, email ή κινητού…"></div>
+    <p class="hint">Πατήστε ένα κουτί για να δείτε μόνο αυτούς. Τα χρώματα είναι ίδια με το Excel. Στην αναζήτηση μπορείτε να γράψετε πολλές λέξεις μαζί (π.χ. «παπα κερκυρα») και Enter για να ανοίξει ο πρώτος.</p>
     <p class="status" id="status"></p>
     <div id="list"></div>
   </div>
@@ -194,7 +204,7 @@ $('refresh').onclick = () => load();
 function start() { $('gate').hidden = true; $('app').hidden = false; $('lock').hidden = $('refresh').hidden = false; load(); }
 async function load() {
   $('status').textContent = 'Φόρτωση από το Excel…';
-  try { const j = await api('list'); members = j.members || []; $('status').textContent = 'Ενημέρωση: ' + new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }); render(); }
+  try { const j = await api('list'); members = j.members || []; if (j.statuses && j.statuses.length) statuses = j.statuses; $('status').textContent = 'Ενημέρωση: ' + new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }); render(); }
   catch (err) { if (!err || !err.error) $('status').textContent = 'Η σύνδεση με το Excel δεν απάντησε. Πατήστε ↻ Ανανέωση.'; }
 }
 const count = list => { const c = { ok: 0, part: 0, no: 0, chk: 0, wait: 0 }; list.forEach(m => c[grp(m)]++); return c; };
@@ -204,8 +214,8 @@ function render() {
   const tot = { all: members.length, ...c };
   $('sum').innerHTML = ['all', 'ok', 'part', 'wait', 'no', 'chk'].map(g =>
     `<button type="button" class="${g}" data-f="${g}" aria-pressed="${filter === g}"><b>${tot[g]}</b><span>${LABEL[g]}</span></button>`).join('');
-  const q = fold($('q').value.trim()), qd = $('q').value.replace(/\D/g, '');
-  const hit = m => (filter === 'all' || grp(m) === filter) && (!q || fold(m.name).includes(q) || fold(m.email).includes(q) || (qd.length >= 3 && String(m.phone).replace(/\D/g, '').includes(qd)));
+  const q = fold($('q').value.trim());
+  const hit = m => (filter === 'all' || grp(m) === filter) && smart(m, $('q').value);
   $('list').innerHTML = CONCL.map(([k, name, city]) => {
     const all = members.filter(m => m.conclaveKey === k), cc = count(all), n = all.length || 1;
     const list = all.filter(hit).sort((a, b) => ORDER[grp(a)] - ORDER[grp(b)] || a.name.localeCompare(b.name, 'el'));
@@ -244,68 +254,102 @@ document.addEventListener('click', e => {
   if (f) { filter = f.dataset.f; render(); }
   if (a) { openAdd = openAdd === a.dataset.add ? '' : a.dataset.add; render(); }
   if (v) view(v.dataset.view);
-  const all = e.target.closest('[data-fillall]'); if (all) { e.preventDefault(); fillForm(all.dataset.fillall, true); }
   if (p) pick(+p.dataset.pick, p);
 });
 $('q').addEventListener('input', render);
 
-// απάντηση μέλους
-function view(id) {
+// απάντηση μέλους — ΕΚΔΟΣΗ 6: όλα τα πεδία επεξεργάσιμα (αποθήκευση στο Excel μέσω op 'save' με id)
+const STATUSES_DEF = ['', 'Έτοιμο για αποστολή', 'Στάλθηκε', 'Αποδέχτηκε', 'Αρνήθηκε', 'Απάντηση για έλεγχο', 'Διόρθωση email', 'Σφάλμα αποστολής'];
+let statuses = STATUSES_DEF.slice();
+const SHORT = { lodge: 'Στοά', chapter: 'Περιστύλιο', dob: 'Ημ. γέννησης', street: 'Οδός', city: 'Πόλη', postcode: 'Τ.Κ.' };
+// «Όνομα Στοάς αρ. 12 · 2005» → ['Όνομα Στοάς αρ. 12', '2005']
+const splitYear = v => { const p = String(v || '').split(/\s*·\s*/).map(s => s.trim()).filter(Boolean);
+  return p.length > 1 && /^\d{4}(\s*[-–]\s*\d{2,4})?$/.test(p[p.length - 1]) ? [p.slice(0, -1).join(' · '), p[p.length - 1]] : [p.join(' · '), '']; };
+const joinYear = (n, y) => [n.trim(), y.trim()].filter(Boolean).join(' · ');
+function view(id, note) {
   const m = members.find(x => x.id === id); if (!m) return;
-  const cc = CONCL.find(c => c[0] === m.conclaveKey) || ['', m.conclave, ''];
-  const f = (t, v, cls) => v ? `<dt>${t}</dt><dd${cls ? ' class="' + cls + '"' : ''}>${esc(v)}</dd>` : '';
-  const addr = [m.street, m.city, m.postcode].filter(Boolean).join(', ');
-  const ph = String(m.phone || '').replace(/\D/g, '');
-  const has = m.reply_at || m.lodge || m.chapter || m.dob || addr;
+  const g = grp(m), lack = String(m.missing || '').split(',').map(s => s.trim()).filter(Boolean);
+  const need = k => g === 'part' && SHORT[k] && lack.includes(SHORT[k]);
+  const ph = String(m.phone || '').replace(/\D/g, ''), tel = ph.length === 10 ? '30' + ph : ph;
+  const [ln, ly] = splitYear(m.lodge), [cn, cy] = splitYear(m.chapter);
+  const lab = (k, t) => `<label for="f-${k}"${need(k) ? ' class="need"' : ''}>${esc(t)}${need(k) ? ' (λείπει)' : ''}</label>`;
+  const inp = (k, v, ph2, type) => `<input id="f-${k}" name="${k}" value="${esc(v)}" placeholder="${esc(ph2 || '')}" autocomplete="off"${type ? ' type="' + type + '"' : ''}>`;
+  const info = [m.sent_at && 'Πρόσκληση ' + m.sent_at, m.reply_at && 'Απάντηση ' + m.reply_at, m.confirmed && 'Επιβεβαίωση ' + m.confirmed, m.home_lodge && 'Κατάλογος: ' + m.home_lodge, m.id].filter(Boolean);
   $('dlg-title').textContent = m.name;
-  $('dlg-body').innerHTML = `<dl>${f('Conclave', cc[1] + (cc[2] ? ' · ' + cc[2] : ''))}${f('Κατάσταση', m.status || '—')}${f('Πρόσκληση', m.sent_at)}${f('Απάντηση', m.reply_at)}
-    ${f('Σεβάσμιος Στοάς', m.lodge)}${f('Πρώτος Άρχων Περιστυλίου', m.chapter)}${f('Ημ. γέννησης', m.dob)}${f('Διεύθυνση', addr)}
-    ${f('Λείπουν', grp(m) === 'part' ? m.missing : '', 'miss')}${f('Επιβεβαίωση στοιχείων', m.confirmed)}${f('Email', m.email)}${f('Κινητό', m.phone)}${f('Σημειώσεις', m.notes)}</dl>
-    ${has ? '' : '<p class="empty" style="padding:0">Δεν έχει έρθει ακόμη απάντηση.</p>'}
-    <div class="links">${grp(m) === 'part' && m.wa_missing ? `<a class="wam" href="${esc(m.wa_missing)}" target="_blank" rel="noopener">📲 WhatsApp για στοιχεία</a>` : ''}${m.email ? `<a href="mailto:${esc(m.email)}">✉ Email</a>` : ''}${ph ? `<a href="tel:+${esc(ph.length === 10 ? '30' + ph : ph)}">📞 Κλήση</a><a href="https://wa.me/${esc(ph.length === 10 ? '30' + ph : ph)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
-    <div id="fill"></div>`;
-  fillForm(id, false);
+  $('dlg-body').innerHTML = `<p class="meta">${esc(info.join(' · '))}</p>
+    <div class="links">${g === 'part' && m.wa_missing ? `<a class="wam" href="${esc(m.wa_missing)}" target="_blank" rel="noopener">📲 WhatsApp για στοιχεία</a>` : ''}${m.email ? `<a href="mailto:${esc(m.email)}">✉ Email</a>` : ''}${ph ? `<a href="tel:+${esc(tel)}">📞 Κλήση</a><a href="https://wa.me/${esc(tel)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+    <form class="fill" id="fill-form" novalidate>
+      <p>Όλα τα πεδία αλλάζουν και αποθηκεύονται απευθείας στο Excel. Αποθηκεύονται μόνο όσα αλλάξετε.</p>
+      <label for="f-status">Κατάσταση</label>
+      <div class="stq"><button type="button" class="btn ghost" data-st="Αποδέχτηκε">✓ Αποδέχτηκε</button><button type="button" class="btn ghost" data-st="Αρνήθηκε">✗ Αρνήθηκε</button>
+        <select id="f-status" name="status">${statuses.concat(statuses.includes(m.status) ? [] : [m.status]).map(s => `<option value="${esc(s)}"${s === (m.status || '') ? ' selected' : ''}>${esc(s || '— χωρίς κατάσταση —')}</option>`).join('')}</select></div>
+      <label for="f-name">Ονοματεπώνυμο</label>${inp('name', m.name)}
+      <label for="f-conclave">Conclave</label><select id="f-conclave" name="conclave">${CONCL.map(c => `<option value="${c[0]}"${c[0] === m.conclaveKey ? ' selected' : ''}>${esc(c[1] + ' · ' + c[2])}</option>`).join('')}</select>
+      <div class="grp lodge">${lab('lodge', 'Σεβάσμιος Στοάς')}<div class="row2">${inp('lodge_n', ln, 'όνομα και αριθμός Στοάς')}${inp('lodge_y', ly, 'έτος', 'text')}</div></div>
+      <div class="grp chapter">${lab('chapter', 'Πρώτος Άρχων Περιστυλίου')}<div class="row2">${inp('chapter_n', cn, 'όνομα και αριθμός Περιστυλίου')}${inp('chapter_y', cy, 'έτος', 'text')}</div></div>
+      ${lab('dob', 'Ημ. γέννησης')}${inp('dob', m.dob, 'ΗΗ/ΜΜ/ΕΕΕΕ')}
+      ${lab('street', 'Οδός και αριθμός')}${inp('street', m.street)}
+      <div class="row2"><div>${lab('city', 'Πόλη')}${inp('city', m.city)}</div><div>${lab('postcode', 'Τ.Κ.')}${inp('postcode', m.postcode, 'π.χ. 10558')}</div></div>
+      <label for="f-email">Email</label>${inp('email', m.email, '', 'email')}
+      <label for="f-phone">Κινητό</label>${inp('phone', m.phone, 'π.χ. 6912345678', 'tel')}
+      <label for="f-notes">Σημειώσεις</label><textarea id="f-notes" name="notes" rows="3">${esc(m.notes)}</textarea>
+      <div class="acts"><button class="btn" type="submit">💾 Αποθήκευση</button><span class="msg${note ? ' ok' : ''}" id="fill-msg">${esc(note || '')}</span></div>
+    </form>`;
+  $('fill-form').addEventListener('submit', e => saveFill(e, m));
+  $('fill-form').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) { $('f-status').value = b.dataset.st; $('fill-form').requestSubmit(); } });
   if (!$('dlg').open) $('dlg').showModal();
 }
-
-// ΕΚΔΟΣΗ 5: χειροκίνητη συμπλήρωση στοιχείων που λείπουν (αποθήκευση στο Excel μέσω op 'save' με id)
-const FILL = [['lodge', 'Σεβάσμιος Στοάς', 'όνομα, αριθμός Στοάς, έτος'], ['chapter', 'Πρώτος Άρχων Περιστυλίου', 'όνομα, αριθμός Περιστυλίου, έτος'],
-  ['dob', 'Ημ. γέννησης', 'ΗΗ/ΜΜ/ΕΕΕΕ'], ['street', 'Οδός και αριθμός', ''], ['city', 'Πόλη', ''], ['postcode', 'Τ.Κ.', 'π.χ. 10558'],
-  ['email', 'Email', ''], ['phone', 'Κινητό', 'π.χ. 6912345678']];
-const SHORT = { lodge: 'Στοά', chapter: 'Περιστύλιο', dob: 'Ημ. γέννησης', street: 'Οδός', city: 'Πόλη', postcode: 'Τ.Κ.' };
-function fillForm(id, showAll) {
-  const m = members.find(x => x.id === id), box = $('fill'); if (!m || !box) return;
-  const lack = String(m.missing || '').split(',').map(s => s.trim()).filter(Boolean);
-  const isNeed = k => !String(m[k] || '').trim() || (SHORT[k] && lack.includes(SHORT[k]));
-  const keys = FILL.filter(([k]) => showAll || isNeed(k));
-  if (!keys.length) { box.innerHTML = `<div class="fill"><p style="margin:0">Όλα τα στοιχεία είναι συμπληρωμένα. <a href="#" data-fillall="${esc(id)}">✏ Διόρθωση στοιχείων</a></p></div>`; return; }
-  const inp = ([k, t, ph]) => `<label for="f-${k}"${isNeed(k) ? ' class="need"' : ''}>${esc(t)}${isNeed(k) ? ' (λείπει)' : ''}</label>` +
-    `<input id="f-${k}" name="${k}" value="${esc(m[k] || '')}" placeholder="${esc(ph)}" autocomplete="off"${k === 'email' ? ' type="email"' : k === 'phone' ? ' type="tel"' : ''}>`;
-  box.innerHTML = `<form class="fill" id="fill-form"><h4>${showAll ? '✏ Διόρθωση στοιχείων' : '➕ Συμπλήρωση στοιχείων που λείπουν'}</h4>
-    <p>Γράψτε ό,τι σας έδωσε το μέλος (τηλέφωνο, email, WhatsApp). Αποθηκεύεται απευθείας στο Excel. Όσα πεδία μείνουν κενά δεν αλλάζουν.</p>
-    ${keys.map(inp).join('')}
-    <div class="acts"><button class="btn" type="submit">💾 Αποθήκευση</button>${showAll ? '' : `<a href="#" data-fillall="${esc(id)}">Εμφάνιση όλων των πεδίων</a>`}<span class="msg" id="fill-msg"></span></div></form>`;
-  $('fill-form').addEventListener('submit', e => saveFill(e, m, keys.map(x => x[0])));
-}
-async function saveFill(e, m, keys) {
+async function saveFill(e, m) {
   e.preventDefault();
-  const form = e.target, btn = form.querySelector('button[type=submit]'), msg = $('fill-msg');
+  const F = e.target.elements, btn = e.target.querySelector('button[type=submit]'), msg = $('fill-msg');
+  const val = k => F[k].value.trim();
+  const now = { name: val('name'), conclave: val('conclave'), status: F.status.value, lodge: joinYear(val('lodge_n'), val('lodge_y')),
+    chapter: joinYear(val('chapter_n'), val('chapter_y')), dob: val('dob'), street: val('street'), city: val('city'), postcode: val('postcode'),
+    email: val('email'), phone: val('phone'), notes: val('notes') };
+  const was = Object.assign({}, m, { conclave: m.conclaveKey });
   const out = { id: m.id }; let n = 0;
-  keys.forEach(k => { const v = form.elements[k].value.trim(); if (v && v !== String(m[k] || '').trim()) { out[k] = v; n++; } });
-  if (!n) { msg.className = 'msg err'; msg.textContent = 'Δεν γράψατε κάτι καινούριο.'; return; }
-  if (out.dob && !/^\s*\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}\s*$/.test(out.dob)) { msg.className = 'msg err'; msg.textContent = MSG.dob; return; }
-  if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) { msg.className = 'msg err'; msg.textContent = MSG.email; return; }
+  Object.keys(now).forEach(k => { if (now[k] !== String(was[k] || '').trim()) { out[k] = now[k]; n++; } });
+  const bad = t => { msg.className = 'msg err'; msg.textContent = t; };
+  if (!n) return bad('Δεν αλλάξατε κάτι.');
+  if (!now.name) return bad(MSG.name);
+  if ('dob' in out && out.dob && !/^\s*\d{1,2}\s*[\/.\-]\s*\d{1,2}\s*[\/.\-]\s*(\d{4}|\d{2})\s*$/.test(out.dob)) return bad(MSG.dob);
+  if ('email' in out && out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) return bad(MSG.email);
+  if (('lodge' in out && val('lodge_y') && !/^\d{4}/.test(val('lodge_y'))) || ('chapter' in out && val('chapter_y') && !/^\d{4}/.test(val('chapter_y')))) return bad('Το έτος πρέπει να είναι 4ψήφιο (π.χ. 2015).');
+  if ('status' in out && !confirm(`Αλλαγή κατάστασης του ${m.name} σε «${out.status || 'χωρίς κατάσταση'}»;`)) return;
   btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Αποθήκευση στο Excel…';
   try {
     const j = await api('save', { member: out });
-    if (!j.ok) { btn.disabled = false; msg.className = 'msg err'; msg.textContent = MSG[j.error] || 'Σφάλμα: ' + j.error; return; }
+    if (!j.ok) { btn.disabled = false; return bad(MSG[j.error] || 'Σφάλμα: ' + j.error); }
     const i = members.findIndex(x => x.id === m.id);
     if (i >= 0 && j.member) members[i] = Object.assign({}, members[i], j.member);
-    render(); view(m.id);
-    const ok = $('fill-msg') || document.querySelector('#fill .fill p');
-    if (ok) { ok.className = (ok.className || '') + ' ok'; ok.textContent = '✓ Αποθηκεύτηκε στο Excel.'; }
-  } catch (err) { if (!err || !err.error) { btn.disabled = false; msg.className = 'msg err'; msg.textContent = 'Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'; } }
+    render(); view(m.id, '✓ Αποθηκεύτηκε στο Excel (' + n + (n === 1 ? ' αλλαγή' : ' αλλαγές') + ').');
+  } catch (err) { if (!err || !err.error) { btn.disabled = false; bad('Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'); } }
 }
+
+// ΕΚΔΟΣΗ 6: έξυπνο φίλτρο — ψάχνει σε όλα τα πεδία, πολλές λέξεις μαζί (π.χ. «παπα κερκυρα»), χωρίς τόνους, ψηφία κινητού
+const hay = m => { const cc = CONCL.find(c => c[0] === m.conclaveKey) || [];
+  return fold([m.name, m.email, m.lodge, m.chapter, m.home_lodge, m.street, m.city, m.postcode, m.dob, m.notes, m.status, m.id, cc[1], cc[2], LABEL[grp(m)]].join(' ')); };
+const smart = (m, raw) => {
+  const toks = String(raw || '').trim().split(/\s+/).filter(Boolean); if (!toks.length) return true;
+  const h = hay(m), digits = String(m.phone || '').replace(/\D/g, '');
+  return toks.every(t => { const d = t.replace(/\D/g, ''); return h.includes(fold(t)) || (d.length >= 3 && d === t.replace(/[\s+\-]/g, '') && digits.includes(d)); });
+};
+function quick() {
+  const raw = $('q').value.trim(), box = $('qhits');
+  if (!raw) { box.hidden = true; box.innerHTML = ''; return; }
+  const all = members.filter(m => smart(m, raw)).sort((a, b) => a.name.localeCompare(b.name, 'el'));
+  box.hidden = false;
+  box.innerHTML = all.length ? all.slice(0, 8).map((m, i) => { const cc = CONCL.find(c => c[0] === m.conclaveKey) || [];
+    return `<li><button type="button" data-view="${esc(m.id)}"${i === 0 ? ' class="first"' : ''}><b>${esc(m.name)}</b><span class="s-${grp(m)}"><em class="pill">${{ ok: 'Πλήρη', part: 'Λείπουν', wait: 'Δεν απάντησε', no: 'Αρνήθηκε', chk: 'Για έλεγχο' }[grp(m)]}</em></span><small>${esc([cc[2], m.lodge || m.home_lodge, m.phone].filter(Boolean).join(' · '))}</small></button></li>`; }).join('') +
+    (all.length > 8 ? `<li class="more">και ${all.length - 8} ακόμη (δείτε τη λίστα από κάτω)</li>` : '')
+    : '<li class="more">Κανείς δεν ταιριάζει.</li>';
+}
+$('q').addEventListener('input', quick);
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('#qhits button'); if (b) view(b.dataset.view); }
+  if (e.key === 'Escape') { $('q').value = ''; render(); quick(); }
+});
+document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$('app').hidden) { e.preventDefault(); $('q').focus(); } });
 $('dlg-x').onclick = () => $('dlg').close();
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 
