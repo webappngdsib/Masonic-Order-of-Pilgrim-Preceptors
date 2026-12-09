@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- ΕΚΔΟΣΗ 8 · 09/12/2026 · Κουμπί «🗑 Διαγραφή» σε κάθε γραμμή μέλους (όχι μόνο μέσα στο «Στοιχεία») -->
 <!-- ΕΚΔΟΣΗ 7 · 09/12/2026 · «Στοιχεία»: κουμπί «🗑 Οριστική διαγραφή» του μέλους από το Excel (θέλει Invitations ΕΚΔΟΣΗ 23) -->
 <!-- ΕΚΔΟΣΗ 6 · 09/12/2026 · «Στοιχεία»: όλα τα πεδία επεξεργάσιμα (κατάσταση, Στοά/Περιστύλιο με έτος, κ.λπ.) · έξυπνο φίλτρο στην κορυφή -->
 <!-- ΕΚΔΟΣΗ 5 · 09/12/2026 · Κουμπί «Στοιχεία»: χειροκίνητη συμπλήρωση των πεδίων που λείπουν (και διόρθωση όλων) με αποθήκευση στο Excel -->
@@ -126,6 +127,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .fill .msg.err{color:var(--no)}
 .del{margin-top:14px;padding-top:12px;border-top:1px dashed var(--no-line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .btn.danger{background:transparent;color:var(--no);border-color:var(--no)}
+ul.rows .btn.danger{font-size:13px;padding:6px 9px}
 .del small{color:var(--muted);font-size:12px;flex:1;min-width:180px} .fill .msg.ok{color:var(--ok)}
 @media (max-width:640px){
   .sum{grid-template-columns:repeat(3,1fr);gap:5px} .sum button{padding:7px 6px} .sum b{font-size:19px} .sum span{font-size:11px}
@@ -245,7 +247,7 @@ function row(m) {
   const conf = g === 'ok' && m.confirmed ? ' · επιβεβαίωση ' + m.confirmed : '';
   const pill = { ok: 'Πλήρη', part: 'Λείπουν', wait: 'Δεν απάντησε', no: 'Αρνήθηκε', chk: 'Για έλεγχο' }[g];
   return `<li class="s-${g}" data-id="${esc(m.id)}"><div class="who"><b>${esc(m.name)}</b>${lack}${wam}<div class="ct">${ct}</div><small>${esc(sub + conf)}</small></div>` +
-    `<span class="pill">${pill}</span><button class="btn ghost" data-view="${esc(m.id)}">Στοιχεία</button></li>`;
+    `<span class="pill">${pill}</span><button class="btn ghost" data-view="${esc(m.id)}">Στοιχεία</button><button class="btn danger" data-del="${esc(m.id)}" title="Οριστική διαγραφή">🗑 Διαγραφή</button></li>`;
 }
 function addBox(k) {
   return `<div class="add"><p>Αναζήτηση στον ιδιωτικό κατάλογο ενεργών μελών. Το κινητό και το email συμπληρώνονται αυτόματα. Το νέο μέλος μπαίνει στο Excel ως «Έτοιμο για αποστολή» και η πρόσκληση φεύγει από το μενού του Excel.</p>
@@ -258,6 +260,7 @@ document.addEventListener('click', e => {
   if (f) { filter = f.dataset.f; render(); }
   if (a) { openAdd = openAdd === a.dataset.add ? '' : a.dataset.add; render(); }
   if (v) view(v.dataset.view);
+  const d = e.target.closest('[data-del]'); if (d) { const m = members.find(x => x.id === d.dataset.del); if (m) delMember(m, d); }
   if (p) pick(+p.dataset.pick, p);
 });
 $('q').addEventListener('input', render);
@@ -333,20 +336,20 @@ async function saveFill(e, m) {
 }
 
 // ΕΚΔΟΣΗ 7: οριστική διαγραφή μέλους
-async function delMember(m) {
+async function delMember(m, rowBtn) {
   const t = prompt(`ΟΡΙΣΤΙΚΗ ΔΙΑΓΡΑΦΗ\n\nΘα σβηστεί τελείως ο ${m.name} (${m.id}) από το Excel, με όλα τα στοιχεία του. Δεν αναιρείται.\n\nΓια επιβεβαίωση γράψτε: ΔΙΑΓΡΑΦΗ`);
   if (t == null) return;
-  const msg = $('fill-msg');
+  const msg = (!rowBtn && $('fill-msg')) || $('status'), btn = rowBtn || $('del-btn');
   if (fold(t.trim()) !== 'ΔΙΑΓΡΑΦΗ') { msg.className = 'msg err'; msg.textContent = 'Δεν έγινε διαγραφή: δεν γράψατε «ΔΙΑΓΡΑΦΗ».'; return; }
-  $('del-btn').disabled = true; msg.className = 'msg'; msg.textContent = 'Διαγραφή από το Excel…';
+  btn.disabled = true; msg.className = msg.id === 'status' ? 'status' : 'msg'; msg.textContent = 'Διαγραφή του ' + m.name + ' από το Excel…';
   try {
     const j = await api('delete', { id: m.id, name: m.name });
-    if (!j.ok) { $('del-btn').disabled = false; msg.className = 'msg err';
+    if (!j.ok) { btn.disabled = false; msg.className = msg.id === 'status' ? 'status' : 'msg err';
       msg.textContent = j.error === 'op' ? 'Το Apps Script δεν έχει ακόμη τη διαγραφή: χρειάζεται νέα έκδοση (Invitations ΕΚΔΟΣΗ 23).' : j.error === 'mismatch' ? 'Το όνομα στο Excel άλλαξε. Πατήστε ↻ Ανανέωση και δοκιμάστε ξανά.' : (MSG[j.error] || 'Σφάλμα: ' + j.error); return; }
     members = members.filter(x => x.id !== m.id);
-    $('dlg').close(); render(); quick();
-    $('status').textContent = '🗑 Διαγράφηκε: ' + m.name;
-  } catch (err) { if (!err || !err.error) { $('del-btn').disabled = false; msg.className = 'msg err'; msg.textContent = 'Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'; } }
+    if ($('dlg').open) $('dlg').close(); render(); quick();
+    $('status').className = 'status'; $('status').textContent = '🗑 Διαγράφηκε: ' + m.name;
+  } catch (err) { if (!err || !err.error) { btn.disabled = false; msg.className = msg.id === 'status' ? 'status' : 'msg err'; msg.textContent = 'Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'; } }
 }
 
 // ΕΚΔΟΣΗ 6: έξυπνο φίλτρο — ψάχνει σε όλα τα πεδία, πολλές λέξεις μαζί (π.χ. «παπα κερκυρα»), χωρίς τόνους, ψηφία κινητού

@@ -482,7 +482,8 @@ main p:not(.sub, .signature, .order-source, .calendar-portal) {
 .reg-hit .in { display:inline-block; background:#e8f4ec; color:#1f7a3a; border-radius:20px; padding:1px 8px; font-size:12px; font-weight:700; margin-left:6px; }
 .reg-hit mark { background:#ffe7a3; color:inherit; border-radius:3px; }
 .registry .members-filter { grid-template-columns:1fr minmax(160px,230px) minmax(150px,200px); }
-.registry .reg-del { color:#c62828; border-color:#c62828; float:right; }
+.registry .reg-del { color:#c62828; border-color:#c62828; }
+.registry #reg-del { float:right; } .registry .reg-table .reg-del { padding:4px 8px; font-size:12px; white-space:nowrap; }
 @media (max-width:640px){ .registry .members-filter { grid-template-columns:1fr; } }
 .reg-table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
 .reg-table { width:100%; border-collapse:collapse; font:14px system-ui,sans-serif; }
@@ -894,7 +895,7 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
           <div><label for="reg-fs"><span data-copy="el">Κατάσταση</span><span data-copy="en">Status</span></label><select id="reg-fs"></select></div>
         </div>
         <p class="members-match" id="reg-list-info"></p>
-        <div class="reg-table-wrap"><table class="reg-table"><thead><tr><th>Κωδικός</th><th>Ονοματεπώνυμο</th><th>Conclave</th><th>Κατάσταση</th><th>Λείπουν</th></tr></thead><tbody id="reg-list"></tbody></table></div>
+        <div class="reg-table-wrap"><table class="reg-table"><thead><tr><th>Κωδικός</th><th>Ονοματεπώνυμο</th><th>Conclave</th><th>Κατάσταση</th><th>Λείπουν</th><th></th></tr></thead><tbody id="reg-list"></tbody></table></div>
       </div>
 
       <form class="reg-form" id="reg-form" hidden novalidate>
@@ -1457,10 +1458,10 @@ const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQ
     $('reg-list-info').textContent = it.length + ' από ' + members.length + ' μέλη';
     $('reg-list').innerHTML = it.map(m => '<tr data-id="' + esc(m.id) + '"><td>' + esc(m.id.length > 14 ? m.id.slice(0, 8) + '…' : m.id) + '</td><td><b>' + esc(m.name) + '</b><br><small>' + esc(m.email) + ' ' + esc(m.phone) + '</small></td><td>' +
       esc((CONCL.find(x => x[0] === m.conclaveKey) || ['', m.conclave])[1].split(' · ')[1] || m.conclave) + '</td><td>' + esc(m.status) + '</td><td>' +
-      (m.status === 'Αποδέχτηκε' ? (m.missing ? '<span class="miss">' + esc(m.missing) + '</span>' : '<span class="full">✓ Πλήρη</span>') : '') + '</td></tr>').join('');
+      (m.status === 'Αποδέχτηκε' ? (m.missing ? '<span class="miss">' + esc(m.missing) + '</span>' : '<span class="full">✓ Πλήρη</span>') : '') + '</td><td><button type="button" class="replies-btn ghost reg-del" data-del="' + esc(m.id) + '" title="Οριστική διαγραφή">🗑 Διαγραφή</button></td></tr>').join('');
   }
   ['reg-q', 'reg-fc', 'reg-fs'].forEach(i => $(i).addEventListener(i === 'reg-q' ? 'input' : 'change', drawList));
-  $('reg-list').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openForm(members.find(m => m.id === tr.dataset.id)); });
+  $('reg-list').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); const m = members.find(x => x.id === d.dataset.del); if (m) delMember(m, d); return; } const tr = e.target.closest('tr[data-id]'); if (tr) openForm(members.find(m => m.id === tr.dataset.id)); });
 
   // φόρμα
   function openForm(m, pre, fromDir) {
@@ -1476,20 +1477,20 @@ const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQ
   }
   $('reg-cancel').addEventListener('click', () => { $('reg-form').hidden = true; });
   // οριστική διαγραφή μέλους (θέλει Invitations ΕΚΔΟΣΗ 23)
-  $('reg-del').addEventListener('click', async () => {
-    const m = current; if (!m) return;
+  $('reg-del').addEventListener('click', () => { if (current) delMember(current, $('reg-del')); });
+  async function delMember(m, btn) {
     const t = prompt('ΟΡΙΣΤΙΚΗ ΔΙΑΓΡΑΦΗ\n\nΘα σβηστεί τελείως ο ' + m.name + ' (' + m.id + ') από το φύλλο, με όλα τα στοιχεία του. Δεν αναιρείται.\n\nΓια επιβεβαίωση γράψτε: ΔΙΑΓΡΑΦΗ');
     if (t == null) return;
     if (fold(t.trim()) !== 'ΔΙΑΓΡΑΦΗ') { $('reg-error').textContent = 'Δεν έγινε διαγραφή: δεν γράψατε «ΔΙΑΓΡΑΦΗ».'; return; }
-    $('reg-del').disabled = true; $('reg-error').textContent = ''; $('reg-ok').textContent = 'Διαγραφή…';
+    btn.disabled = true; $('reg-error').textContent = ''; $('reg-list-info').textContent = 'Διαγραφή του ' + m.name + '…';
     try {
       const j = await api('delete', { id: m.id, name: m.name });
-      if (!j.ok) { $('reg-del').disabled = false; $('reg-ok').textContent = '';
+      if (!j.ok) { btn.disabled = false;
         $('reg-error').textContent = j.error === 'op' ? 'Το Apps Script δεν έχει ακόμη τη διαγραφή: χρειάζεται νέα έκδοση (Invitations ΕΚΔΟΣΗ 23).' : j.error === 'mismatch' ? 'Το όνομα στο φύλλο άλλαξε. Ανανεώστε και δοκιμάστε ξανά.' : (MSG[j.error] || 'Σφάλμα: ' + j.error); return; }
       if (members) { members = members.filter(x => x.id !== m.id); drawList(); }
-      current = null; $('reg-form').hidden = true; $('reg-list-info').textContent = '🗑 Διαγράφηκε: ' + m.name + ' · ' + $('reg-list-info').textContent;
-    } catch (err) { $('reg-del').disabled = false; $('reg-ok').textContent = ''; if (!err || !err.error) netErr(); }
-  });
+      if (current && current.id === m.id) { current = null; $('reg-form').hidden = true; } $('reg-list-info').textContent = '🗑 Διαγράφηκε: ' + m.name + ' · ' + $('reg-list-info').textContent;
+    } catch (err) { btn.disabled = false; if (!err || !err.error) netErr(); }
+  }
   $('f-dob').addEventListener('input', function () { const d = this.value.replace(/\D/g, '').slice(0, 8); this.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; });
   $('reg-form').addEventListener('input', e => e.target.classList && e.target.classList.remove('bad'));
   $('reg-form').addEventListener('submit', async e => {
