@@ -1045,7 +1045,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
   let data = null;
   let unlocked = false; try { unlocked = sessionStorage.getItem('members-open') === '1'; } catch {}
   // Πλήρης προβολή Γραμματείας: τα προσωπικά στοιχεία έρχονται μόνο από το Apps Script με κωδικό διαχείρισης (ίδιος με το Μητρώο).
-  const FM_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQFBiEOegCr0jp0SqKA8eJe1eO4Z6ufYvbg4vPrEfJ7hpfZjbo8/exec';
+  const FM_API = 'https://script.google.com/macros/s/AKfycbw5Vn0JQsqRlKUUA5ozbAt1HvKamrjrAre6umMA2J6jEccQUJWTVITi9OuUsCBBK5jx/exec';
   const FM_KEYS = ['dionysius', 'haven', 'jason', 'via'];
   let adminKey = ''; try { adminKey = sessionStorage.getItem('reg-key') || ''; } catch {}
   let detail = null;   // όλα τα μέλη (όταν είναι ανοιχτή η πλήρης προβολή)
@@ -1362,7 +1362,7 @@ const MEMBERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdp
 })();
 // Μητρώο μελών (Γραμματεία): προσθήκη νέων μελών και επεξεργασία. Όλα τα δεδομένα έρχονται από το Apps Script
 // με κωδικό διαχείρισης· ο ιδιωτικός κατάλογος μελών δεν υπάρχει στον κώδικα του site.
-const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbzPeTKyFUHfKg6SIZQFBiEOegCr0jp0SqKA8eJe1eO4Z6ufYvbg4vPrEfJ7hpfZjbo8/exec';
+const REGISTRY_API = 'https://script.google.com/macros/s/AKfycbw5Vn0JQsqRlKUUA5ozbAt1HvKamrjrAre6umMA2J6jEccQUJWTVITi9OuUsCBBK5jx/exec';
 (() => {
   const $ = id => document.getElementById(id);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
