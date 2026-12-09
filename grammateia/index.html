@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- ΕΚΔΟΣΗ 5 · 09/12/2026 · Κουμπί «Στοιχεία»: χειροκίνητη συμπλήρωση των πεδίων που λείπουν (και διόρθωση όλων) με αποθήκευση στο Excel -->
 <!-- ΕΚΔΟΣΗ 4 · 08/12/2026 · Σε όσους λείπουν στοιχεία: πράσινο κουμπί «📲 WhatsApp για στοιχεία» με έτοιμο προσωπικό κείμενο (μόνο τα πεδία που λείπουν + σύνδεσμος φόρμας) -->
 <html lang="el">
 <head>
@@ -101,6 +102,17 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .miss{color:var(--no);font-weight:600}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .links a{font-size:13px;color:var(--purple)}
+/* χειροκίνητη συμπλήρωση */
+.fill{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--wait-bg)}
+.fill h4{margin:0 0 4px;font:600 15px Georgia,serif}
+.fill p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.fill label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+.fill label.need{color:var(--no);font-weight:600}
+.fill input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.fill .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.fill .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.fill .msg{font-size:13px;min-height:18px}
+.fill .msg.err{color:var(--no)} .fill .msg.ok{color:var(--ok)}
 @media (max-width:640px){
   .sum{grid-template-columns:repeat(3,1fr);gap:5px} .sum button{padding:7px 6px} .sum b{font-size:19px} .sum span{font-size:11px}
   dl{grid-template-columns:1fr} dt{margin-top:6px}
@@ -164,7 +176,7 @@ async function api(op, extra) {
 }
 const MSG = { key: 'Λάθος κωδικός διαχείρισης.', locked: 'Πολλές λάθος προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά.',
   nokey: 'Δεν έχει οριστεί κωδικός. Στο Excel: Region Hellas → ΚΟΥΜΠΙ 10Α Μητρώο: κωδικός διαχείρισης.',
-  email: 'Το email δεν είναι σωστό.', name: 'Λείπει το ονοματεπώνυμο.', conclave: 'Λάθος Conclave.' };
+  email: 'Το email δεν είναι σωστό.', dob: 'Η ημερομηνία γέννησης πρέπει να είναι ΗΗ/ΜΜ/ΕΕΕΕ.', notfound: 'Το μέλος δεν βρέθηκε στο Excel. Πατήστε ↻ Ανανέωση.', name: 'Λείπει το ονοματεπώνυμο.', conclave: 'Λάθος Conclave.' };
 
 function lock(msg) {
   key = ''; members = []; try { sessionStorage.removeItem('reg-key'); } catch (e) {}
@@ -232,6 +244,7 @@ document.addEventListener('click', e => {
   if (f) { filter = f.dataset.f; render(); }
   if (a) { openAdd = openAdd === a.dataset.add ? '' : a.dataset.add; render(); }
   if (v) view(v.dataset.view);
+  const all = e.target.closest('[data-fillall]'); if (all) { e.preventDefault(); fillForm(all.dataset.fillall, true); }
   if (p) pick(+p.dataset.pick, p);
 });
 $('q').addEventListener('input', render);
@@ -249,8 +262,49 @@ function view(id) {
     ${f('Σεβάσμιος Στοάς', m.lodge)}${f('Πρώτος Άρχων Περιστυλίου', m.chapter)}${f('Ημ. γέννησης', m.dob)}${f('Διεύθυνση', addr)}
     ${f('Λείπουν', grp(m) === 'part' ? m.missing : '', 'miss')}${f('Επιβεβαίωση στοιχείων', m.confirmed)}${f('Email', m.email)}${f('Κινητό', m.phone)}${f('Σημειώσεις', m.notes)}</dl>
     ${has ? '' : '<p class="empty" style="padding:0">Δεν έχει έρθει ακόμη απάντηση.</p>'}
-    <div class="links">${grp(m) === 'part' && m.wa_missing ? `<a class="wam" href="${esc(m.wa_missing)}" target="_blank" rel="noopener">📲 WhatsApp για στοιχεία</a>` : ''}${m.email ? `<a href="mailto:${esc(m.email)}">✉ Email</a>` : ''}${ph ? `<a href="tel:+${esc(ph.length === 10 ? '30' + ph : ph)}">📞 Κλήση</a><a href="https://wa.me/${esc(ph.length === 10 ? '30' + ph : ph)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`;
-  $('dlg').showModal();
+    <div class="links">${grp(m) === 'part' && m.wa_missing ? `<a class="wam" href="${esc(m.wa_missing)}" target="_blank" rel="noopener">📲 WhatsApp για στοιχεία</a>` : ''}${m.email ? `<a href="mailto:${esc(m.email)}">✉ Email</a>` : ''}${ph ? `<a href="tel:+${esc(ph.length === 10 ? '30' + ph : ph)}">📞 Κλήση</a><a href="https://wa.me/${esc(ph.length === 10 ? '30' + ph : ph)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+    <div id="fill"></div>`;
+  fillForm(id, false);
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
+// ΕΚΔΟΣΗ 5: χειροκίνητη συμπλήρωση στοιχείων που λείπουν (αποθήκευση στο Excel μέσω op 'save' με id)
+const FILL = [['lodge', 'Σεβάσμιος Στοάς', 'όνομα, αριθμός Στοάς, έτος'], ['chapter', 'Πρώτος Άρχων Περιστυλίου', 'όνομα, αριθμός Περιστυλίου, έτος'],
+  ['dob', 'Ημ. γέννησης', 'ΗΗ/ΜΜ/ΕΕΕΕ'], ['street', 'Οδός και αριθμός', ''], ['city', 'Πόλη', ''], ['postcode', 'Τ.Κ.', 'π.χ. 10558'],
+  ['email', 'Email', ''], ['phone', 'Κινητό', 'π.χ. 6912345678']];
+const SHORT = { lodge: 'Στοά', chapter: 'Περιστύλιο', dob: 'Ημ. γέννησης', street: 'Οδός', city: 'Πόλη', postcode: 'Τ.Κ.' };
+function fillForm(id, showAll) {
+  const m = members.find(x => x.id === id), box = $('fill'); if (!m || !box) return;
+  const lack = String(m.missing || '').split(',').map(s => s.trim()).filter(Boolean);
+  const isNeed = k => !String(m[k] || '').trim() || (SHORT[k] && lack.includes(SHORT[k]));
+  const keys = FILL.filter(([k]) => showAll || isNeed(k));
+  if (!keys.length) { box.innerHTML = `<div class="fill"><p style="margin:0">Όλα τα στοιχεία είναι συμπληρωμένα. <a href="#" data-fillall="${esc(id)}">✏ Διόρθωση στοιχείων</a></p></div>`; return; }
+  const inp = ([k, t, ph]) => `<label for="f-${k}"${isNeed(k) ? ' class="need"' : ''}>${esc(t)}${isNeed(k) ? ' (λείπει)' : ''}</label>` +
+    `<input id="f-${k}" name="${k}" value="${esc(m[k] || '')}" placeholder="${esc(ph)}" autocomplete="off"${k === 'email' ? ' type="email"' : k === 'phone' ? ' type="tel"' : ''}>`;
+  box.innerHTML = `<form class="fill" id="fill-form"><h4>${showAll ? '✏ Διόρθωση στοιχείων' : '➕ Συμπλήρωση στοιχείων που λείπουν'}</h4>
+    <p>Γράψτε ό,τι σας έδωσε το μέλος (τηλέφωνο, email, WhatsApp). Αποθηκεύεται απευθείας στο Excel. Όσα πεδία μείνουν κενά δεν αλλάζουν.</p>
+    ${keys.map(inp).join('')}
+    <div class="acts"><button class="btn" type="submit">💾 Αποθήκευση</button>${showAll ? '' : `<a href="#" data-fillall="${esc(id)}">Εμφάνιση όλων των πεδίων</a>`}<span class="msg" id="fill-msg"></span></div></form>`;
+  $('fill-form').addEventListener('submit', e => saveFill(e, m, keys.map(x => x[0])));
+}
+async function saveFill(e, m, keys) {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector('button[type=submit]'), msg = $('fill-msg');
+  const out = { id: m.id }; let n = 0;
+  keys.forEach(k => { const v = form.elements[k].value.trim(); if (v && v !== String(m[k] || '').trim()) { out[k] = v; n++; } });
+  if (!n) { msg.className = 'msg err'; msg.textContent = 'Δεν γράψατε κάτι καινούριο.'; return; }
+  if (out.dob && !/^\s*\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}\s*$/.test(out.dob)) { msg.className = 'msg err'; msg.textContent = MSG.dob; return; }
+  if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) { msg.className = 'msg err'; msg.textContent = MSG.email; return; }
+  btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Αποθήκευση στο Excel…';
+  try {
+    const j = await api('save', { member: out });
+    if (!j.ok) { btn.disabled = false; msg.className = 'msg err'; msg.textContent = MSG[j.error] || 'Σφάλμα: ' + j.error; return; }
+    const i = members.findIndex(x => x.id === m.id);
+    if (i >= 0 && j.member) members[i] = Object.assign({}, members[i], j.member);
+    render(); view(m.id);
+    const ok = $('fill-msg') || document.querySelector('#fill .fill p');
+    if (ok) { ok.className = (ok.className || '') + ' ok'; ok.textContent = '✓ Αποθηκεύτηκε στο Excel.'; }
+  } catch (err) { if (!err || !err.error) { btn.disabled = false; msg.className = 'msg err'; msg.textContent = 'Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'; } }
 }
 $('dlg-x').onclick = () => $('dlg').close();
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
