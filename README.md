@@ -39,6 +39,19 @@
 3. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone**.
 4. Επικολλήστε το URL του web app στο `SHEET_SCRIPT_URL` στην αρχή του script στο `application/index.html`.
 
+### Email για κάθε νέα αίτηση
+
+Με το **Save application** το `Code.gs` στέλνει επίσης email από τον λογαριασμό Google του script:
+
+- **Στον υπεύθυνο που επιλέχθηκε στο ΥΠΟΨΗ:** σύνοψη της αίτησης με τις υπογραφές και αντίγραφο PDF. Η απάντηση πηγαίνει στον υποψήφιο.
+- **Στον υποψήφιο** (αν έγραψε email): επιβεβαίωση παραλαβής με το PDF.
+- **Σε όσες διευθύνσεις μπουν στο `EMAIL_ALWAYS`** (π.χ. η Γραμματεία), στην αρχή του `Code.gs`.
+
+Νέα αποθήκευση της ίδιας αίτησης στέλνει «Ενημερωμένη αίτηση» μόνο στο ΥΠΟΨΗ. Το **Send all to Google Sheet** δεν στέλνει ποτέ email. Κάθε αποστολή ανοίγει ή κλείνει με τα `EMAIL_ATTENTION`, `EMAIL_CANDIDATE`, `EMAIL_ALWAYS`.
+
+**Μετά την επικόλληση του νέου `Code.gs`:** εκτελέστε μία φορά το `testEmail` (στέλνει δείγμα σε εσάς και ζητά άδεια Gmail) και μετά
+**Deploy → Manage deployments → Edit (μολύβι) → Version: New version → Deploy**. Το URL του web app μένει ίδιο.
+
 ## Αρχεία και φιλοξενία
 
 Η δημόσια ιστοσελίδα δημοσιεύεται μέσω GitHub Pages. Το [`index.html`](index.html) περιέχει όλες τις δημόσιες ενότητες. Οι εικόνες των λαβάρων βρίσκονται στον φάκελο [`assets/banners/`](assets/banners/), οι Κανονισμοί στον [`constitution/`](constitution/) και η Αίτηση Μέλους στον [`application/`](application/).
