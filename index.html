@@ -567,6 +567,34 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
   .fm-tbl td { border:0; padding:3px 10px; } .fm-tbl td.n { grid-row:span 5; padding-top:8px; } .fm-tbl td.nm { padding-top:8px; }
   .fm-tbl td.cc, .fm-tbl td.lg { font-size:13px; color:#4a3f4f; } .fm-tbl td.tel, .fm-tbl td.st { padding-bottom:8px; } }
 .members-updated { text-align:center; color:var(--muted); font:13px system-ui,sans-serif; margin:18px 0 0; }
+
+/* Membership applications — private Drive documents, public banner artwork only */
+.petitions .pet-notice{margin:0 auto 20px;max-width:1000px;background:#fff9ed;border:1px solid #e5cf9f;border-left:4px solid var(--gold);border-radius:12px;padding:13px 17px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;color:var(--ink)}
+.petitions .pet-notice p{margin:5px 0 0!important;line-height:1.55}
+.petitions .pet-grid{max-width:1000px;margin:18px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.petitions .pet-card,.petitions .pet-total,.petitions .pet-proof{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px #3211460e;overflow:hidden}
+.petitions .pet-card,.petitions .pet-total{display:flex;align-items:center;gap:14px;padding:18px}
+.petitions .pet-card{border-top:3px solid var(--purple)}
+.petitions .pet-banner{width:120px;height:176px;object-fit:contain;flex:0 0 120px;background:#fff}
+.petitions .pet-region{width:122px;height:160px;object-fit:contain;flex:0 0 122px}
+.petitions .pet-total{max-width:1000px;margin:auto;border-top:4px solid var(--gold);gap:22px}
+.petitions .pet-body{flex:1;min-width:0}
+.petitions h3{margin:0 0 10px!important;color:var(--deep);font-size:clamp(17px,2vw,22px);line-height:1.22}
+.petitions .pet-city{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);font-weight:600;letter-spacing:.04em;font-size:12px;text-transform:uppercase;margin:0 0 6px!important}
+.petitions .pet-info{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;color:var(--muted);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;margin:9px 0}
+.petitions .pet-info strong{color:var(--purple);font-size:15px}
+.petitions .pet-filename{display:block;color:var(--muted);font:12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;margin:10px 0}
+.petitions .pet-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.petitions .pet-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid var(--purple);border-radius:8px;text-decoration:none;color:var(--purple);font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;transition:background .15s}
+.petitions .pet-btn:hover{background:#f6edf7}
+.petitions .pet-btn.pet-primary{background:var(--purple);color:white}
+.petitions .pet-btn.pet-primary:hover{background:var(--deep)}
+.petitions .pet-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.petitions .pet-proof{max-width:1000px;margin:16px auto;padding:18px;display:flex;gap:24px;align-items:center;justify-content:space-between}
+.petitions .pet-proof p{font-size:14px;margin:0!important;color:var(--muted)}
+@media(max-width:850px){.petitions .pet-grid{grid-template-columns:1fr}.petitions .pet-banner{height:170px;width:112px;flex-basis:112px}}
+@media(max-width:450px){.petitions .pet-card,.petitions .pet-total{align-items:flex-start;padding:12px;gap:9px}.petitions .pet-banner,.petitions .pet-region{width:83px;height:140px;flex-basis:83px}.petitions .pet-actions{flex-direction:column;align-items:stretch;gap:7px}.petitions .pet-btn{font-size:12px;width:100%;padding:8px}.petitions .pet-proof{display:block}.petitions .pet-proof .pet-actions{flex-direction:row}.petitions .pet-proof .pet-btn{width:auto}.petitions h3{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -588,6 +616,7 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
     <li><a href="#banners" data-view="banners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v18M5 4h13l-3 4.5 3 4.5H5"/></svg><span data-copy="el">Λάβαρα</span><span data-copy="en">Banners</span></a></li>
     <li><a href="#calendar" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span data-copy="el">Ημερολόγιο</span><span data-copy="en">Calendar</span></a></li>
     <li><a href="#secretariat" data-view="secretariat"><span data-copy="el">Γραμματεία</span><span data-copy="en">Secretariat</span></a></li>
+    <li><a href="#membership-applications" data-view="membership-applications"><span data-copy="el">Αιτήσεις Μελών</span><span data-copy="en">Membership Applications</span></a></li>
     <li><a href="https://pilgrimpreceptors.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-copy="el">Επίσημος ιστότοπος</span><span data-copy="en">Official Website</span></a></li>
   </ul>
 </nav>
@@ -792,6 +821,11 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
         <a href="#registry"><span data-copy="el">Μητρώο μελών</span><span data-copy="en">Members register</span></a>
       </div>
     </article>
+    <article class="feature" style="margin-top:20px">
+      <h3><span data-copy="el">Αιτήσεις Μελών ανά Conclave</span><span data-copy="en">Membership applications by Conclave</span></h3>
+      <p><span data-copy="el">Προσυμπληρωμένες αιτήσεις PDF με τα λάβαρα κάθε Conclave, για προβολή ή λήψη από τον εξουσιοδοτημένο λογαριασμό Google.</span><span data-copy="en">Pre-filled membership application PDFs with each Conclave's banner, available to view or download with an authorised Google account.</span></p>
+      <div class="secretariat-access"><a href="#membership-applications"><span data-copy="el">Άνοιγμα αρχείου αιτήσεων</span><span data-copy="en">Open application archive</span></a></div>
+    </article>
     <ul class="portal-actions">
       <li><a href="constitution/"><h3><span data-copy="el">Κανονισμοί &amp; Διατάξεις 2026</span><span data-copy="en">Constitutions &amp; Regulations 2026</span></h3><p><span data-copy="el">Και οι 46 κανόνες και τα δύο παραρτήματα, με αναζήτηση στο πλήρες κείμενο και ευρετήριο θεμάτων.</span><span data-copy="en">All 46 rules and both appendices, with full-text search and a topic index.</span></p></a></li>
       <li><a href="application/"><h3><span data-copy="el">Αίτηση Μέλους</span><span data-copy="en">Membership Application</span></h3><p><span data-copy="el">Αίτηση για εισδοχή, ένταξη ή επανένταξη, με υπογραφή στην οθόνη και εκτύπωση σε PDF Α4.</span><span data-copy="en">Application for admission, joining or re-joining, signed on screen and printed as an A4 PDF.</span></p></a></li>
@@ -799,6 +833,66 @@ li.fm a.tel { font-size:13.5px; white-space:nowrap; color:#28212c; text-decorati
       <li><a href="#invitation"><h3><span data-copy="el">Προσωπική πρόσκληση</span><span data-copy="en">Personal invitation</span></h3><p><span data-copy="el">Η επίσημη πρόσκληση ιδρυτικών μελών, στα ελληνικά και στα αγγλικά.</span><span data-copy="en">The official founding-member invitation in Greek and English.</span></p></a></li>
       <li><a href="#founding-members"><h3><span data-copy="el">Ιδρυτικά μέλη</span><span data-copy="en">Founding members</span></h3><p><span data-copy="el">Όσοι αποδέχθηκαν την πρόσκληση, ανά Conclave. Ενημερώνεται αυτόματα από το φύλλο της Γραμματείας. Με κωδικό πρόσβασης.</span><span data-copy="en">Brethren who accepted the invitation, by Conclave. Updated automatically from the Secretariat sheet. With access code.</span></p></a></li>
     </ul>
+  </section>
+  <section class="view petitions" id="view-membership-applications" aria-labelledby="h-membership-applications">
+    <a class="replies-back" href="#secretariat"><span data-copy="el">← Γραμματεία</span><span data-copy="en">← Secretariat</span></a>
+    <h2 class="title" id="h-membership-applications"><span data-copy="el">Αιτήσεις Μελών</span><span data-copy="en">Membership Applications</span></h2>
+    <div class="rule" aria-hidden="true">✦</div>
+    <p class="sub"><span data-copy="el">Αρχείο του Grand Secretary · Region Hellas</span><span data-copy="en">Grand Secretary's archive · Region Hellas</span></p>
+    <aside class="pet-notice"><strong><span data-copy="el">Περιορισμένη πρόσβαση</span><span data-copy="en">Restricted access</span></strong><p><span data-copy="el">Τα PDF ανοίγουν με τον εξουσιοδοτημένο λογαριασμό Google. Περιέχουν προσωπικά στοιχεία και δεν δημοσιεύονται στον δημόσιο ιστότοπο. Οι αιτήσεις είναι προσυμπληρωμένες και ανυπόγραφες (drafts for signature), από την καρτέλα final της 26/12/2026.</span><span data-copy="en">The PDFs require an authorised Google account. They contain personal data and are not published on the public website. These are pre-filled, unsigned drafts for signature from the final register as at 26 December 2026.</span></p></aside>
+    <article class="pet-total">
+      <img class="pet-region" src="assets/banners/region-hellas.webp" alt="Region Hellas banner" loading="lazy">
+      <div class="pet-body">
+        <h3><span data-copy="el">Ενιαίο αρχείο Region Hellas</span><span data-copy="en">Region Hellas complete archive</span></h3>
+        <div class="pet-info"><strong>93 <span data-copy="el">αιτήσεις</span><span data-copy="en">applications</span></strong><span>4 Conclaves · 97 <span data-copy="el">σελίδες</span><span data-copy="en">pages</span> · V1</span></div>
+        <span class="pet-filename">Pilgrim_Preceptors_Region_Hellas_Petitions_V1.pdf</span>
+        <div class="pet-actions"><a class="pet-btn pet-primary" href="https://drive.google.com/file/d/1BIbvdkYnX32hs15zfMiax7MnWiqhJnPJ/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"><span data-copy="el">Προβολή PDF</span><span data-copy="en">View PDF</span></a><a class="pet-btn" href="https://drive.google.com/uc?export=download&amp;id=1BIbvdkYnX32hs15zfMiax7MnWiqhJnPJ" target="_blank" rel="noopener noreferrer"><span data-copy="el">Λήψη PDF</span><span data-copy="en">Download PDF</span></a></div>
+      </div>
+    </article>
+    <div class="pet-grid"><article class="pet-card">
+  <img class="pet-banner" src="assets/banners/athens-dionysius-the-areopagite.webp" alt="Dionysius the Areopagite Conclave banner" loading="lazy" decoding="async">
+  <div class="pet-body">
+    <p class="pet-city"><span data-copy="el">Αθήνα</span><span data-copy="en">Athens</span></p>
+    <h3>Dionysius the Areopagite Conclave</h3>
+    <div class="pet-info"><strong>36 <span data-copy="el">αιτήσεις</span><span data-copy="en">applications</span></strong><span>37 <span data-copy="el">σελίδες</span><span data-copy="en">pages</span> · V1</span></div>
+    <span class="pet-filename">Pilgrim_Preceptors_Dionysius_Athens_Petitions_V1.pdf</span>
+    <div class="pet-actions"><a class="pet-btn pet-primary" href="https://drive.google.com/file/d/1UeiUVSGakIbdjUGtnzk5jR88sTCLCxkD/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"><span data-copy="el">Προβολή PDF</span><span data-copy="en">View PDF</span></a><a class="pet-btn" href="https://drive.google.com/uc?export=download&amp;id=1UeiUVSGakIbdjUGtnzk5jR88sTCLCxkD" target="_blank" rel="noopener noreferrer"><span data-copy="el">Λήψη PDF</span><span data-copy="en">Download PDF</span></a></div>
+  </div>
+</article>
+<article class="pet-card">
+  <img class="pet-banner" src="assets/banners/piraeus-pilgrims-haven.webp" alt="Pilgrim’s Haven Conclave banner" loading="lazy" decoding="async">
+  <div class="pet-body">
+    <p class="pet-city"><span data-copy="el">Πειραιάς</span><span data-copy="en">Piraeus</span></p>
+    <h3>Pilgrim’s Haven Conclave</h3>
+    <div class="pet-info"><strong>23 <span data-copy="el">αιτήσεις</span><span data-copy="en">applications</span></strong><span>24 <span data-copy="el">σελίδες</span><span data-copy="en">pages</span> · V1</span></div>
+    <span class="pet-filename">Pilgrim_Preceptors_Pilgrims_Haven_Piraeus_Petitions_V1.pdf</span>
+    <div class="pet-actions"><a class="pet-btn pet-primary" href="https://drive.google.com/file/d/1C4VzmeNBs3_2CAbNt9jTfQFkivQRYiHB/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"><span data-copy="el">Προβολή PDF</span><span data-copy="en">View PDF</span></a><a class="pet-btn" href="https://drive.google.com/uc?export=download&amp;id=1C4VzmeNBs3_2CAbNt9jTfQFkivQRYiHB" target="_blank" rel="noopener noreferrer"><span data-copy="el">Λήψη PDF</span><span data-copy="en">Download PDF</span></a></div>
+  </div>
+</article>
+<article class="pet-card">
+  <img class="pet-banner" src="assets/banners/corfu-jason-and-sosipater.webp" alt="Jason and Sosipater Conclave banner" loading="lazy" decoding="async">
+  <div class="pet-body">
+    <p class="pet-city"><span data-copy="el">Κέρκυρα</span><span data-copy="en">Corfu</span></p>
+    <h3>Jason and Sosipater Conclave</h3>
+    <div class="pet-info"><strong>20 <span data-copy="el">αιτήσεις</span><span data-copy="en">applications</span></strong><span>21 <span data-copy="el">σελίδες</span><span data-copy="en">pages</span> · V1</span></div>
+    <span class="pet-filename">Pilgrim_Preceptors_Jason_Sosipater_Corfu_Petitions_V1.pdf</span>
+    <div class="pet-actions"><a class="pet-btn pet-primary" href="https://drive.google.com/file/d/1qwlNffNhcKflxr85eTGF4QLipkEaMIG1/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"><span data-copy="el">Προβολή PDF</span><span data-copy="en">View PDF</span></a><a class="pet-btn" href="https://drive.google.com/uc?export=download&amp;id=1qwlNffNhcKflxr85eTGF4QLipkEaMIG1" target="_blank" rel="noopener noreferrer"><span data-copy="el">Λήψη PDF</span><span data-copy="en">Download PDF</span></a></div>
+  </div>
+</article>
+<article class="pet-card">
+  <img class="pet-banner" src="assets/banners/thessaloniki-via-egnatia.webp" alt="Via Egnatia Conclave banner" loading="lazy" decoding="async">
+  <div class="pet-body">
+    <p class="pet-city"><span data-copy="el">Θεσσαλονίκη</span><span data-copy="en">Thessaloniki</span></p>
+    <h3>Via Egnatia Conclave</h3>
+    <div class="pet-info"><strong>14 <span data-copy="el">αιτήσεις</span><span data-copy="en">applications</span></strong><span>15 <span data-copy="el">σελίδες</span><span data-copy="en">pages</span> · V1</span></div>
+    <span class="pet-filename">Pilgrim_Preceptors_Via_Egnatia_Thessaloniki_Petitions_V1.pdf</span>
+    <div class="pet-actions"><a class="pet-btn pet-primary" href="https://drive.google.com/file/d/1du2XTKeLM-hjzV_pCuRhs6LGwj3HKHPY/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"><span data-copy="el">Προβολή PDF</span><span data-copy="en">View PDF</span></a><a class="pet-btn" href="https://drive.google.com/uc?export=download&amp;id=1du2XTKeLM-hjzV_pCuRhs6LGwj3HKHPY" target="_blank" rel="noopener noreferrer"><span data-copy="el">Λήψη PDF</span><span data-copy="en">Download PDF</span></a></div>
+  </div>
+</article></div>
+    <article class="pet-proof">
+      <div><h3><span data-copy="el">Προεπισκόπηση εξωφύλλων</span><span data-copy="en">Conclave cover preview</span></h3><p><span data-copy="el">Τέσσερα εξώφυλλα με λάβαρα και ονομαστικούς πίνακες. 4 σελίδες · V1.</span><span data-copy="en">Four covers with banners and candidate lists. 4 pages · V1.</span></p><span class="pet-filename">Pilgrim_Preceptors_Conclave_Covers_Preview_V1.pdf</span></div>
+      <div class="pet-actions"><a class="pet-btn pet-primary" href="https://drive.google.com/file/d/1cpDnHapd1JQaIlzzYeGjywL0dVEX4UrV/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"><span data-copy="el">Προβολή PDF</span><span data-copy="en">View PDF</span></a><a class="pet-btn" href="https://drive.google.com/uc?export=download&amp;id=1cpDnHapd1JQaIlzzYeGjywL0dVEX4UrV" target="_blank" rel="noopener noreferrer"><span data-copy="el">Λήψη PDF</span><span data-copy="en">Download PDF</span></a></div>
+    </article>
   </section>
   <section class="view replies members" id="view-members" aria-labelledby="h-members">
     <a class="replies-back" href="#secretariat"><span data-copy="el">← Γραμματεία</span><span data-copy="en">← Secretariat</span></a>
@@ -961,7 +1055,7 @@ document.querySelectorAll('[data-language]').forEach(button => {
 });
 
 // Simple hash router
-const views=['home','invitation','banners','calendar','secretariat','members','registry'];
+const views=['home','invitation','banners','calendar','secretariat','membership-applications','members','registry'];
 function route(){
   const hash = location.hash.slice(1);
   const v = hash === 'founding-members' || hash === 'accepted-replies' ? 'members' : views.includes(hash) ? hash : 'home';
