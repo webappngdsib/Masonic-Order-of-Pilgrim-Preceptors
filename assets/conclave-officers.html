@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#38164f">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8IVXZLbV6EME8pzrejR5usBl5LuMX2n+wz+30I9voIE='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aSDKE/HqvoYjot8dpKNzJDBLf7UC/koaSWsk8fB+wnU='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Αξιωματικοί Κονκλαβίων · Pilgrim Preceptors | Region Hellas</title>
 <link rel="icon" href="emblem/pilgrim-preceptors-emblem.png">
 <style>
@@ -271,7 +271,8 @@ function chooseName(r){
  $('find').oninput=filter;filter();
  choices.onclick=e=>{const b=e.target.closest('button[data-member]');if(b)propose(r,+b.dataset.member)}
 }
-function scopeLabels(){
+function scopeLabels(forPrint=false){
+ if(forPrint)return '<label><input type="radio" name="scope" value="one" checked>Μόνο '+g.city+'</label>'+(available.length===4?'<label><input type="radio" name="scope" value="all">Και τα 4 Κονκλάβια</label>':'');
  return '<label><input type="radio" name="scope" value="one" checked>Μόνο '+g.city+' · '+g.size+' μέλη</label>'+(available.length===4?'<label><input type="radio" name="scope" value="all">Και τα 4 Κονκλάβια · 95 μέλη</label>':'')
 }
 function getScope(){return choices.querySelector('[name=scope]:checked')?.value==='all'?available:[current]}
@@ -309,7 +310,7 @@ function createPrint(ids,onlyRoles){
 }
 function printOptions(){
  show('ΕΚΤΥΠΩΣΗ / PDF','Περιεχόμενο εκτύπωσης');choices.classList.add('dbody');
- choices.innerHTML=scopeLabels()+(locked?'':'<label><input type="checkbox" id="justRoles">Μόνο οι 14 θέσεις με τους δύο τίτλους</label>')+'<p class="note">Στο παράθυρο εκτύπωσης μπορείς να επιλέξεις αποθήκευση ως PDF, εφόσον το υποστηρίζει η συσκευή σου.</p>';
+ choices.innerHTML=scopeLabels(true)+(locked?'':'<label><input type="checkbox" id="justRoles">Μόνο οι 14 θέσεις με τους δύο τίτλους</label>')+'<p class="note">Στο παράθυρο εκτύπωσης μπορείς να επιλέξεις αποθήκευση ως PDF, εφόσον το υποστηρίζει η συσκευή σου.</p>';
  choices.append(button('Αίτηση μελών · Petition PDF A3',()=>{
   const ids=getScope();
   const scope=ids.length===1?['dionysius','haven','jason','via'][ids[0]]:'all';
@@ -318,7 +319,7 @@ function printOptions(){
  },'btn primary'));
  const note=document.createElement('p');
  note.className='note';
- note.textContent='Η αίτηση Part 2 χρησιμοποιεί τα πλήρη στοιχεία του επίσημου μητρώου και απαιτεί πρόσβαση Γραμματείας.';
+ note.textContent='Η αίτηση Part 2 περιλαμβάνει όσους έχουν αποδεχθεί και έχουν πλήρη στοιχεία στο ζωντανό μητρώο. Απαιτεί πρόσβαση Γραμματείας.';
  choices.append(note);
  choices.append(button('Εκτύπωση προτάσεων αξιωματικών',async()=>{
   createPrint(getScope(),locked||$('justRoles').checked);hide();
