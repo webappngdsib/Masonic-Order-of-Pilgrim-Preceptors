@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#38164f">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WOqkInfnKFEKVWOP9MECfaP0lYtqz9U1YTlt7hqxND8='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8IVXZLbV6EME8pzrejR5usBl5LuMX2n+wz+30I9voIE='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Αξιωματικοί Κονκλαβίων · Pilgrim Preceptors | Region Hellas</title>
 <link rel="icon" href="emblem/pilgrim-preceptors-emblem.png">
 <style>
@@ -310,11 +310,21 @@ function createPrint(ids,onlyRoles){
 function printOptions(){
  show('ΕΚΤΥΠΩΣΗ / PDF','Περιεχόμενο εκτύπωσης');choices.classList.add('dbody');
  choices.innerHTML=scopeLabels()+(locked?'':'<label><input type="checkbox" id="justRoles">Μόνο οι 14 θέσεις με τους δύο τίτλους</label>')+'<p class="note">Στο παράθυρο εκτύπωσης μπορείς να επιλέξεις αποθήκευση ως PDF, εφόσον το υποστηρίζει η συσκευή σου.</p>';
- choices.append(button('Συνέχεια στην εκτύπωση',async()=>{
+ choices.append(button('Αίτηση μελών · Petition PDF A3',()=>{
+  const ids=getScope();
+  const scope=ids.length===1?['dionysius','haven','jason','via'][ids[0]]:'all';
+  try{sessionStorage.setItem('pp-pending-part2',scope)}catch{}
+  location.assign('petitions-live.html?part2='+scope+'#officer-panel')
+ },'btn primary'));
+ const note=document.createElement('p');
+ note.className='note';
+ note.textContent='Η αίτηση Part 2 χρησιμοποιεί τα πλήρη στοιχεία του επίσημου μητρώου και απαιτεί πρόσβαση Γραμματείας.';
+ choices.append(note);
+ choices.append(button('Εκτύπωση προτάσεων αξιωματικών',async()=>{
   createPrint(getScope(),locked||$('justRoles').checked);hide();
   await Promise.all([...$('paper').querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
   window.print()
- },'btn primary'))
+ },'btn'))
 }
 function reset(){
  show('ΕΚΚΑΘΑΡΙΣΗ',g.city);choices.classList.add('dbody');choices.innerHTML='<p>Να αφαιρεθούν όλες οι επιλογές μόνο από αυτό το Κονκλάβιο στη συσκευή σου;</p>';
