@@ -10,7 +10,7 @@ function crc32(bytes) {
   }
   return (crc ^ 0xffffffff) >>> 0;
 }
-async function zipForms(files) {
+export async function zipForms(files, type = 'application/zip') {
   const local = [], directory = [];
   let offset = 0, dirSize = 0;
   const now = new Date();
@@ -46,7 +46,7 @@ async function zipForms(files) {
   end.setUint16(10, files.length, true);
   end.setUint32(12, dirSize, true);
   end.setUint32(16, offset, true);
-  return new Blob([...local, ...directory, end], {type:'application/zip'});
+  return new Blob([...local, ...directory, end], {type});
 }
 
 export async function buildFiles(entries, en, current) {

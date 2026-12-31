@@ -7,6 +7,9 @@
 /* Compact candidate lists, including printed Conclave covers. */
 .member-table th,.member-table td{padding:4px 8px;line-height:1.2}.member-table small{line-height:1.1}.member-table select{min-height:32px;padding:3px 6px}.cover-table table{font-size:9.5pt;line-height:1.12}.cover-table td,.cover-table th{padding:.65mm 1.4mm}@media(max-width:540px){.member-table th,.member-table td{padding:4px 6px}}@media print{.cover-table td,.cover-table th{padding:.65mm 1.4mm}}
 #officer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}.officer-conclave{border:1px solid var(--border);border-radius:8px;overflow:hidden;align-self:start;scroll-margin-top:12px}.officer-conclave header{display:flex;align-items:center;gap:8px;background:#f1e9f4;padding:6px 8px}.officer-conclave header img{width:42px;height:54px;object-fit:contain;flex:none}.officer-conclave h3{font-size:14px;line-height:1.2;margin:0;color:var(--dark)}.officer-conclave small{font-size:11px;color:var(--muted)}.officer-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.2}.officer-table th,.officer-table td{padding:3px 4px;border-bottom:1px solid #e9e3eb;text-align:left;overflow-wrap:anywhere}.officer-table th{background:#faf7fb}.officer-table th:first-child{width:25px}.officer-table th:last-child{width:49%}.officer-table select{width:100%;min-width:0;font-size:12px;min-height:28px;padding:2px;border:1px solid #d5cadb;border-radius:4px;background:white}.lead-office{color:#b00020!important;font-weight:700}.member-table td,.member-table th{padding:3px 6px}.member-table select{min-height:30px;padding:3px 5px}.card{padding:7px;gap:4px}.card img{height:75px}.card h3{min-height:0}.card b{font-size:17px}#officer-panel{padding:12px}#officer-panel p{margin:6px 0}#officer-group{width:auto;max-width:100%;min-height:32px;padding:4px}@media(max-width:850px){#officer-list{grid-template-columns:1fr}}@media(max-width:480px){.officer-table{font-size:11px}.officer-table select{font-size:11px}.officer-table th:first-child{width:20px}.officer-table th,.officer-table td{padding:2px 3px}}.officer-table th:last-child{width:43%}.officer-table td:nth-child(2){font-weight:600}.officer-table select{display:block;min-height:26px;padding:1px 3px}.officer-table td,.officer-table th{padding:2px 4px}@media(max-width:480px){.officer-table th:last-child{width:44%}.officer-table td:nth-child(2){overflow-wrap:normal}.officer-table select{font-size:11px}}.officer-conclave{border:2px solid #672b78;border-left:5px solid #672b78;border-radius:9px}.officer-conclave header{background:#672b78;color:#fff;border-bottom:2px solid #b99142}.officer-conclave h3,.officer-conclave header small{color:#fff}.officer-conclave header img{background:#fff;border-radius:4px;padding:2px}#officer-list{gap:12px}.petition-actions{display:flex;gap:5px;padding:4px;background:#faf7fb}.petition-actions button{flex:1;min-height:38px;padding:5px;font-size:12px}
+.petition-actions{flex-wrap:wrap}
+.petition-actions button{flex:1 1 90px}
+@media(max-width:520px){.petition-actions button{flex:1 1 42%;min-height:44px}}
 #part2{border-left:4px solid var(--gold);padding:10px 12px 12px;margin-bottom:16px;background:#fcfaf6;border-radius:7px}
 #part2 h2{margin:0}
 #petition-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
@@ -17,12 +20,24 @@
 #part2-optional input{width:18px;height:18px;margin:1px 0;accent-color:var(--purple);flex:none}
 #petition-result a{font-weight:650}#petition-help{font-size:13px;color:var(--muted)}
 @media(max-width:520px){#petition-toolbar #officer-group{width:100%;min-height:40px}#petition-toolbar button{flex:1;padding:6px;min-height:44px}#petition-toolbar #petition-all{flex-basis:100%}#part2{padding:10px}}</style><link rel="stylesheet" href="part2/register.css">
+<link rel="stylesheet" href="part1/register.css">
 </head>
 <body><header class="head"><div class="language-switch" role="group" aria-label="Γλώσσα / Language"><button type="button" id="lang-el" lang="el" aria-label="Ελληνικά" aria-pressed="false">🇬🇷 Ελληνικά</button><button type="button" id="lang-en" lang="en" aria-label="English" aria-pressed="true">🇬🇧 English</button></div><small>THE MASONIC ORDER OF PILGRIM PRECEPTORS</small><h1>REGION HELLAS</h1><p><span data-i18n="Membership Applications · Live Secretariat">Membership Applications · Live Secretariat</span></p></header>
 <main class="wrap"><div class="top"><a href="../index.html#membership-applications"><span data-i18n="← Back to Membership Applications">← Back to Membership Applications</span></a><div class="actions"><button id="lock" hidden><span data-i18n="Lock">Lock</span></button></div></div>
 <form id="gate" class="box gate"><h2><span data-i18n="Secretariat access">Secretariat access</span></h2><p><span data-i18n="Enter your existing administration key to view the live list and change a member’s Conclave. The same key is used by the Secretariat.">Enter your existing administration key to view the live list and change a member’s Conclave. The same key is used by the Secretariat.</span></p><label for="key"><span data-i18n="Administration key">Administration key</span></label><input id="key" class="control" type="password" autocomplete="current-password" required><button class="primary" type="submit"><span data-i18n="Open live applications">Open live applications</span></button> <a class="btn" href="../index.html#membership-applications"><span data-i18n="View PDF archive">View PDF archive</span></a><p class="status bad" id="gate-status" role="status"></p><p class="muted"><span data-i18n="The membership register is loaded only after server-side authentication. No member details are stored on this website.">The membership register is loaded only after server-side authentication. No member details are stored on this website.</span></p></form>
 <div id="editor" hidden><div class="notice"><strong><span data-i18n="Live register · single source of truth.">Live register · single source of truth.</span></strong> <span data-i18n="Choose a different Conclave beside any name. The change is saved to the official register using the Candidate ID; the current covers and application forms are rebuilt only from confirmed data. The original V1 PDFs remain archived.">Choose a different Conclave beside any name. The change is saved to the official register using the Candidate ID; the current covers and application forms are rebuilt only from confirmed data. The original V1 PDFs remain archived.</span></div>
 <div class="box" id="officer-panel">
+<section id="part1" aria-labelledby="part1-heading">
+      <h2 id="part1-heading">Παραγωγή Part 1 · PDF A4</h2>
+      <p id="part1-help">Επιλέξτε Κονκλάβιο για την αγγλική αίτηση με τους τρεις πρώτους αξιωματικούς του μητρώου. Η λήψη PDF ξεκινά αυτόματα. Διατίθεται και αρχείο Word.</p>
+      <div class="part1-choices">
+        <button type="button" data-part1="dionysius">Αθήνα · Part 1</button>
+        <button type="button" data-part1="haven">Πειραιάς · Part 1</button>
+        <button type="button" data-part1="jason">Κέρκυρα · Part 1</button>
+        <button type="button" data-part1="via">Θεσσαλονίκη · Part 1</button>
+      </div>
+      <div id="part1-result" class="part2-result" role="status" aria-live="polite"></div>
+    </section>
 <section class="part2-tools" id="part2" aria-labelledby="part2-heading">
 <h2 id="part2-heading">Petition Part 2 · PDF A3</h2>
 <div id="petition-toolbar">
@@ -39,6 +54,7 @@
 <details class="import" id="english-import"><summary id="english-caption"></summary><p id="english-scope" class="muted"></p><p class="muted"><span data-i18n="The live administration service returns the original register values. To use the previously verified English spelling and translated fields in your new reports, select the previously exported verified English CSV below. It is read only in this browser session; no parallel register is created. Conclave assignment always comes from the live register.">The live administration service returns the original register values. To use the previously verified English spelling and translated fields in your new reports, select the previously exported verified English CSV below. It is read only in this browser session; no parallel register is created. Conclave assignment always comes from the live register.</span></p><a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/18vpWBBCI7_AVCdpJQWb2YVu5VCAHRQgDH-5zF73yMUg/export?format=csv&amp;gid=669579528">English CSV · final ↓</a> <span class="file-choice"><label class="btn" for="english-file"><span data-i18n="Choose final CSV">Choose final CSV</span></label><input class="visually-hidden" type="file" accept=".csv,text/csv" id="english-file"><span id="file-name" class="muted"></span></span><button id="clear-english" hidden><span data-i18n="Clear imported English text">Clear imported English text</span></button><p class="muted" id="english-info" aria-live="polite"></p></details></div>
 <div id="cards" class="cards"></div><div id="reportarea" class="reportarea" hidden><div class="reportbar"><h2 id="report-title"><span data-i18n="Report preview">Report preview</span></h2><div class="actions"><button id="report-pdf" data-pdf="report">Part 2 · PDF A3</button><button class="primary" id="print"><span data-i18n="Print / Save PDF">Print / Save PDF</span></button><button id="close-preview"><span data-i18n="Close preview">Close preview</span></button></div></div><p class="muted" id="report-filename"></p><div id="report" class="report"></div></div><p class="footnote"><span data-i18n="Reports are unsigned drafts for signature. Previously downloaded files and privately shared V1 snapshots are not overwritten. Use Print / Save PDF for the currently updated version.">Reports are unsigned drafts for signature. Previously downloaded files and privately shared V1 snapshots are not overwritten. Use Print / Save PDF for the currently updated version.</span></p></div></main>
 <script src="part2/register.js"></script>
+<script src="part1/register.js"></script>
 <script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbw5Vn0JQsqRlKUUA5ozbAt1HvKamrjrAre6umMA2J6jEccQUJWTVITi9OuUsCBBK5jx/exec';
@@ -60,6 +76,9 @@ function englishMessage(value){currentEnglish=value;textMessage('english-info',v
 function updateFileName(){const f=$('english-file').files?.[0];$('file-name').textContent=f?f.name:T('No file selected');}
 function applyLanguage(next){language=next==='el'?'el':'en';
 $('english-caption').textContent=T('Use the exact English entries from the final tab');
+$('part1-heading').textContent=language==='el'?'Παραγωγή Part 1 · PDF A4':'Petition Part 1 · A4 PDF';
+$('part1-help').textContent=language==='el'?'Επιλέξτε Κονκλάβιο για την αγγλική αίτηση με τους τρεις πρώτους αξιωματικούς από το μητρώο. Οι προσωρινές επιλογές δεν μεταφέρονται στην αίτηση.':'Choose a Conclave for its A4 PDF and editable Word petition. Part 1 uses the three registered officers. Temporary selections are excluded.';
+document.querySelectorAll('#part1 [data-part1]').forEach(b=>{const g=groupFor(b.dataset.part1);b.textContent=(language==='el'?g.el:g.city)+' · Part 1';});
 $('english-scope').textContent=language==='el'?'Η εισαγωγή CSV αφορά τις λοιπές αναφορές. Το Part 2 διαβάζει πάντα το μητρώο.':'The CSV applies to the other reports. Part 2 always reads the live register.';
 document.documentElement.lang=language;document.title=T('Membership Applications — Region Hellas');try{localStorage.setItem('region-hellas-language',language);}catch(_){}document.querySelectorAll('[data-i18n]').forEach(x=>x.textContent=T(x.dataset.i18n));document.querySelectorAll('[data-i18n-placeholder]').forEach(x=>x.placeholder=T(x.dataset.i18nPlaceholder));$('lang-el').setAttribute('aria-pressed',String(language==='el'));$('lang-en').setAttribute('aria-pressed',String(language==='en'));const selected=$('filter').value;$('filter').innerHTML='<option value="">'+esc(T('All four Conclaves'))+'</option>'+opt(selected);$('filter').value=selected;updateFileName();textMessage('status',currentStatus);textMessage('gate-status',currentGate);textMessage('english-info',currentEnglish);if(!$('editor').hidden)render();}
 const fold=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -81,10 +100,12 @@ const label=g=>g.title+' · '+T(g.city);
 const opt=(k)=>GROUPS.map(g=>`<option value="${g.key}"${g.key===k?' selected':''}>${esc(label(g))}</option>`).join('');
 $('lang-el').onclick=()=>applyLanguage('el');$('lang-en').onclick=()=>applyLanguage('en');
 function status(s,t=''){currentStatus=s;textMessage('status',s);$('status').className='status '+t;}
-function lock(message='') {authEpoch++;clearPart2();$('part2-incomplete').checked=false;$('officer-list').replaceChildren();key='';members=[];officerDraft={};officeCSV=null;english.clear();activeReport=null;busy=false;try{sessionStorage.removeItem('reg-key');}catch(_){} $('rows').replaceChildren();$('cards').replaceChildren();$('report').replaceChildren();$('search').value='';$('english-file').value='';englishMessage('');updateFileName();$('clear-english').hidden=true;$('gate').hidden=false;$('editor').hidden=true;$('lock').hidden=true;gateMessage(message);$('key').value='';$('reportarea').hidden=true;}
+function lock(message='') {authEpoch++;firstPart.clear();clearPart2();$('part2-incomplete').checked=false;$('officer-list').replaceChildren();key='';members=[];officerDraft={};officeCSV=null;english.clear();activeReport=null;busy=false;try{sessionStorage.removeItem('reg-key');}catch(_){} $('rows').replaceChildren();$('cards').replaceChildren();$('report').replaceChildren();$('search').value='';$('english-file').value='';englishMessage('');updateFileName();$('clear-english').hidden=true;$('gate').hidden=false;$('editor').hidden=true;$('lock').hidden=true;gateMessage(message);$('key').value='';$('reportarea').hidden=true;}
 async function api(op, payload={}){const epoch=authEpoch;const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'admin',key,op,...payload}),cache:'no-store'});if(epoch!==authEpoch)throw new Error('Session closed.');if(!r.ok)throw new Error('Server error '+r.status);const j=await r.json();if(!j.ok){if(['key','locked','nokey'].includes(j.error)){lock(msg(j.error==='locked'?'Too many attempts. Try again later.':'Administration key rejected.'));}throw new Error(j.error||'Request failed');}return j;}
-async function unlock(k){if(busy)return;busy=true;key=k;const epoch=authEpoch;gateMessage(msg('Connecting to the official register…'));try{await api('check');const j=await api('list');if(epoch!==authEpoch)return;if(!Array.isArray(j.members))throw new Error('No member list returned');members=j.members;try{sessionStorage.setItem('reg-key',key);}catch(_){} $('key').value='';$('gate').hidden=true;$('editor').hidden=false;$('lock').hidden=false;status(msg('Register connected · {0}',time()),'ok');render();if(groupFor(query))showReport(query);else if(query==='all')showReport('all');
- else if(requestedPart2 || location.hash==='#officer-panel' || location.hash==='#part2')$('officer-panel').scrollIntoView({block:'start'});
+async function unlock(k){if(busy)return;busy=true;key=k;const epoch=authEpoch;gateMessage(msg('Connecting to the official register…'));try{await api('check');const j=await readWithOffices();if(epoch!==authEpoch)return;if(!Array.isArray(j.members))throw new Error('No member list returned');members=j.members;try{sessionStorage.setItem('reg-key',key);}catch(_){} $('key').value='';$('gate').hidden=true;$('editor').hidden=false;$('lock').hidden=false;status(msg('Register connected · {0}',time()),'ok');render();if(groupFor(query))showReport(query);else if(query==='all')showReport('all');
+ else if(location.hash==='#part1')$('part1').scrollIntoView({block:'start'});
+ else if(requestedPart2 || location.hash==='#part2')$('part2').scrollIntoView({block:'start'});
+ else if(location.hash==='#officer-panel')$('officer-panel').scrollIntoView({block:'start'});
  }catch(e){if(epoch===authEpoch)gateMessage(msg('Could not open the official register. {0}',()=>errText(e)));}finally{if(epoch===authEpoch){busy=false;renderRows();}}
  if(pendingPart2 && epoch===authEpoch && !$('editor').hidden){
    pendingPart2=false;
@@ -92,14 +113,25 @@ async function unlock(k){if(busy)return;busy=true;key=k;const epoch=authEpoch;ga
  }
 }
 $('gate').onsubmit=e=>{e.preventDefault();unlock($('key').value.trim());};$('lock').onclick=()=>lock();
-async function readRegister(){const j=await api('list');if(!Array.isArray(j.members))throw new Error('No member list returned');members=j.members;}
-async function refresh(){if(busy)return;clearPart2();busy=true;renderRows();status(msg('Refreshing from the official register…'));try{await readRegister();status(msg('Updated · {0}',time()),'ok');render();}catch(e){if(key)status(msg('Refresh failed. {0}',()=>errText(e)),'bad');}finally{busy=false;if(key)renderRows();}}
+async function readWithOffices(){
+ const epoch=authEpoch;
+ const j=await api('list');
+ const data=j.members?.length ? await Part1.resolveOffices(j) : j;
+ if(epoch!==authEpoch||!key)throw Error('Session expired');
+ return data;
+}
+async function readRegister(){const j=await readWithOffices();if(!Array.isArray(j.members))throw new Error('No member list returned');members=j.members;}
+async function refresh(){if(busy)return;firstPart.clear();clearPart2();busy=true;renderRows();status(msg('Refreshing from the official register…'));try{await readRegister();status(msg('Updated · {0}',time()),'ok');render();}catch(e){if(key)status(msg('Refresh failed. {0}',()=>errText(e)),'bad');}finally{busy=false;if(key)renderRows();}}
 $('refresh').onclick=refresh;$('search').oninput=renderRows;$('filter').onchange=renderRows;
-function renderRows(){if($('editor').hidden)return;const q=fold($('search').value).trim().split(/\s+/).filter(Boolean),k=$('filter').value;const all=candidates();const list=all.filter(m=>(!k||m.conclaveKey===k)&&q.every(w=>fold([m.name,displayName(m),m.id,groupFor(m.conclaveKey).city,T(groupFor(m.conclaveKey).city)].join(' ')).includes(w))).sort(order);$('count').textContent=T('{0} shown · {1} complete accepted candidates',list.length,all.length);const focused=document.activeElement?.dataset?.move; $('rows').innerHTML=list.length?list.map((m,i)=>`<tr><td>${i+1}</td><td><strong>${esc(displayName(m))}</strong><small>${esc(m.id)}</small></td><td><select aria-label="${esc(T('Change Conclave for {0}',displayName(m)))}" data-move="${esc(m.id)}"${busy?' disabled':''}>${opt(m.conclaveKey)}</select></td></tr>`).join(''):'<tr><td colspan="3">'+esc(T('No matching complete candidates.'))+'</td></tr>';$('refresh').disabled=busy;$('print').disabled=busy;$('part2-incomplete').disabled=busy;$('officer-group').disabled=busy;document.querySelectorAll('[data-pdf],[data-part2]').forEach(b=>b.disabled=busy);if(focused&&!busy){const el=[...$('rows').querySelectorAll('select')].find(x=>x.dataset.move===focused);el?.focus({preventScroll:true});}}
-function renderCards(){const all=candidates();$('cards').innerHTML=GROUPS.map(g=>`<article class="card"><img src="${g.banner}" alt="${esc(T('{0} banner',g.title))}"><h3>${esc(g.title)}</h3><span>${esc(T(g.city))}</span><b>${all.filter(m=>m.conclaveKey===g.key).length}</b><button class="primary" data-pdf="${g.key}">Part 2 · PDF A3</button><button data-report="${g.key}">${esc(T('View current cover & petitions'))}</button></article>`).join('');}
+function renderRows(){if($('editor').hidden)return;const q=fold($('search').value).trim().split(/\s+/).filter(Boolean),k=$('filter').value;const all=candidates();const list=all.filter(m=>(!k||m.conclaveKey===k)&&q.every(w=>fold([m.name,displayName(m),m.id,groupFor(m.conclaveKey).city,T(groupFor(m.conclaveKey).city)].join(' ')).includes(w))).sort(order);$('count').textContent=T('{0} shown · {1} complete accepted candidates',list.length,all.length);const focused=document.activeElement?.dataset?.move; $('rows').innerHTML=list.length?list.map((m,i)=>`<tr><td>${i+1}</td><td><strong>${esc(displayName(m))}</strong><small>${esc(m.id)}</small></td><td><select aria-label="${esc(T('Change Conclave for {0}',displayName(m)))}" data-move="${esc(m.id)}"${busy?' disabled':''}>${opt(m.conclaveKey)}</select></td></tr>`).join(''):'<tr><td colspan="3">'+esc(T('No matching complete candidates.'))+'</td></tr>';$('refresh').disabled=busy;$('print').disabled=busy;$('part2-incomplete').disabled=busy;$('officer-group').disabled=busy;document.querySelectorAll('[data-pdf],[data-part2],[data-part1],[data-officer]').forEach(b=>b.disabled=busy);if(focused&&!busy){const el=[...$('rows').querySelectorAll('select')].find(x=>x.dataset.move===focused);el?.focus({preventScroll:true});}}
+function renderCards(){const all=candidates();$('cards').innerHTML=GROUPS.map(g=>`<article class="card"><img src="${g.banner}" alt="${esc(T('{0} banner',g.title))}"><h3>${esc(g.title)}</h3><span>${esc(T(g.city))}</span><b>${all.filter(m=>m.conclaveKey===g.key).length}</b><button class="primary" data-part1="${g.key}">Part 1 · PDF A4</button><button class="primary" data-pdf="${g.key}">Part 2 · PDF A3</button><button data-report="${g.key}">${esc(T('View current cover & petitions'))}</button></article>`).join('');}
 
 const officerRoles=[["Illustrious Preceptor","Έκλαμπρος Καθηγούμενος"],["Excellent Preceptor","Έξοχος Καθηγούμενος"],["Worthy Preceptor","Άξιος Καθηγούμενος"],["Chaplain Preceptor","Ευχέτης Καθηγούμενος"],["Scribe Preceptor","Γραφεύς Καθηγούμενος"],["Marshal Preceptor","Τελετάρχης Καθηγούμενος"],["Treasurer Preceptor","Θησαυροφύλαξ Καθηγούμενος"],["Deputy Marshal Preceptor","Αναπληρωτής Τελετάρχης Καθηγούμενος"],["Organist Preceptor","Οργανιστής Καθηγούμενος"],["Keeper of the Portal Preceptor","Φύλαξ της Πύλης"],["Steward Preceptor 1","Επιμελητής Καθηγούμενος 1"],["Steward Preceptor 2","Επιμελητής Καθηγούμενος 2"],["Steward Preceptor 3","Επιμελητής Καθηγούμενος 3"],["Guard Preceptor","Φρουρός Καθηγούμενος"]];
-const confirmedOffices=Object.freeze({'haven:haven-3':'Illustrious Preceptor','dionysius:haven-7':'Illustrious Preceptor','via:via-14':'Illustrious Preceptor','jason:jason-6':'Illustrious Preceptor'}); let officerDraft={}, officeCSV=null; const officeValue=(m)=>{const k=m.conclaveKey+':'+m.id;return Object.hasOwn(officerDraft,k)?officerDraft[k]:String(officeCSV?.get(m.id)??m.office??m['Αξίωμα / Office']??confirmedOffices[k]??'');};
+let officerDraft={}, officeCSV=null;
+const officeValue=m=>{
+ const k=m.conclaveKey+':'+m.id;
+ return Object.hasOwn(officerDraft,k)?officerDraft[k]:String(officeCSV?.get(m.id)??Part1.officeOf(m));
+};
 $('office-csv').onchange=async()=>{if(!key)return;const f=$('office-csv').files?.[0],epoch=authEpoch;if(!f)return;try{const [h,...rows]=parseCSV(await f.text());if(epoch!==authEpoch)return;const i=h.indexOf('Κωδικός'),j=h.indexOf('Αξίωμα / Office');if(i<0||j<0)throw Error('Invalid register CSV');const map=new Map(rows.filter(r=>r[i]).map(r=>[r[i],r[j]||'']));if(!members.some(m=>map.has(m.id)))throw Error('No matching IDs');officeCSV=map;officerDraft={};renderOfficers();}catch(e){alert(e.message)}finally{$('office-csv').value=''}};
 function renderOfficers(){
  if($('editor').hidden)return;
@@ -126,10 +158,12 @@ function renderOfficers(){
    return count?T(g.city)+' '+count:'';
  }).filter(Boolean).join(', ');
  $('part2-extra-label').textContent=(el?'Συμπερίληψη και όσων αποδέχθηκαν με ελλιπή στοιχεία στο PDF A3':'Include accepted members with incomplete details in the A3 PDF')+' ('+extraGroups+')';
- $('officer-note').textContent=el?'Οι τιμές προέρχονται από το μητρώο, το εισαγόμενο CSV ή το επιβεβαιωμένο στιγμιότυπο 29/12/2026. Αλλαγές εδώ είναι προσωρινές· για μόνιμη αλλαγή ενημερώστε την επίσημη βάση.':'Values from register, imported CSV or confirmed snapshot 29/12/2026. Changes here are temporary; edit the official database to save permanently.';
+ const snapshot=members.some(m=>!Object.hasOwn(m,'office')&&!Object.hasOwn(m,'Αξίωμα / Office'));
+ const source=officeCSV?'CSV':snapshot?(el?'Επιβεβαιωμένες θέσεις 31/12/2026':'Confirmed offices 31 December 2026'):(el?'Επίσημο μητρώο':'Official register');
+ $('officer-note').textContent=source+' · '+(el?'Οι αλλαγές εδώ είναι προσωρινές. Για μόνιμη καταχώριση ενημερώστε τη στήλη U στο μητρώο.':'Selections are temporary. Save permanent changes in register column U.');
  $('officer-list').innerHTML=GROUPS.map(g=>{
  const list=candidates().filter(m=>m.conclaveKey===g.key).sort(order);
- return '<section class="officer-conclave" id="officers-'+g.key+'"><header><img src="'+esc(g.banner)+'" alt=""><div><h3>'+esc(g.title)+'</h3><small>'+esc(T(g.city))+' · '+list.length+' '+(el?'μέλη':'members')+'</small></div></header><div class="petition-actions"><button data-part2="word" data-group="'+g.key+'">Part 2 · Word</button><button class="primary" data-part2="pdf" data-group="'+g.key+'">Part 2 · PDF A3</button></div><table class="officer-table"><thead><tr><th>#</th><th>'+(el?'Μέλος':'Member')+'</th><th>'+(el?'Αξίωμα':'Office')+'</th></tr></thead><tbody>'+list.map((m,i)=>{
+ return '<section class="officer-conclave" id="officers-'+g.key+'"><header><img src="'+esc(g.banner)+'" alt=""><div><h3>'+esc(g.title)+'</h3><small>'+esc(T(g.city))+' · '+list.length+' '+(el?'μέλη':'members')+'</small></div></header><div class="petition-actions"><button data-part1="'+g.key+'" data-format="word">Part 1 · Word</button><button class="primary" data-part1="'+g.key+'">Part 1 · PDF A4</button><button data-part2="word" data-group="'+g.key+'">Part 2 · Word</button><button class="primary" data-part2="pdf" data-group="'+g.key+'">Part 2 · PDF A3</button></div><table class="officer-table"><thead><tr><th>#</th><th>'+(el?'Μέλος':'Member')+'</th><th>'+(el?'Αξίωμα':'Office')+'</th></tr></thead><tbody>'+list.map((m,i)=>{
  const v=officeValue(m);
  return '<tr><td>'+(i+1)+'</td><td class="'+(v?'lead-office':'')+'">'+esc(displayName(m))+'</td><td><select aria-label="'+esc(displayName(m))+'" class="'+(officerRoles.slice(0,3).some(r=>r[0]===v)?'lead-office':'')+'" data-group="'+g.key+'" data-officer="'+esc(m.id)+'"><option value="">'+'—'+'</option>'+officerRoles.slice(0,3).map((r,i)=>'<option class="'+(i<3?'lead-office':'')+'" value="'+esc(r[0])+'" '+(r[0]===v?'selected':'')+'>'+esc(el?r[1]:r[0])+'</option>').join('')+'</select></td></tr>'
  }).join('')+'</tbody></table></section>'
@@ -139,6 +173,23 @@ $('part2-incomplete').onchange=clearPart2;
 $('officer-group').onchange=clearPart2;
 $('officer-list').onchange=e=>{const t=e.target;if(!t.dataset.officer)return;const g=t.dataset.group,v=t.value,k=g+':'+t.dataset.officer;if(v&&candidates().some(m=>m.conclaveKey===g&&m.id!==t.dataset.officer&&officeValue(m)===v)){alert('Office already assigned / Το αξίωμα έχει ήδη δοθεί');renderOfficers();return;}officerDraft[k]=v;renderOfficers();};
 
+const firstPart=Part1.createExporter({
+ result:$('part1-result'),language:()=>language,
+ isOpen:()=>!!key&&!$('editor').hidden,busy:()=>busy,
+ setBusy(value){busy=value;renderRows();},
+ read:()=>api('list'),
+ onRead(data){
+   members=data.members;
+   status(msg('Updated · {0}',time()),'ok');
+   renderContent();
+ }
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-part1]');
+ if(!b||busy||!key||$('editor').hidden)return;
+ clearPart2();
+ firstPart.generate(b.dataset.part1,b.dataset.format);
+});
 const resultBox=$('petition-result');
 function positionResult(scope,source) {
  let host=$('petition-toolbar');
@@ -151,7 +202,7 @@ const forms=Part2.createExporter({
  box:resultBox,
  position:positionResult,
  isOpen:()=>!!key && !$('editor').hidden,
- read:()=>api('list'),
+ read:readWithOffices,
  onRead(data){
    members=data.members;
    status(msg('Updated · {0}',time()),'ok');
@@ -165,17 +216,19 @@ function clearPart2(){
 }
 function downloadPart2(scope,source){
  if(busy)return;
+ firstPart.clear();
  return forms.generate(scope,{source,ui:language,en:language==='en',includeIncomplete:$('part2-incomplete').checked});
 }
 
 async function exportPart2Word(g){
  if(busy||!key||!g)return;
  const epoch=authEpoch;
+ firstPart.clear();
  clearPart2();
  busy=true;
  renderRows();
  try{
- const data=await api('list');
+ const data=await readWithOffices();
  if(epoch!==authEpoch || !key)return;
  if(!Array.isArray(data.members))throw Error(T('No member list returned'));
  members=data.members;
@@ -207,8 +260,8 @@ $('petition-all').onclick=()=>downloadPart2('all');
 $('print-offices').onclick=()=>{const g=groupFor($('officer-group').value);if(!g)return;const w=window.open('','_blank');if(!w)return;w.document.write('<html><head><title>Officers draft</title></head><body style="font-family:Arial"><h1>'+esc(g.title)+'</h1><img width="100" src="'+esc(new URL(g.banner,location.href).href)+'"><h2>Officers / Αξιωματικοί — DRAFT</h2>'+candidates().filter(m=>m.conclaveKey===g.key).sort(order).map(m=>'<p>'+esc(displayName(m))+' — '+esc(officeValue(m)||'—')+'</p>').join('')+'</body></html>');w.document.close();w.onload=()=>w.print()};
 
 function renderContent(){renderRows();renderCards();renderOfficers();if(activeReport)buildReport();}
-function render(){clearPart2();renderContent();}
-$('rows').onchange=async e=>{const sel=e.target.closest('select[data-move]');if(!sel||busy)return;const id=sel.dataset.move,newKey=sel.value,m=members.find(x=>x.id===id);if(!m||!groupFor(newKey)||m.conclaveKey===newKey){renderRows();return;}const previous=m.conclaveKey;clearPart2();busy=true;renderRows();status(msg('Saving the new Conclave to the official register…'));try{await api('save',{member:{id,conclave:newKey}});await readRegister();const now=members.find(x=>x.id===id);if(!now||now.conclaveKey!==newKey)throw new Error('The saved value could not be verified.');status(msg('Saved: {0} → {1}',()=>displayName(now),()=>label(groupFor(newKey))),'ok');render();}catch(err){if(key){try{await readRegister();const now=members.find(x=>x.id===id);if(now?.conclaveKey===newKey){status(msg('Saved and verified after reconnecting.'),'ok');}else{status(msg('Move not confirmed. Current register value restored. {0}',()=>errText(err)),'bad');}render();}catch(_){status(msg('Unable to verify the change. Refresh before moving another member. {0}',()=>errText(err)),'bad');members=[];render();}}}finally{busy=false;if(key)renderRows();}};
+function render(){firstPart.clear();clearPart2();renderContent();}
+$('rows').onchange=async e=>{const sel=e.target.closest('select[data-move]');if(!sel||busy)return;const id=sel.dataset.move,newKey=sel.value,m=members.find(x=>x.id===id);if(!m||!groupFor(newKey)||m.conclaveKey===newKey){renderRows();return;}const previous=m.conclaveKey;firstPart.clear();clearPart2();busy=true;renderRows();status(msg('Saving the new Conclave to the official register…'));try{await api('save',{member:{id,conclave:newKey}});await readRegister();const now=members.find(x=>x.id===id);if(!now||now.conclaveKey!==newKey)throw new Error('The saved value could not be verified.');status(msg('Saved: {0} → {1}',()=>displayName(now),()=>label(groupFor(newKey))),'ok');render();}catch(err){if(key){try{await readRegister();const now=members.find(x=>x.id===id);if(now?.conclaveKey===newKey){status(msg('Saved and verified after reconnecting.'),'ok');}else{status(msg('Move not confirmed. Current register value restored. {0}',()=>errText(err)),'bad');}render();}catch(_){status(msg('Unable to verify the change. Refresh before moving another member. {0}',()=>errText(err)),'bad');members=[];render();}}}finally{busy=false;if(key)renderRows();}};
 $('cards').onclick=e=>{const pdf=e.target.closest('[data-pdf]');if(pdf){downloadPart2(pdf.dataset.pdf,'card');return;}const b=e.target.closest('[data-report]');if(b)showReport(b.dataset.report);};$('view-all').onclick=()=>showReport('all');$('close-preview').onclick=()=>{activeReport=null;$('reportarea').hidden=true;$('report').replaceChildren();};
 function parseCSV(input){let rows=[],r=[],f='',quoted=false;const s=input.replace(/^\uFEFF/,'');for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){f+='"';i++;}else if(quoted||!f){quoted=!quoted;}else{f+=c;}}else if(c===','&&!quoted){r.push(f);f='';}else if((c==='\r'||c==='\n')&&!quoted){if(c==='\r'&&s[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f='';}else f+=c;}if(quoted)throw new Error('Unclosed quoted CSV field');if(f||r.length){r.push(f);rows.push(r);}return rows;}
 $('english-file').onchange=async()=>{const file=$('english-file').files?.[0];updateFileName();if(!file||!key)return;const epoch=authEpoch;try{const [h,...rows]=parseCSV(await file.text());if(epoch!==authEpoch)return;const col=name=>h.indexOf(name);const fields={'id':'Candidate ID','name':'Full Name (Source Order)','email':'Email','phone':'Telephone','lodge':'Craft Lodge (Worshipful Master)','chapter':'Royal Arch Chapter (First Principal)','dob':'Date of Birth','street':'Street and Number','city':'City','postcode':'Postal Code','verify':'Verification Notes'};if(Object.values(fields).slice(0,-1).some(n=>col(n)<0))throw new Error('Expected the final tab CSV, with its original English column headings.');const map=new Map();const ids=new Set(members.map(m=>m.id));for(const row of rows){const o=Object.fromEntries(Object.entries(fields).map(([k,n])=>[k,String(row[col(n)]??'').trim()]));if(o.id&&ids.has(o.id)){if(map.has(o.id))throw new Error('Duplicate Candidate ID in final CSV.');map.set(o.id,o);}}if(!map.size)throw new Error('No matching Candidate IDs.');english=map;englishMessage(msg('{0} current candidates matched to the English final tab. All grouping comes from the live register.',()=>candidates().filter(m=>map.has(m.id)).length));$('clear-english').hidden=false;render();}catch(e){englishMessage(msg('Import not applied: {0}',()=>errText(e)));}};

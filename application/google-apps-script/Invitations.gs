@@ -143,6 +143,8 @@ function rows_() {
   { const i = head.indexOf(LASTMAIL_COL); if (i >= 0) col.lastMail = i; }
   { const i = head.indexOf(FULLCONF_COL); if (i >= 0) col.fullConf = i; }
   { const i = head.indexOf(WAMISS_COL); if (i >= 0) col.waMiss = i; }
+  // Optional and read-only. A blank cell means the office is unassigned.
+  { const i = head.indexOf('Αξίωμα / Office'); if (i >= 0) col.office = i; }
   const list = values.slice(1).map((v, i) => {
     const o = { _row: i + 2 };
     Object.keys(col).forEach(k => o[k] = v[col[k]]);
@@ -1285,6 +1287,7 @@ function memberOut_(r) {
     confirmed: fmtCell_(r.fullConf, true),   // ΕΚΔΟΣΗ 19: πότε στάλθηκε η επιβεβαίωση πλήρων στοιχείων (ΚΟΥΜΠΙ 13)
     wa_missing: r.status === S.ACC && missing_(r).length ? waMissUrl_(r) : '' };   // ΕΚΔΟΣΗ 20: WhatsApp με το ειδικό κείμενο
   EDIT_KEYS.forEach(k => o[k] = fmtCell_(r[k]));
+  if (Object.prototype.hasOwnProperty.call(r, 'office')) o.office = fmtCell_(r.office);
   return o;
 }
 function foldKey_(s) { return norm_(s).replace(/Σ|ς/g, 'Σ').replace(/\s+/g, ' ').trim(); }

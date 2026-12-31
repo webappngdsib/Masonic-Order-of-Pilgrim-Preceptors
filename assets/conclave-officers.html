@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#38164f">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qpQWxVl/9R/i+KprQQQL1Aqeoik41G0X7TUock+POJ8='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WrsELYSgTCwqkdiVlrZACSklUBLOZ3+LRRQCAWnHbbI='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Αξιωματικοί Κονκλαβίων · Pilgrim Preceptors | Region Hellas</title>
 <link rel="icon" href="emblem/pilgrim-preceptors-emblem.png">
 <style>
@@ -29,7 +29,7 @@ svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .tabs{gap:8px;margin:21px 0 0}.tabs button{flex:1;background:white;min-height:52px;font-weight:600;font-size:16px;border:1px solid var(--rule);border-radius:11px;color:var(--plum);display:flex;align-items:center;justify-content:center;gap:12px}
 .tabs button small{border-radius:20px;padding:2px 9px;background:var(--pale);font-weight:600}
 .tabs button[aria-pressed=true]{color:white;background:var(--plum);border-color:var(--plum)}.tabs button[aria-pressed=true] small{background:#ffffff26}
-.head{margin:21px 2px 18px;flex-wrap:wrap}#part2All{min-height:44px}.head img{width:60px;height:82px;filter:drop-shadow(0 3px 3px #24112f19)}.kind{gap:18px}
+.head{margin:21px 2px 18px;flex-wrap:wrap}.petitions{display:flex;gap:8px;flex-wrap:wrap}.petitions button{min-height:44px}.head img{width:60px;height:82px;filter:drop-shadow(0 3px 3px #24112f19)}.kind{gap:18px}
 .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:1.25px;color:#76551d;margin:0 0 5px;text-transform:uppercase}
 .status{color:var(--muted);font-size:13px;margin-top:7px;flex-wrap:wrap;justify-content:flex-start;gap:6px}
 .status svg{width:15px;height:15px}.status span+span:before{content:'·';margin-right:6px}
@@ -73,7 +73,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--plum);width:19px;heigh
 #app[data-view=members] #rolesPanel,#app[data-view=roles] #membersPanel{display:none}.head .printLabel{display:none}.head img{height:68px;width:48px}
 }
 @media(max-width:620px){
-#part2All{width:100%}.wrap{width:calc(100% - 24px)}.bar{min-height:64px;gap:5px}.brand{font-size:15px}.brand small{font-size:9px;letter-spacing:1.65px}.badge{gap:7px}.badge img{width:36px;height:36px}
+.petitions{width:100%}.petitions button{flex:1 1 130px}.wrap{width:calc(100% - 24px)}.bar{min-height:64px;gap:5px}.brand{font-size:15px}.brand small{font-size:9px;letter-spacing:1.65px}.badge{gap:7px}.badge img{width:36px;height:36px}
 .acts{gap:6px}.btn{font-size:13px;padding:9px;gap:6px;min-height:40px}.btn svg{width:17px;height:17px}.printLabel{display:none}
 .tabs{margin-top:13px;gap:4px}.tabs button{font-size:13px;min-height:52px;flex-direction:column;gap:1px}
 .tabs button small{font-size:12px;padding:0 7px}.kind{gap:11px}.head{margin:14px 0}.head img{width:42px;height:60px}
@@ -112,7 +112,8 @@ body>*:not(#paper){display:none!important}#paper{display:block!important}.sheet{
 <section id="content" hidden>
 <div class="head"><div class="kind"><img id="flag" alt=""><div><p class="eyebrow" id="kicker"></p>
 <h1 id="conclave" lang="en"></h1><div class="status" id="status"></div></div></div>
-<button type="button" class="btn primary" id="part2All" title="Petition Part 2 · PDF A3 · Γραμματεία">Part 2 · Όλα τα Κονκλάβια</button></div>
+<div class="petitions"><button type="button" class="btn primary" id="part1Here">Part 1 · PDF A4</button>
+<button type="button" class="btn primary" id="part2All" title="Petition Part 2 · PDF A3 · Γραμματεία">Part 2 · Όλα τα Κονκλάβια</button></div></div>
 <p class="notice" id="note" hidden></p>
 <div class="toggle" aria-label="Προβολή"><button id="memberView"></button><button id="officerView"></button></div>
 <div class="board">
@@ -199,6 +200,7 @@ function renderHeader(){
  $('cities').innerHTML=available.map(i=>'<button data-city="'+i+'" aria-pressed="'+(i===current)+'">'+groups[i].city+'<small>'+groups[i].size+'</small></button>').join('');
  $('flag').src='banners/'+g.banner+'.webp';$('flag').alt='Λάβαρο · '+g.city;
  $('conclave').textContent=g.title;
+ $('part1Here').textContent='Part 1 · '+g.city+' · PDF';
  $('kicker').textContent='ΑΞΙΩΜΑΤΙΚΟΙ ΚΟΝΚΛΑΒΙΟΥ   /   '+norm(g.city);
  $('status').innerHTML=locked?'<span>Κατάλογος αξιωμάτων</span><span>Ελληνικά / English</span>':'<span>'+g.size+' μέλη</span><span>'+count(g)+' από 14 θέσεις</span><span>'+(saved?'Τοπική αποθήκευση':'Προσωρινές επιλογές')+'</span>';
  $('note').hidden=false;
@@ -314,6 +316,11 @@ function requestPart2(scope){
  location.assign('petitions-live.html?part2='+scope+'#officer-panel')
 }
 $('part2All').onclick=()=>requestPart2('all');
+$('part1Here').onclick=()=>{
+ const scope=['dionysius','haven','jason','via'][current];
+ try{sessionStorage.setItem('pp-pending-part1',scope)}catch{}
+ location.assign('../grammateia/?part1='+scope+'#part1')
+};
 function printOptions(){
  show('ΕΚΤΥΠΩΣΗ / PDF','Περιεχόμενο εκτύπωσης');choices.classList.add('dbody');
  choices.innerHTML=scopeLabels(true)+(locked?'':'<label><input type="checkbox" id="justRoles">Μόνο οι 14 θέσεις με τους δύο τίτλους</label>')+'<p class="note">Στο παράθυρο εκτύπωσης μπορείς να επιλέξεις αποθήκευση ως PDF, εφόσον το υποστηρίζει η συσκευή σου.</p>';
