@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- ΕΚΔΟΣΗ 9 · 31/12/2026 · Part 2 από το επίσημο μητρώο -->
 <!-- ΕΚΔΟΣΗ 8 · 09/12/2026 · Κουμπί «🗑 Διαγραφή» σε κάθε γραμμή μέλους (όχι μόνο μέσα στο «Στοιχεία») -->
 <!-- ΕΚΔΟΣΗ 7 · 09/12/2026 · «Στοιχεία»: κουμπί «🗑 Οριστική διαγραφή» του μέλους από το Excel (θέλει Invitations ΕΚΔΟΣΗ 23) -->
 <!-- ΕΚΔΟΣΗ 6 · 09/12/2026 · «Στοιχεία»: όλα τα πεδία επεξεργάσιμα (κατάσταση, Στοά/Περιστύλιο με έτος, κ.λπ.) · έξυπνο φίλτρο στην κορυφή -->
@@ -135,7 +136,19 @@ ul.rows .btn.danger{font-size:13px;padding:6px 9px}
   .bar h1{font-size:16px}
   ul.rows li{flex-wrap:wrap} .who{flex-basis:100%}
 }
+#part2{scroll-margin-top:10px;padding:13px 15px;margin-bottom:9px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px}
+#part2 .part2-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#part2 h2{margin:0;font:600 18px/1.25 Georgia,serif}
+#part2 .explain{flex:1 1 320px}
+#part2 p{font-size:13px;color:var(--muted);margin:4px 0 0}
+#part2 select{background:var(--card);color:var(--ink);font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px}
+#part2 .btn{min-height:44px;font-weight:600}
+#part2 .part2-result{margin-bottom:0}
+#part2 .part2-result:empty{display:none}
+.cc-head .btn[data-part2-group]{min-height:38px;font-weight:600}
+@media(max-width:640px){#part2 .btn{flex:1 1 150px;min-height:46px}#part2 select{font-size:16px}#part2 .explain{flex-basis:100%}.cc-head .btn{min-height:44px}}
 </style>
+<link rel="stylesheet" href="../assets/part2/register.css">
 </head>
 <body>
 <header><div class="bar">
@@ -149,6 +162,7 @@ ul.rows .btn.danger{font-size:13px;padding:6px 9px}
 <main>
   <form id="gate" hidden>
     <h2>Είσοδος Γραμματείας</h2>
+    <p id="part2-gate" hidden>Petition Part 2 · PDF A3 από το ενημερωμένο μητρώο</p>
     <p>Το μητρώο περιέχει προσωπικά στοιχεία. Βάλτε τον κωδικό διαχείρισης (Excel: Region Hellas → ΚΟΥΜΠΙ 10Α).</p>
     <input type="password" id="key" placeholder="Κωδικός διαχείρισης" autocomplete="current-password" required>
     <p class="err" id="gate-err"></p>
@@ -156,6 +170,21 @@ ul.rows .btn.danger{font-size:13px;padding:6px 9px}
   </form>
 
   <div id="app" hidden>
+    <section id="part2" aria-labelledby="part2-heading">
+      <div class="part2-tools">
+        <div class="explain">
+          <h2 id="part2-heading">Παραγωγή Part 2 · PDF A3</h2>
+          <p>Περιλαμβάνονται όσοι αποδέχθηκαν την πρόσκληση και έχουν πλήρη στοιχεία. Τα φίλτρα δεν επηρεάζουν την εξαγωγή.</p>
+          <p>Ένα ενιαίο PDF και τέσσερα χωριστά. Η αγγλική έκδοση χρησιμοποιεί αυτόματη μεταγραφή.</p>
+        </div>
+        <select id="part2-language" aria-label="Γλώσσα στοιχείων μελών">
+          <option value="en">English</option>
+          <option value="el">Ελληνικά</option>
+        </select>
+        <button type="button" class="btn" id="part2-all" data-part2-group="all">Part 2 · Όλα τα Κονκλάβια</button>
+      </div>
+      <div class="part2-result" id="part2-result" role="status" aria-live="polite"></div>
+    </section>
     <div class="tools"><input type="search" id="q" placeholder="🔍 Βρείτε αδελφό: όνομα, Στοά, πόλη, κινητό, email… (πλήκτρο /)" autocomplete="off"><ul class="qhits" id="qhits" hidden></ul></div>
     <div class="sum" id="sum"></div>
     <p class="hint">Πατήστε ένα κουτί για να δείτε μόνο αυτούς. Τα χρώματα είναι ίδια με το Excel. Στην αναζήτηση μπορείτε να γράψετε πολλές λέξεις μαζί (π.χ. «παπα κερκυρα») και Enter για να ανοίξει ο πρώτος.</p>
@@ -166,10 +195,10 @@ ul.rows .btn.danger{font-size:13px;padding:6px 9px}
 
 <dialog id="dlg"><div class="dl-head"><h3 id="dlg-title"></h3><button type="button" id="dlg-x" aria-label="Κλείσιμο">×</button></div><div class="dl-body" id="dlg-body"></div></dialog>
 
+<script src="../assets/part2/register.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbw5Vn0JQsqRlKUUA5ozbAt1HvKamrjrAre6umMA2J6jEccQUJWTVITi9OuUsCBBK5jx/exec';
-const CONCL = [['dionysius', 'Dionysius the Areopagite Conclave', 'Αθήνα'], ['haven', 'Pilgrim’s Haven Conclave', 'Πειραιάς'],
-  ['jason', 'Jason and Sosipater Conclave', 'Κέρκυρα'], ['via', 'Via Egnatia Conclave', 'Θεσσαλονίκη']];
+const CONCL = Part2.groups.map(g => [g.key, g.title, g.el]);
 const GROUP = { 'Αποδέχτηκε': 'ok', 'Αρνήθηκε': 'no', 'Απάντηση για έλεγχο': 'chk' };
 const ORDER = { ok: 0, part: 1, chk: 2, wait: 3, no: 4 };
 // Ομάδες όπως στο Excel: ok = αποδέχτηκε με πλήρη στοιχεία (πράσινο), part = αποδέχτηκε αλλά λείπουν στοιχεία (πορτοκαλί),
@@ -178,14 +207,15 @@ const LABEL = { all: 'Όλοι', ok: 'Πλήρη στοιχεία', part: 'Λε�
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-const grp = m => { const g = GROUP[m.status] || 'wait'; return g === 'ok' && m.missing ? 'part' : g; };
+const grp = m => { const g = GROUP[m.status] || 'wait'; return g === 'ok' && !Part2.eligible(m) ? 'part' : g; };
 let filter = 'all';
 let key = ''; try { key = sessionStorage.getItem('reg-key') || ''; } catch (e) {}
 let members = [], flashId = '', openAdd = '';
 
 async function api(op, extra) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  const r = await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(Object.assign({ action: 'admin', key: key, op: op }, extra || {})) });
+  if (!r.ok) throw Error('HTTP ' + r.status);
   const j = await r.json();
   if (!j.ok && ['key', 'locked', 'nokey'].includes(j.error)) { lock(MSG[j.error]); throw j; }
   return j;
@@ -194,24 +224,80 @@ const MSG = { key: 'Λάθος κωδικός διαχείρισης.', locked: 
   nokey: 'Δεν έχει οριστεί κωδικός. Στο Excel: Region Hellas → ΚΟΥΜΠΙ 10Α Μητρώο: κωδικός διαχείρισης.',
   email: 'Το email δεν είναι σωστό.', dob: 'Η ημερομηνία γέννησης πρέπει να είναι ΗΗ/ΜΜ/ΕΕΕΕ.', notfound: 'Το μέλος δεν βρέθηκε στο Excel. Πατήστε ↻ Ανανέωση.', name: 'Λείπει το ονοματεπώνυμο.', conclave: 'Λάθος Conclave.' };
 
+let exporting = false;
+const requestedPart2 = new URLSearchParams(location.search).get('part2');
+$('part2-gate').hidden = location.hash !== '#part2' && !requestedPart2;
+let pendingPart2 = false;
+try {
+  // Only a click in this tab can request a download after authentication.
+  pendingPart2 = !!requestedPart2 && sessionStorage.getItem('pp-pending-part2') === requestedPart2 &&
+    (requestedPart2 === 'all' || !!Part2.groupFor(requestedPart2));
+  sessionStorage.removeItem('pp-pending-part2');
+} catch {}
+const forms = Part2.createExporter({
+  box: $('part2-result'),
+  isOpen: () => !!key && !$('app').hidden,
+  read: () => api('list'),
+  onRead: showRegister,
+  setBusy(value) {
+    exporting = value;
+    $('refresh').disabled = $('part2-language').disabled = value;
+    document.querySelectorAll('[data-part2-group]').forEach(b => b.disabled = value);
+  }
+});
+$('part2-language').onchange = forms.clear;
+function generatePart2(scope) {
+  if (exporting) return;
+  $('part2').scrollIntoView({block:'start'});
+  return forms.generate(scope, {en: $('part2-language').value === 'en'});
+}
 function lock(msg) {
-  key = ''; members = []; try { sessionStorage.removeItem('reg-key'); } catch (e) {}
+  forms.clear();
+  key = ''; members = [];
+  $('list').replaceChildren(); $('sum').replaceChildren(); $('qhits').replaceChildren(); $('q').value = '';
+  $('dlg-body').replaceChildren(); $('dlg-title').textContent = '';
+  if ($('dlg').open) $('dlg').close();
+  try { sessionStorage.removeItem('reg-key'); } catch (e) {}
   $('app').hidden = true; $('gate').hidden = false; $('lock').hidden = $('refresh').hidden = true;
   $('gate-err').textContent = msg || ''; $('key').value = ''; $('key').focus();
 }
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); key = $('key').value.trim(); $('gate-err').textContent = 'Έλεγχος…';
-  try { await api('check'); try { sessionStorage.setItem('reg-key', key); } catch (e) {} start(); }
+  try { const session = await api('check'); if (!session.ok) throw Error(); try { sessionStorage.setItem('reg-key', key); } catch (e) {} start(); }
   catch (err) { if (!err || !err.error) $('gate-err').textContent = 'Η σύνδεση με το Excel δεν απάντησε. Δοκιμάστε ξανά.'; }
 });
-$('lock').onclick = () => lock('');
+$('lock').onclick = () => { pendingPart2 = false; lock(''); };
 $('refresh').onclick = () => load();
 
-function start() { $('gate').hidden = true; $('app').hidden = false; $('lock').hidden = $('refresh').hidden = false; load(); }
+function start() {
+  $('gate').hidden = true; $('app').hidden = false; $('lock').hidden = $('refresh').hidden = false;
+  if (pendingPart2) {
+    pendingPart2 = false;
+    generatePart2(requestedPart2);
+  } else load();
+}
+function showRegister(j) {
+  members = j.members;
+  if (j.statuses && j.statuses.length) statuses = j.statuses;
+  $('status').textContent = 'Ενημέρωση · ' + new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+  render();
+  quick();
+}
 async function load() {
+  forms.clear();
+  const session = key;
   $('status').textContent = 'Φόρτωση από το Excel…';
-  try { const j = await api('list'); members = j.members || []; if (j.statuses && j.statuses.length) statuses = j.statuses; $('status').textContent = 'Ενημέρωση: ' + new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }); render(); }
-  catch (err) { if (!err || !err.error) $('status').textContent = 'Η σύνδεση με το Excel δεν απάντησε. Πατήστε ↻ Ανανέωση.'; }
+  document.querySelectorAll('[data-part2-group]').forEach(button => button.disabled = true);
+  try {
+    const j = await api('list');
+    if (key !== session || exporting) return;
+    if (!j.ok || !Array.isArray(j.members)) throw Error();
+    showRegister(j);
+  } catch (err) {
+    if (session === key && !exporting) $('status').textContent = 'Η σύνδεση με το Excel δεν απάντησε. Πατήστε ↻ Ανανέωση.';
+  } finally {
+    if (!exporting) document.querySelectorAll('[data-part2-group]').forEach(button => button.disabled = false);
+  }
 }
 const count = list => { const c = { ok: 0, part: 0, no: 0, chk: 0, wait: 0 }; list.forEach(m => c[grp(m)]++); return c; };
 
@@ -229,6 +315,7 @@ function render() {
     return `<section class="cc" data-k="${k}">
       <div class="cc-head"><div><h2>${esc(name)}</h2><span class="city">${esc(city)} · ${all.length} μέλη</span></div><span class="sp"></span>
         <div class="cnt"><span class="ok" title="Πλήρη">✓ ${cc.ok}</span><span class="part" title="Λείπουν στοιχεία">⚠ ${cc.part}</span><span title="Δεν απάντησαν">… ${cc.wait}</span><span class="no" title="Αρνήθηκαν">✗ ${cc.no}</span>${cc.chk ? `<span class="chk" title="Για έλεγχο">? ${cc.chk}</span>` : ''}</div>
+        <button class="btn" type="button" data-part2-group="${k}" aria-label="Part 2 PDF · ${esc(city)}"${exporting ? ' disabled' : ''}>Part 2 · PDF</button>
         <button class="btn ghost" data-add="${k}">${openAdd === k ? '✕ Κλείσιμο' : '➕ Νέο μέλος'}</button></div>
       <div class="prog"><i class="ok" style="width:${pct('ok')}"></i><i class="part" style="width:${pct('part')}"></i><i class="chk" style="width:${pct('chk')}"></i><i style="width:${pct('wait')}"></i><i class="no" style="width:${pct('no')}"></i></div>
       ${openAdd === k ? addBox(k) : ''}
@@ -257,6 +344,8 @@ function addBox(k) {
 // κλικ
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-add]'), v = e.target.closest('[data-view]'), p = e.target.closest('[data-pick]'), f = e.target.closest('[data-f]');
+  const pdf = e.target.closest('[data-part2-group]');
+  if (pdf) { generatePart2(pdf.dataset.part2Group); return; }
   if (f) { filter = f.dataset.f; render(); }
   if (a) { openAdd = openAdd === a.dataset.add ? '' : a.dataset.add; render(); }
   if (v) view(v.dataset.view);
@@ -329,6 +418,7 @@ async function saveFill(e, m) {
   try {
     const j = await api('save', { member: out });
     if (!j.ok) { btn.disabled = false; return bad(MSG[j.error] || 'Σφάλμα: ' + j.error); }
+    forms.clear();
     const i = members.findIndex(x => x.id === m.id);
     if (i >= 0 && j.member) members[i] = Object.assign({}, members[i], j.member);
     render(); view(m.id, '✓ Αποθηκεύτηκε στο Excel (' + n + (n === 1 ? ' αλλαγή' : ' αλλαγές') + ').');
@@ -346,6 +436,7 @@ async function delMember(m, rowBtn) {
     const j = await api('delete', { id: m.id, name: m.name });
     if (!j.ok) { btn.disabled = false; msg.className = msg.id === 'status' ? 'status' : 'msg err';
       msg.textContent = j.error === 'op' ? 'Το Apps Script δεν έχει ακόμη τη διαγραφή: χρειάζεται νέα έκδοση (Invitations ΕΚΔΟΣΗ 23).' : j.error === 'mismatch' ? 'Το όνομα στο Excel άλλαξε. Πατήστε ↻ Ανανέωση και δοκιμάστε ξανά.' : (MSG[j.error] || 'Σφάλμα: ' + j.error); return; }
+    forms.clear();
     members = members.filter(x => x.id !== m.id);
     if ($('dlg').open) $('dlg').close(); render(); quick();
     $('status').className = 'status'; $('status').textContent = '🗑 Διαγράφηκε: ' + m.name;
@@ -423,7 +514,12 @@ async function done(j, btn) {
   await load();
 }
 
-if (key) { api('check').then(start).catch(err => { if (!err || !err.error) { start(); } }); } else lock('');
+if (key) {
+  api('check').then(result => {
+    if (result.ok) start();
+    else lock('Η σύνδεση με το μητρώο απέτυχε. Δοκιμάστε ξανά.');
+  }).catch(err => { if (!err || !err.error) lock('Η σύνδεση με το μητρώο απέτυχε. Δοκιμάστε ξανά.'); });
+} else lock('');
 </script>
 </body>
 </html>
