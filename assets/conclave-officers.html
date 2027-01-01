@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#38164f">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WrsELYSgTCwqkdiVlrZACSklUBLOZ3+LRRQCAWnHbbI='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ShsQsKyvOOogaMwsmQL7b1ZVnOR5RMPeRV/yQacu3Aw='; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Αξιωματικοί Κονκλαβίων · Pilgrim Preceptors | Region Hellas</title>
 <link rel="icon" href="emblem/pilgrim-preceptors-emblem.png">
 <style>
@@ -97,6 +97,9 @@ body>*:not(#paper){display:none!important}#paper{display:block!important}.sheet{
 .sheet td:first-child,.sheet th:first-child{width:6%}.sheet th:nth-child(2){width:44%}.sheet .leading td:last-child,.sheet .leading td:first-child{color:#b4152e;font-weight:700}
 .sheet td small{font-size:8.4pt}.sheet tr:nth-child(even){background:#faf8fc}.sheet p{font-size:9pt;margin-top:8pt}.sheet:not(:has(tr:nth-child(25))) td{padding-block:5pt}.sheet:not(:has(tr:nth-child(21))) td{padding-block:6pt}.sheet .fullroles td{padding-block:8pt}
 }
+@media(max-width:620px){header a.btn span{display:none}.bar .btn{min-width:39px;padding:8px}.bar .brand{font-size:14px}.bar .acts{gap:4px}.petitions .btn{font-size:12px;padding:7px}.petitions{gap:7px}}
+@media(max-width:370px){.bar .brand{font-size:13px}.bar .brand small{letter-spacing:1px}.bar .badge{gap:4px}.bar .badge img{width:29px;height:29px}.bar .btn{min-width:37px;padding:7px}}
+@media(max-width:355px){.shareLabel{display:none}}
 </style>
 </head>
 <body>
@@ -112,7 +115,7 @@ body>*:not(#paper){display:none!important}#paper{display:block!important}.sheet{
 <section id="content" hidden>
 <div class="head"><div class="kind"><img id="flag" alt=""><div><p class="eyebrow" id="kicker"></p>
 <h1 id="conclave" lang="en"></h1><div class="status" id="status"></div></div></div>
-<div class="petitions"><button type="button" class="btn primary" id="part1Here">Part 1 · PDF A4</button>
+<div class="petitions"><button type="button" class="btn primary" title="Αίτηση από το μητρώο της Γραμματείας" id="part1Here">Part 1 · PDF A4</button>
 <button type="button" class="btn primary" id="part2All" title="Petition Part 2 · PDF A3 · Γραμματεία">Part 2 · Όλα τα Κονκλάβια</button></div></div>
 <p class="notice" id="note" hidden></p>
 <div class="toggle" aria-label="Προβολή"><button id="memberView"></button><button id="officerView"></button></div>
@@ -124,10 +127,10 @@ body>*:not(#paper){display:none!important}#paper{display:block!important}.sheet{
 <div id="persons"></div></section>
 <section class="panel" id="rolesPanel" aria-label="Αξιώματα Κονκλαβίου">
 <div class="paneltop"><h2>Αξιώματα</h2><span class="count" id="total"></span></div><div class="progress" id="progress"></div>
-<div id="positions"></div><p class="help">Τα τρία πρώτα αξιώματα εμφανίζονται με κόκκινα έντονα γράμματα. Μπορείς να επιλέξεις έως τρεις Επιμελητές. Η θέση του Οργανιστή συμπληρώνεται εφόσον χρειάζεται.</p>
+<div id="positions"></div><p class="help">Οι επιλογές εδώ αφορούν τις προτάσεις σου. Το μητρώο της Γραμματείας παραμένει αμετάβλητο. Μπορείς να επιλέξεις έως τρεις Επιμελητές. Η θέση του Οργανιστή συμπληρώνεται εφόσον χρειάζεται.</p>
 </section>
 </div>
-<div class="row foot"><p>Κανονισμός 22(vi) · Conclave Officers · 28 Δεκεμβρίου 2026</p>
+<div class="row foot"><p>Κανονισμός 22(vi) · Conclave Officers · 1 Ιανουαρίου 2027</p>
 <div class="acts"><button id="goTop" class="link">Επιστροφή στην αρχή</button><button id="clear" class="link danger">Εκκαθάριση επιλογών</button></div></div>
 </section></main>
 <div id="paper"></div>
@@ -138,7 +141,7 @@ body>*:not(#paper){display:none!important}#paper{display:block!important}.sheet{
 <script>
 'use strict';
 (()=>{
-const groups=[{"city":"Αθήνα","title":"Dionysius the Areopagite Conclave","size":35,"banner":"athens-dionysius-the-areopagite","code":"pilgrim-20261228-v1-0","data":"YntmOTO644JYl0419RHDoosOJMKtKY4UY0eXleVWVkng-wrQafVF-KcR5pju6HDRuj4010a1ZS3Gx4sJYg-D9K-wTJIDsJzBVPZHCLk3fledBzH25gL8QRVEP_UwKSBfXX4oGmgZRm8_BpopF09zu1lTl0h7rXq1TZ_3GM0QjCvUgK_O_-pCFir8dr6zSrfBxYrUcxGXnDtKBaPYeqBsbQeJ2_SUAbFRCOJuoZ0Z7JUzb62DbHpM3zo6KWJx4bCVdFwDgqLdBH4cgr_KzNcZeMaucaxP3OegikxrsRfdGrdKPL7khsHKJWvzLR2cKksWcuQOl5k-LeyNE_CxSn-W6uLKkffnfPAft1XXDbovkiEEvpO-IIS0jJ3lK34lrk9nip8f4pDEebQ3IlElRp3i7zPnu-WWOyoLSMT0SCn5T4xu63grG8GLaAn5k4HDM-90-N6Ayw5IXfwR87H7I5LKF9xN8pbsjoYMAkYloHon289TSFimy7l34rcFB-q_3pNtHzT-DAiqke1qNENhhf8DMtaAmsOXpc7OExHYTeozDL0_fe4BGu0Ss-UPrRXAHTFJrdsDgGmCuO5ILxnDS52MSugMMpZ1y2cYoDpKoPnq5iorcL-dcM6HzjcGr7cHnyQeYESwCNvuAF2K1a8kyB650GePFpzMymsp4QnIUEc51YJm3Hxy3sCeqWdBacjNJhgPBQhDl46qyVDzgxg8S6TNoy_gHrPuMAsksKZ6kyg33yAqzLOX9zNRaY8zC9CN2DZ3ZUekkH68I-SehU8nB9uuB4OH-LM2OckcFGM21kqwpy3eeKn1lggYatrLORdQX9lh5qED1vrw3Hf5J5-dGxApPE_iEeaIEUeg4uS6EWMcxnaImGEy7665Ca4yvA9tzj-ochCLeQ-j929OwSJUNvnLzJwloCe1oTGmFX_zUc9RmqESWPuKD-vgleErXhUZkT-pZxmz94H3eKpXMJ5C5ovfpC049wyR2QsgkFFKcyO-KqNlQKdj7r7RaRAptdN3DNy60D0eSA9NEzihIJOv_XK403F6Rr9QiE7nMX0gmpg352hkUEhKs8SMss_d166cM8BQdyvZ5jUQsmy77tPXPnBmDLlsYM6VGUYWButvIC0gQMTpqZsi6Kp1X9TnecxuPdVFichIwD6VsBjwA-irLJFItF6S-Kwlq7V63oeAADVy6hSlqka6C5_eSFO-pVBbEvOE6-aZhSepye1hCff4eHvVr0IKvvvYPIZHnMeN5c2FIjLZuQ6dpi9R4l7gOyx15NBENEwIg9cFoNBiN4ojTYtQczd5n2KLEDSSQbiYcvNZmYk2gj_MOV0uMGpf4aMhHiWvJc5QDKUG3VeB4i48sFc0rbesGkkIqo2Nt8fnMeXEpBgD2aCztUBVGZv9koAdgtnhwKXJW132aRKNZoDBJE1YnHazfnTyAdnqKkhy1u2SrRakej5PUi7BFqmxkCbj9hNIToRQ-oHbC0QqBS_KYl_LrE-vU-fIVzmBuNVlaD1JKILgXMLP6TnNiF-lhWVlfUF1_zv2AQXrMcZH_fXgGrFtw_jrc0IwcvcrVfjhZHjs7jImaLnq5wT15jJM4zRZDbmgtZRo5h9smuc2puGD_orecoLsMsDVaD-K2aoZJ9Hri-pX2FKPrzCeFYr_O-r_wdLzyBP5xL7pXyDr6OCLVfTFhr4NW5RgppQ8K594kr55dgGO-CFsJcNh7pXxBwvfA7FSN2vlIgfRjDAg3x78EzERIPzQVaww_fJqDNmTMBki98C1vh0vSbR9bTfPjRl8Txpf"},{"city":"Πειραιάς","title":"Pilgrim’s Haven Conclave","size":23,"banner":"piraeus-pilgrims-haven","code":"pilgrim-20261228-v1-1","data":"Ch-erLLNznwgcM33t82m3GTJpb7HZClR-jZuiY42XNgw7ATI32F1DgmWcknIAw4W5evxBW_KdyINKX2_1d4JJMRZN8Ubrta9bijjVsyCOBu56zTpo--m999_t_cxKi0NpqTIVoLtbXw-CE5OFxfDIJNbFdUJbSI8TbxdlUT4d-bgPu7j2GE1InGmeD8LcoP_Ujsyz9VPzzSNBqHgOt0CCWaEIuxOAroxYkbAucgobbLX6cNv43uVLvTlrBUKOzcfY4WGDomxJKdvqKso4pyYFcddFrtt2rBr0441uLvr_Ae3nj4aiuOXNyigRuWlc_nyGpOVQysjxPUOIcUndUo7-1sOwjfY3bLv7cB5oBy4VG13CEouQPAkdfBKG2JNNNI-Sc_-dOy9LUNrirAlTj9qY7iIz_j_RgJWEns-2Ahxqv9lyH8pOueeBaIFZ0GUbUkef42jDGAetuFAFra7tMVkDHhlv0Cxor2v5mAZ2_CMYY7zrOLtDBGZ7a6nkV1lpfAC3_EjoCFLSDSOHWTSuHnHODLEmMh2swskf_XhwgNvWqFAyVbOdnEYempRE6FI7s1iga1mI0qrY576qn86yy4O-mFB7jF-jIm-fgTfDvzY274SWAqVJpc88WTRBZIaGD_o9OugyMj8nii_nmX2oi1Ag18ISybOgPCCODyAqDMlrCybGpW09uHQdfv7RC8Tf7eZRZDXQMghDPT31iczahNIEPJUQfrChYvrzE-Flw_AJGwKOsdrv7swPdnaN4ZVayipifmhXqVk3p0UKTbGXqdz4kDHatiWa7M3r-got9bbdZfi4Jf73ZDsfr3ibSJpix30IR0DHyKi1FJ5sv_t7HiDBJYS6AsUDABCOaRVWRmTDwwfnm0QvT07OYrhab_Ky3JOr551Se56Y8oRdfZe5soVD3i3Q9Dnh1MjIGgZPW5L12UXbcZingGKhVOvCwyi_FSpZ0QOeTEj0nrDDXe0U8VGOfaMaHyARu_A-UNtmFBlRExHfhpVClqHxTd_r9CicryBjCbBzPIvzfs9lWvRAXo7-NAf-T-x4c_PMJlwVZGmq56Jx1c0wL1ReCyGvbUPU3szQNTkBDxS4nwF42awXk4llngRXFKmZu79SS1fl_cpgxdUQylB0zAjGdlBsaNpZ9mozyS6Zl0ZqcpSASXTXyw2LMOF66oyAjMCEdnLQftL3MdkEXwRUvih-Ov6UFmTAD8tYLzmyf7TPfHrVa8_nnlnUMK0kXfeV1uSsCSp2ih05holET9iUTAsRn_pULRoVj3IX6Pn_kkqK-_kFl2wD6DdDw"},{"city":"Κέρκυρα","title":"Jason and Sosipater Conclave","size":20,"banner":"corfu-jason-and-sosipater","code":"pilgrim-20261228-v1-2","data":"GzAEj-Z-7c-l1hLYvplPod-iqkrydx3t4riDtYPbWBFVdL8DLymJb5LeNg6-DWmcivwsM8Z76geS9pWZxcO28D1bV3E8FVxTdUvsanABRyCnm4uAHOj_SyKin7U-WLjMqbMBdoMGR4N5o3Arh59MvH9-juPSVtrrQ_x2jBreU7mf4XAFGvEzHppdCExaScGFXuRtxPMHIdON19dHplN0wBMIZYpVj15qDV3BcD88OHhbHNuniIpFTwngd5Ttreb8LfsjwgQ5CkTy_ocoVuhKue5Z92Z82-3LuU-PuqiU0vKK6kWJjIuTrmOT9hRN4lgyaS89b9kf6mfbAUDZRn2l25Nw3E92ItfJxNIzwyDCEsbjC8ncW6aYy94vaCU7slz0rkC22Rntmu4wLT3IfhMxr-LvGI1tosgKq99PQg6HzjuJYsGrET_0ppCI1DukYQTSqc9UspxqFpbOJEkLFQ_dAKPsmJ2u_vMmo7CXtRP_VXpuz5qYliYiqWh6ClmrQWwzx3z2uC-N659lTgc1j_87mhEOHL2HtNjHHBWCzuRn4IyItko54ijXDbFEbVLDqU2MFLeVEHuX0TfoXboVhbRHO18s-EyEXgaW594DjYx__WpeAB6PNwfdpQAkp5TfE1fsygKKeGdIAPyDNTMFOYQqM47VQwGDuIXujGW9wn0OreFW_-kIROvwoUazcHzzaaDFgRwVxuVY5zMywDTAoB4rclPS771iEhvQ9XEGMA5DVhFFgq9rVyPifl_nDQkCgwNLWzvWi1WN7Hu2S4c87gI8mtEe4iCF2vQbUalp0j2CUqFDPiBS9mO1cPyU0Y7c7CkvDmHQhpw6b5QJ9AxAxncdsXyQhF2-jRZbDEwJ28ujBtnS-G3KsSh0fuFUN6K_6x3F9ovO_a6xZOPb9mwYEvyK28RHBXpCst57ATK55ip1x57MaCS-9uZfjlIMF1lxPTWHL-YtPqk63ZFBFwhflRKxAw2caLC8gueQAXPgpgXScywVEEKEASExelgjnUYIsdNTBiGw9nID6PIGlH92faPZj3NngchIWHLgwyi1D8Jebrna38G-3bIC6qTwtmo"},{"city":"Θεσσαλονίκη","title":"Via Egnatia Conclave","size":17,"banner":"thessaloniki-via-egnatia","code":"pilgrim-20261228-v1-3","data":"GYGN4ZlzB5fgNQmeKT4BLwhnZ4kmUHaw6vyJsoTkRKqCjqsWdHpdPm4krMGNpcsymjRyN3mYnQLOnYo0ChklUZFzTWp4ivN7608BKuci0QV7Fc4T7FaXTRMTTXJkvWOSLmuYAdZW41okJS00Su_fpzAdxwfgFbYUjrnRjgAaOLOQl23hYdmX1CwFXSln4iBg1HcM-g3ZhBVt7yUqugmf3Qmk863TnX0kp3Le9OtbbAvUsJ2K3mtjLxuDp3-3EppBIDmvyytgiMFFy1CCe7i11GT77ZisX7IeXlj6rzv_fbvkzDqIl2feKtgLxuv_r76IJp1r0wbj-hEk8E-u6ZsZyesmgpOvjOzOqqO5oZHheAP3O8S-q2SiqK0thJOrFaN0NltqHj0vtAydC7flQnTg1PmUOZVd8vqM0q5fOyb5M_dLltNh4S635lKTiqu0GfWBNZz3i5kM8vFB7zQDDCphv20C6MSnCjgXm5PPAem9FjF8G5QPQrgnHON-Tuv63fBoPleqsFvqOW_hK0FTaJm4MAyHQvbhPxvuwddskCGbdO3XBwPA4uvmfHMaq6Tz84Cdqej1593Z2VZs4nDD2g30QzCg08Z79RhBjDPMkKA44EV7sFSC6uwoKKJ0MdDw_x_9cC2Z3XhsMNsj0H5XtqN_JoxJDtAWJJzC57f7Sef1DrtoscqOqZkrzWIZuPNpMIjl4kR_f8gxfqdN2UcE0q1vSbkWOxiHN8O9nMJCXu7pX7B2LhCeZDJfAgP_rGNYOYCc6ZXDBTcw2L5jqkeGK9IIcDuVCNhbIPBvuVQrYoGl3q8m0N-jMTD-jzPw_PU7tS5BKSLgXJnbVGdru45T_DbYxCi_WZNuGM_gmfzbkb6I4ZD4Oz_v_yjyU0hJPJWT3z7w5MQR"}];
+const groups=[{"city":"Αθήνα","title":"Dionysius the Areopagite Conclave","size":36,"banner":"athens-dionysius-the-areopagite","code":"pilgrim-20261228-v1-0","data":"f1ZczgooNuoAgOiDk0VNEu6gHGhtVJto_oUbrdLrTxr7hlkGBn1-MZVmV3pV61ps6cYUiTsHxFJlic8sXhJLVSsDoaEvFIZSo9z-0CqgOv22yd3ir32_sio4jpLtTD2XLQ_J1gd8Bs29B9nVWVqzOzwztHy2sa9RRJkW_Ma44zbtObXAq-w_wbiZD1oR_vrkTLAEzVwM-9TVIlhiHNZl34Kbfpq5LzlAk4zsL_erkLg5MniPoEGeoKRqgiv_pOh83i8YohpOef5ep09bC6z96-_THAhRqSvNNMUir4enfe6SFfqdXN2TcjmolGbn-vFpeWnLW4FYrcREeGRb4x-R97TJvwtqgomEobR5ZPxUhxhoDzKy_54_Tl_fJv4Y6zM6_q-GfsBPDbRp8--JrraNU5Q_AuUAAi6auuMBUaqsyFz86WjfFr_67JQ2S9GAg68B_jPfLpWLTTOz9IB5oDz-R4ICSRo5dBMJcEIJOicccccYlvPHbXRy05Qq026-fgkqlX_7MePZXmobCMI1qjalGGA_DcSOg8Y1D-Ek1L7_4WDDpAH4_jAzMLw-0k7NURTiyftO8sdkrDx1YuZ_Z38tws2-jYE5GQaHBHkfqddlblmjzTPMqB44yIuFbA2cdA27z6h5YX3croIMBp9gab04AvKKtkCbWCYjjCewxJ3B5r6YoxUNHcF_4OIk2QC3wSqqA3jkXiEviQfz7JW_R_yCX_NBXJWTi_BwFAi_-lETaxjxUWmEPpnDy4oJyTthsuuA7rzGSK4Ua5PDKRe4NIi4k9tEeGRtHxFqsOqrThygoDtPCj2BW7nVzyY-jgWQGDdjN2A89yfVsVgv4dJFozv3l58hhvc5pJENIby0r8R65njFapASB-hRyJEJKUdSUpmCnFZZ08I5TENRhdeOEIDvi1eUwX7HGwXSNL0Dr6PNvhOa6SqWllzao9E1clb1WZvF4j0DoKqPSwr7rx3XfXZwpnvZ8gdNQ5_6cxR5RouIuuYdAbzxGWG8Fi4nphat2Usb0agFj6UcQtASCoH3c1DXF__iV6PjVbn1pZVXCMWCtZGy2J9BRdrVQms04RepfJMJpbTyk5crbxF5h_KK-S5WuqfoqW54Q6QK9podNWkXkLDCFfHOj52r45pTWc5xbP5-66cVflaA-rTLZybAQv4tF0tFEab5Ooisp0f7Zuha9mGhmr2aBm943-0W_fCOyvBiPUIglgi4Y-yTAm4ycHnkTa1N0FZwulLplTfqQany2OA5cTClfp4NsT4VuVVt-IoO00F-ZWK0yWNI-eudWGDWEEsMk0ZeN6FgNfvDcaAQQLhljRySuqO84GCZ1Dlutl4bFyGqCrTydtYaJhKlIlZcBtmQP3c9So3dsSNAQRMr9GFYAjb4HMfLhd0OD-FQWsAsPKwUQf2I7898CVVocxF4wyVSQd8YMk90eXQLEU6U9PpTcMklJKnxvw7Ukbqafee2hQYutbdL8ZnAk4mNInpF2mt01I0kp7yAB-8aOiOKvStJR8Kh47qrTMW3hlOSPK4J6vbTJauQQgV0m3BFTuQuTdXMzecLOIfLSAflSk-kHKRupNXSegmTXSD7mx38-CI3_WqBKV9w71fuohwF5ih3cXYNSPgkuW7Zd05UzC0UncuCt1kQ0YlG4jPVZE6z-AOEROqgc6hBZSPiyoKOFMAQwS0oMxytQsQ77MVCqM1zl4MF6AWrpLnZiNPZoIWKWV7rbxXoEWSCk5CmysGUxrlsSVAttXBpfnUtWT8SSM69BGlawvk5en5CynmwRyM6ke5D6aDJ1Mkhc646x_NvXDFD955o2boR2CVhA2VxPh3cngODlpoyuvUhh2oKNc1OXy8PNtZxNpfizJ3Ven3kUJniRzoZANVSLZvWq49Ao6Z__XhMb0tGPlLwN7CKBtL4pBHFTkQ6wEYtqEA9AgU9vzTLy9poVHKFl5t1ZL3bC9vqhyCRmfQcaqTWCQCjl8CsqpggxU1yErjy1ADQp4ELRQrqe7T8DWH-vdVyYAQak38J-VX9xZhi2VFfDqKBrv1jDnJJJlL4SDmUidiRpDCeUw"},{"city":"Πειραιάς","title":"Pilgrim’s Haven Conclave","size":22,"banner":"piraeus-pilgrims-haven","code":"pilgrim-20261228-v1-1","data":"4au8458wnQQJTl2FAMKvvMoWlraaHZnhKzOJ-77q-3YzYvmh8GqW0ljmYrgjXFHmhM1AkEDo_5DvBoWRLB3kEcBILN4eYXehI3y832tOj7X6x2mzhzVgCQsH1taWqNUx56ku40zSKuO2ndFVWrOgMHmb7d6tfelii41cLQH_242xWAvWh25RI2mJlg66KSUUBnWpXahFAAyBnNTieGTzpHsK5NZnv62xrqyZmah9mRNhs9vqzIBE4zbLv0EZCoquTUHBUM-wrG7reqDaZ85_ZEP8wgHpnfhqjrS1DNnmeu3EGNI6EixT9vGiTb5fB8XuB1IZxc6uJWKocP2YrD-9z-iXcTA8AxwqHQ3N6mO8OxgH4BKBFAVZKGFSFHjtrePoS-Zk4DFqUMdjhObfDwmKcVOpvtstYt0k0DeeaJ48sxvsHXKFZgl-41cF3h5bVKIxybiTDchE-buG47q1uFj9GLzUQ_NXmBwh37RikCOKiTmkuX4MFHqcpWxK-7OCaUTypdfI1yD5U-ay0_5IqlOmXYMVmfL_W14L6NneA1YWWKy3gqJ4r9ny90TWgr3AsZMOPcuF_4Ya2GL5ModU6xoqVJ1_LS0i2q5FSIxWnKxH2D3xMoSkFLIYP4SauK9B-JgnWu8x16nAN65WDPlDJlD8UdgZoKsOkO_It8iNJDQgpoJw2OaVxAXaewPZt7TguLiSC4AxK9TMpVIUGuNpp2ul3SHwPER9Z2-KHyVAKWXH7XBaJ7WoBjlhThj0fBiVMe3ZMCfemn9YSNto8_qeqI_ZeBzLialFDxMqX9GU5tsWHMpKZ8aVU9Yhv-31xW_b2hX0UnicnjdlLzlv-rIFczyS41JgIQe-PscvRUymmJXAvkDrNdt3d0Gd2-XJEJaaX6RcdstAK0eU4F9tQzuFJTh5VhsA-iL8TJMQ4x4W2Vg0Wi99KXdZUuoXHUsyHlaie_lbPAjzQ_2y5QmAtROEvnmLfop1OguWHxq8vQmOZTOS-XfA83bb9-qF8M1BYI49wUScZ4oKpBNa7WR9Ye-Z0J_OImy91pPD1wgNyTOJNb5btZcpPOOtSj4DooLG_Q9-hiKAhUmfVO8XC_aubKl_un_M5F6-xjTus4NXy5YCBcMaTWBNzUv2B2ihFIYdvOnsOIJg0BJAlXihvV-w6F8jZCjm96QdjJjF2UAz7YnjyPZZJJJsmr6j4vMWzMLp1hp4cET2YV8us3UKQ6GWfCYHQUZ6AOTbg5wPPtmXt5AEDCuKllXT8QkcLLsHajbTYZa1tdHC2CZmdgU7g0dBiB7FQ6BDtMWkZNZjlZSDborZcb6-S0ItO9bdpbfVeiTTEPtlmyjRZ7ZaJzP8AztTL34UHQ0L80mSnnnbqeRwEyaOy439_dK-gcmH-FyDjDEgoAeRG6U"},{"city":"Κέρκυρα","title":"Jason and Sosipater Conclave","size":20,"banner":"corfu-jason-and-sosipater","code":"pilgrim-20261228-v1-2","data":"hPy6hcj1qigU0nfaYP849i975fyapP1DCKoqbw5qultB9X02Pb3s5vzIbUSHbf9LHWhpcGcCPtvVr4v0UMmg_Nu2aVchNthnCNHr6tKi-itKrm_WdEeOMiVpypmWsTc9ife79TOHFy1B3MJXELQXhHgprDBkDIGSi493IMMc28qmVNUIwC0ApJigUT28TfmaFiIaCIjU61Elc2SddVopCU4fxmKESMxTWD6iPTLuiTGP9hF8YhDJZD9cKvj-m87vNLm-cXp4WoX1E9CN3NS7NaGNO7k-QZIShU2f7Hu0Zf6IP9N5joxRywyK-h22TJG-HGI8tEuOYLvO_P3nRLLMkzYXfWh7vk0FZE3BME6WKZdtC3jC3frd85Sdl_a2ofEL4Chyu8FIPBj8uzC-BllwWcheT-73_GkVIKAw8VTuY__tWslljiWQoSCxruFqY7_b7j9ct9oCjoeqyNzj1Yz42CwjJmHW2QMtIspOTsCM8pvgBfaQUmS3xb_9vuaulGfSrfxd8NqkT1BzE9jzG56eeKlRE5EMDEJqTXSav2sCuCcgqQWHbmvotLtvlPUYqHmGMtF4-jbY1yXXTO9MDz1BUOxuz8F0t4IoQV1o2p75y63yEEOBdaQNODlH0oPBl--mniIMU2c3DQQMQ02zMiF5ndxH_5I14hKpRZtUOmxUeGvdxYvTfEd8Zi88jls4nYh1prNF_0M0X2xvks477KcamAE6G8QLK9pQ37rhTTD7KgD-K1FCyAIBhKcjey5I_0ymopJyvvgCUempyby_ybqLEIu8B8jYQztcY8E5xQ4aBDm09cAkKivZWkKpcoFbmz4xeALTdMurcufggNklxL4oh58z8AZ9988kAdz7iGbyjXcWPFsh5t-nBTx1tzL7nZwMlRi66yN9BfJrEYCIwhBTVwdG3r3RuMxIUiVtiexmYUuAWoHXvzJeG5hDCijYIEioUU_N4C4aG1q8ThbyERQhcr0__zRzQSL67dgsnG2pUazLDFsJz68oXjWYeTWrnaPIu9B_N327_dl0Wndo9ApBHT5Ef1Lz4gCJd_zR9xulCG97ztTUO666wudxXSfW6Qz_oU5BAJSBXqys1kN9XIP9qYn-UNK8YzJj29sHccV0hgBlfOuyM2dWdurQBwVgeQNNql2NO69ETzRoxc52BOwp3PDiIl0MMCE8GV845LFCfJmcPsTdV2AM37U_n046IzTn-NZnlp_KCq9tcNDsO-IFAQ"},{"city":"Θεσσαλονίκη","title":"Via Egnatia Conclave","size":17,"banner":"thessaloniki-via-egnatia","code":"pilgrim-20261228-v1-3","data":"V8xn6wGXxIGGKkZXpUqPOQ9bY4hw7kgKmyTTbO5KMUuzGTgenA9ta5y2YkbrhynRI19ZpFZC55yTNxc7ZpHUV1WToNQB1WGlV_WGjoibpNdNCzSRU4JfaoPXuoSfxSbITddSA4JPk5B3JFKJNUYWxVcaYAcG815sfORlfg03HPMKE6PtKyK3yoBE5sKe9kqB9KyGDJVcek-QPhVJ82qaPtso4vGGxpc0z7sg9LmwvwhvSdcPKY9FK4U6HJY8Rm_Ci9G_Z5wCyr1A-4tvqwuRGUDkfSJt_2xekc6MQjicYEyCY2dOtKlhIMI6y7Li8LqqRtfD6xL3Zcj6n35E3ktY2iqj80Wpnlg_qRY3H4OPMG9dxlEy2OsjZ0iljTc2Unh_SPZfiZgwuSH74kh0x7y8EzX61r8VdbFB6RwaJgv9xYjVcP7Om9xzvvOVZFJ1Ke_3-oR2QqKzsGRLqJrVjbc98bHUVtqmWUXB4lCcYE3kkgEJw0WPlqhZRtpabb64x0KGm_BXCE-OH_6-Fqh1pyuMoXwXWaJxGh9pnDBdXxdMYpeXsd0oxnRVq6rTRz84jSf1wfiurqHYKuOeuMvSGyCHmcnm-UIi3dui1UoxZJgZWYBQ7iq8CjkEfyRT-ubWLycbzjJFNtOoHXkf9O6B-FsUJfLYyfkWjQcR_xWcUZ5Q8mdzJTITbZkXWWklcF8hZL_WixeCik15_NyGu2cIMdsY2xZNjPsqn8NvZ36dMZZvMdMd18BEopRJG87sdsiBwZ4V9_WKJgMGHCYngYTfe77Wrv0LgZpiExDCd2_0wyE0UUF9-cg_BSnnl1FFjIO-F3XCp3qHADSyEpWNXtlIsTXXVjoNKKgnMb4uJrL05eABlT2hm3_Cifal8u3YOpTlCT7UwpDEyGlH6HiF2_xK9LO8C1GghYwIZ7oh5dFxrMGPiXEraJPqsay0C1BqRlv-QdblCQHDmtZrNlIKWVqTbXjT9ijIpM1_Y0eMT-OyvWo0lStY49kgsuMVZzbTaP12-AofUOaN8EaG_hBUCrFMrg"}];
 const roles=[["Illustrious Preceptor","Έκλαμπρος Καθηγούμενος"],["Excellent Preceptor","Έξοχος Καθηγούμενος"],["Worthy Preceptor","Άξιος Καθηγούμενος"],["Chaplain Preceptor","Ευχέτης Καθηγούμενος"],["Scribe Preceptor","Γραφεύς Καθηγούμενος"],["Marshal Preceptor","Τελετάρχης Καθηγούμενος"],["Treasurer Preceptor","Θησαυροφύλαξ Καθηγούμενος"],["Deputy Marshal Preceptor","Αναπληρωτής Τελετάρχης Καθηγούμενος"],["Organist Preceptor","Οργανιστής Καθηγούμενος"],["Keeper of the Portal Preceptor","Φύλαξ της Πύλης"],["Steward Preceptor 1","Επιμελητής Καθηγούμενος 1"],["Steward Preceptor 2","Επιμελητής Καθηγούμενος 2"],["Steward Preceptor 3","Επιμελητής Καθηγούμενος 3"],["Guard Preceptor","Φρουρός Καθηγούμενος"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -176,19 +179,37 @@ async function openRosters(){
   const piece=h?new Uint8Array(await crypto.subtle.sign('HMAC',h,context)):raw;
   const key=await crypto.subtle.importKey('raw',piece,'AES-GCM',false,['decrypt']);
   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:context},key,bytes.slice(12));
-  const names=JSON.parse(new TextDecoder().decode(clear));
+  const {names,baseline,oldMap}=JSON.parse(new TextDecoder().decode(clear));
   if(!Array.isArray(names)||names.length!==item.size||!names.every(x=>typeof x==='string'))throw Error('list');
-  return {names,shareKey:write64(piece)}
+  if(!good(baseline,item))throw Error('roster');
+  return {names,baseline,oldMap,shareKey:write64(piece)}
  }));
- let snapshot=hash.has('v')?Array.from(read64(hash.get('v'))):null;
- if(snapshot&&(snapshot.length!==14*ids.length||!ids.every((id,n)=>good(snapshot.slice(14*n,14*n+14),groups[id]))))throw Error('draft');
+ const legacy=hash.has('v')&&!hash.has('v2');
+ const snapshot=hash.has('v2')?Array.from(read64(hash.get('v2'))):legacy?Array.from(read64(hash.get('v'))):null;
+ if(snapshot&&snapshot.length!==14*ids.length)throw Error('draft');
  hasDraft=!!snapshot;
  ids.forEach((id,n)=>{
   const item=groups[id];Object.assign(item,result[n]);
-  const start=snapshot?snapshot.slice(14*n,14*n+14):blank();
-  item.storage='pp-officers:'+item.code+':'+(snapshot?'copy-'+write64(start):'own');
+  const migrate=arr=>arr.map(x=>item.oldMap[x]);
+  const chunk=snapshot?snapshot.slice(14*n,14*n+14):null;
+  const start=chunk?(legacy?migrate(chunk):chunk):item.baseline;
+  if(!good(start,item))throw Error('draft');
+  const prefix='pp-officers:'+item.code+':';
+  item.storage=prefix+'20270101:'+(snapshot?'copy-'+write64(start):'own');
   item.slots=start.slice();item.original=start;
-  try{const prior=JSON.parse(localStorage.getItem(item.storage));if(good(prior,item))item.slots=prior}catch{saved=false}
+  try{
+   const stored=localStorage.getItem(item.storage);
+   if(stored!==null){
+    const prior=JSON.parse(stored);
+    if(good(prior,item))item.slots=prior
+   }else if(!snapshot||legacy){
+    const before=JSON.parse(localStorage.getItem(prefix+(legacy?'copy-'+write64(chunk):'own')));
+    if(good(before,{size:item.oldMap.length-1})){
+     const mapped=migrate(before);
+     if(good(mapped,item))item.slots=mapped
+    }
+   }
+  }catch{saved=false}
  });
  available=ids;locked=false
 }
@@ -202,7 +223,7 @@ function renderHeader(){
  $('conclave').textContent=g.title;
  $('part1Here').textContent='Part 1 · '+g.city+' · PDF';
  $('kicker').textContent='ΑΞΙΩΜΑΤΙΚΟΙ ΚΟΝΚΛΑΒΙΟΥ   /   '+norm(g.city);
- $('status').innerHTML=locked?'<span>Κατάλογος αξιωμάτων</span><span>Ελληνικά / English</span>':'<span>'+g.size+' μέλη</span><span>'+count(g)+' από 14 θέσεις</span><span>'+(saved?'Τοπική αποθήκευση':'Προσωρινές επιλογές')+'</span>';
+ $('status').innerHTML=locked?'<span>Κατάλογος αξιωμάτων</span><span>Ελληνικά / English</span>':'<span>'+g.size+' μέλη</span><span>'+count(g)+' από 14 θέσεις</span><span>'+(saved?'Αλλαγές στη συσκευή':'Προσωρινές επιλογές')+'</span>';
  $('note').hidden=false;
  if(locked)$('note').textContent=(invalid?'Ο σύνδεσμος είναι ελλιπής ή δεν ισχύει. ':'')+'Για να επιλέξεις μέλη, άνοιξε τον πλήρη σύνδεσμο που περιλαμβάνει τον κατάλογο. Εδώ μπορείς να δεις τους τίτλους και να εκτυπώσεις κενή φόρμα.';
  else if(!saved)$('note').textContent='Η αποθήκευση στη συσκευή δεν είναι διαθέσιμη. Κράτησε αντίγραφο με την Κοινοποίηση ή την Εκτύπωση.';
@@ -211,7 +232,7 @@ function renderHeader(){
  $('memberView').textContent='Μέλη · '+g.size;$('officerView').textContent='Αξιώματα · '+count(g)+'/14';
  $('total').textContent=locked?'14 θέσεις':count(g)+' / 14 θέσεις';
  $('progress').innerHTML=roles.map((_,i)=>'<span class="'+(g.slots[i]?'full':'')+'"></span>').join('');
- $('clear').hidden=locked||(!count(g)&&!(hasDraft&&g.original.some(Boolean)));$('share').disabled=locked;$('print').disabled=false
+ $('clear').hidden=locked||(!count(g)&&!g.original.some(Boolean));$('share').disabled=locked;$('print').disabled=false
 }
 function renderPeople(){
  const q=norm($('search').value);
@@ -289,7 +310,7 @@ function shareOptions(){
   params.set('c',String(current));
   $('snapshot').parentElement.hidden=numAssigned===0;
   const include=numAssigned>0&&$('snapshot').checked;
-  if(include)params.set('v',write64(ids.flatMap(i=>groups[i].slots)));
+  params.set('v2',write64(ids.flatMap(i=>include?groups[i].slots:blank())));
   $('what').textContent=include?'Ο παραλήπτης θα δει αντίγραφο με τις τωρινές επιλογές.':'Ο σύνδεσμος δεν περιλαμβάνει προτάσεις αξιωμάτων.';
   $('url').value=location.origin+location.pathname+'#'+params.toString();$('url').hidden=true
  };
@@ -308,7 +329,7 @@ function createPrint(ids,onlyRoles){
   const r=x.slots.indexOf(j+1);
   return '<tr class="'+isLead(r)+'"><td>'+num(j)+'</td><td>'+esc(name)+'</td><td>'+(r<0?'':roles[r][0])+'</td></tr>'
  }).join('');
- return '<section class="sheet"><div class="row"><strong>PILGRIM PRECEPTORS · REGION HELLAS</strong><small>ΠΡΟΤΑΣΕΙΣ ΑΞΙΩΜΑΤΩΝ</small></div><div class="kind"><img alt="" src="banners/'+x.banner+'.webp"><div><h1>'+x.title+'</h1><p>'+x.city+' · '+x.size+' μέλη · '+count(x)+' επιλογές</p></div></div><table class="'+(onlyRoles?'fullroles':'')+'"><thead><tr><th>Α/Α</th><th>ΟΝΟΜΑΤΕΠΩΝΥΜΟ</th><th>ΑΞΙΩΜΑ</th></tr></thead><tbody>'+rows+'</tbody></table><p>Γραμματεία · Εμπιστευτικό &nbsp; / &nbsp; Κατάλογος 28.12.2026 · Κανονισμός 22(vi)</p></section>'
+ return '<section class="sheet"><div class="row"><strong>PILGRIM PRECEPTORS · REGION HELLAS</strong><small>ΠΡΟΤΑΣΕΙΣ ΑΞΙΩΜΑΤΩΝ</small></div><div class="kind"><img alt="" src="banners/'+x.banner+'.webp"><div><h1>'+x.title+'</h1><p>'+x.city+' · '+x.size+' μέλη · '+count(x)+' επιλογές</p></div></div><table class="'+(onlyRoles?'fullroles':'')+'"><thead><tr><th>Α/Α</th><th>ΟΝΟΜΑΤΕΠΩΝΥΜΟ</th><th>ΑΞΙΩΜΑ</th></tr></thead><tbody>'+rows+'</tbody></table><p>Γραμματεία · Εμπιστευτικό &nbsp; / &nbsp; Κατάλογος 01.01.2027 · Κανονισμός 22(vi)</p></section>'
  }).join('')
 }
 function requestPart2(scope){
@@ -342,7 +363,7 @@ function printOptions(){
 function reset(){
  show('ΕΚΚΑΘΑΡΙΣΗ',g.city);choices.classList.add('dbody');choices.innerHTML='<p>Να αφαιρεθούν όλες οι επιλογές μόνο από αυτό το Κονκλάβιο στη συσκευή σου;</p>';
  choices.append(button('Αφαίρεση επιλογών',()=>{g.slots=blank();assignedOnly=false;finish('Οι επιλογές αφαιρέθηκαν')},'btn danger'),button('Ακύρωση',hide));
- if(hasDraft)choices.append(button('Επαναφορά προτάσεων του συνδέσμου',()=>{g.slots=[...g.original];finish('Έγινε επαναφορά')}))
+ if(g.original.some(Boolean))choices.append(button(hasDraft?'Επαναφορά προτάσεων του συνδέσμου':'Επαναφορά επιλογών μητρώου',()=>{g.slots=[...g.original];finish('Έγινε επαναφορά')}))
 }
 $('cities').onclick=e=>{
  const b=e.target.closest('button[data-city]');if(!b)return;
